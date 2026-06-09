@@ -1,0 +1,65 @@
+\chapter{Conclusiones y trabajos futuros}
+
+En este capítulo se presentan las conclusiones preliminares obtenidas a partir del avance actual de la tesis, así como las actividades pendientes para completar el desarrollo del prototipo propuesto. Las conclusiones se formulan considerando que el sistema aún se encuentra en etapa de implementación progresiva y que los resultados obtenidos corresponden principalmente a verificación funcional por simulación.
+
+\section{Conclusiones}
+
+\begin{enumerate}
+    \item Se definió una arquitectura funcional modular para el prototipo de sistema embebido en FPGA orientado a la determinación de actitud mediante identificación estelar. La arquitectura propuesta organiza el sistema en etapas de adquisición de imagen, almacenamiento, preprocesamiento, detección de estrellas, generación de patrones, identificación estelar y estimación funcional de actitud.
+
+    \item Se implementó la cadena inicial de adquisición de imagen, compuesta por los módulos de configuración de cámara mediante SCCB/I2C, generación del reloj externo para la OV7670, captura de luminancia, almacenamiento en memoria BRAM y transmisión de datos mediante UART. Esta etapa constituye la base necesaria para el posterior desarrollo del procesamiento de imagen estelar.
+
+    \item La verificación funcional por simulación permitió comprobar el comportamiento lógico de los módulos principales asociados a la adquisición de imagen. Los bancos de prueba desarrollados permitieron evaluar de manera individual el maestro SCCB/I2C, el controlador de inicialización de la cámara, el capturador de luminancia, el framebuffer y el transmisor UART.
+
+    \item La extracción de la componente de luminancia Y a partir del formato YUV 4:2:2 permite reducir la cantidad de información procesada por el sistema, conservando la información de intensidad necesaria para las etapas posteriores de detección de puntos luminosos. Esta decisión es coherente con el objetivo de implementar un sistema de bajo costo y con uso eficiente de recursos dentro de la FPGA.
+
+    \item El uso de memoria BRAM para almacenar un frame de luminancia permite separar funcionalmente la etapa de captura de imagen de las etapas posteriores de transmisión y procesamiento. Para la resolución considerada de $160 \times 120$ píxeles, el sistema requiere almacenar $19200$ bytes por frame, lo cual resulta adecuado para una primera implementación del prototipo.
+
+    \item La transmisión UART constituye un mecanismo útil para extraer los datos capturados desde la FPGA hacia una computadora. Esta etapa permitirá reconstruir la imagen obtenida por la cámara y verificar experimentalmente la adquisición antes de integrar los módulos de preprocesamiento e identificación estelar.
+
+    \item El avance actual permite afirmar que la primera parte del flujo funcional del sistema se encuentra estructurada e implementada a nivel lógico. Sin embargo, aún no se cuenta con validación experimental mediante cámara física, por lo que los resultados actuales deben interpretarse como una etapa preliminar de verificación y no como validación final del prototipo.
+
+    \item Las etapas de preprocesamiento, detección de estrellas, cálculo de centroides, gestión de patrones estelares, identificación y estimación funcional de actitud permanecen como fases pendientes de implementación. Estas etapas dependen directamente de la correcta validación de la adquisición de imagen, por lo que su desarrollo debe realizarse después de comprobar el funcionamiento de la cámara en hardware real.
+
+    \item La metodología basada en un modelo en V adaptado permite relacionar los objetivos, módulos implementados y pruebas realizadas. Esta organización resulta adecuada para el desarrollo del prototipo, debido a que cada bloque puede verificarse de forma individual antes de ser integrado al sistema completo.
+
+    \item El avance desarrollado hasta esta etapa demuestra la viabilidad inicial de implementar una arquitectura embebida en FPGA para adquisición y procesamiento preliminar de imágenes orientadas a identificación estelar. No obstante, la viabilidad completa del sistema dependerá de la integración de las etapas restantes y de su evaluación funcional en un entorno experimental controlado.
+\end{enumerate}
+
+\section{Trabajos futuros}
+
+\begin{enumerate}
+    \item Validar experimentalmente la configuración de la cámara OV7670 mediante la FPGA, comprobando que la secuencia de registros enviada por SCCB/I2C permita obtener una salida de video estable.
+
+    \item Realizar la captura de un frame real de luminancia desde la cámara, almacenarlo en memoria BRAM y transmitirlo hacia una computadora para su reconstrucción y análisis.
+
+    \item Implementar una primera etapa de preprocesamiento de imagen basada en umbralización de luminancia, con el objetivo de separar puntos luminosos del fondo de la imagen.
+
+    \item Desarrollar un filtro básico para reducir falsas detecciones producidas por ruido, píxeles aislados o variaciones de iluminación dentro de la escena experimental.
+
+    \item Implementar el módulo de detección de estrellas candidatas, identificando regiones luminosas dentro del frame capturado y generando una lista inicial de puntos detectados.
+
+    \item Desarrollar el cálculo de centroides para obtener coordenadas representativas de cada región luminosa detectada. Esta etapa será necesaria para generar patrones geométricos a partir de las estrellas candidatas.
+
+    \item Diseñar una estructura reducida de catálogo o patrones estelares compatible con las restricciones de memoria y procesamiento de la FPGA. Esta estructura deberá permitir la comparación entre patrones observados y patrones de referencia.
+
+    \item Implementar un algoritmo de comparación de patrones que permita realizar la identificación estelar dentro del alcance funcional del prototipo.
+
+    \item Definir la salida de estimación funcional de actitud a partir del patrón identificado, considerando las limitaciones del entorno experimental controlado.
+
+    \item Evaluar el uso de recursos de la FPGA, incluyendo LUT, FF, BRAM y DSP, así como la frecuencia máxima de operación y la latencia de procesamiento de los módulos implementados.
+
+    \item Construir o acondicionar una escena estelar simulada físicamente mediante LEDs, pantalla u otro medio controlado, con el fin de validar el comportamiento del sistema frente a patrones conocidos.
+
+    \item Comparar el desempeño obtenido con referencias de la literatura, considerando métricas como tiempo de procesamiento, uso de recursos, capacidad de detección y funcionalidad del sistema, sin plantear la comparación como una competencia directa con sistemas comerciales o propuestas de alto rendimiento.
+
+    \item Integrar progresivamente las etapas de adquisición, preprocesamiento, detección, identificación y estimación funcional de actitud dentro de una arquitectura superior del prototipo.
+
+    \item Documentar los resultados experimentales finales, incluyendo capturas reconstruidas, tablas de recursos, tiempos de procesamiento, errores de detección y análisis de funcionamiento del sistema completo.
+\end{enumerate}
+
+\section{Cierre del avance}
+
+A partir de los resultados obtenidos, se concluye que el proyecto cuenta con una base técnica inicial para continuar con el desarrollo del prototipo. La cadena de adquisición de imagen ha sido diseñada e implementada a nivel lógico, y su verificación por simulación permite avanzar hacia la prueba con hardware real. 
+
+La siguiente etapa crítica será comprobar la captura física de imagen mediante la OV7670. Una vez validada esta parte, será posible incorporar el preprocesamiento y la detección de puntos luminosos, lo cual permitirá acercar el sistema al objetivo final de identificación estelar y estimación funcional de actitud.

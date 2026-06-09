@@ -1,0 +1,49 @@
+\renewcommand{\maketitle}
+{
+    \thispagestyle{empty}
+    
+    \begin{figure}[t]
+    \centering
+    \includegraphics[scale = 1.3]{figuras/ucsp.jpg}
+      \label{fig:logo_ucsp}
+    \end{figure}
+
+    \begin{center}
+        {\Large FACULTAD DE INGENIERÍA Y COMPUTACIÓN\\}
+        \vspace*{0.15in}
+        {\Large DEPARTAMENTO DE INGENIERÍA ELÉCTRICA Y ELECTRÓNICA\\}
+        \vspace*{0.15in}
+        {\Large Escuela Profesional de Ingeniería Electrónica y de Telecomunicaciones\\}
+        \vspace*{0.5in}
+        Tesis\\
+        \vspace*{0.2in}
+        {\Large \textbf \@title \par}
+        \vspace*{1cm}
+        {\large \textbf \@author}\\
+        \vspace*{\stretch{0.5}}
+       % \textbf{Orientador: \@orientador}
+        \vspace*{\stretch{0.5}}
+    \end{center}        
+	\presentar        
+        \vspace*{\stretch{0.5}}
+ 
+    \begin{center}
+       {\large \textbf \@date}\\
+    \end{center}
+    
+    \pagebreak
+  %  \dedicatoria
+}
+
+\newcommand{\presentacion}{\gdef\@presentacion}
+\presentacion{Documento presentado a la Escuela Profesional de Ingeniería Electrónica y de Telecomunicaciones como parte de los requisitos para obtener el título profesional de Ingeniero Electrónico y de Telecomunicaciones}
+
+\newcommand{\presentar}
+{
+    \begin{flushright}
+        \begin{tabular}{p{10cm}}
+            \normalsize\it\@presentacion
+        \end{tabular}
+    \end{flushright}
+}
+

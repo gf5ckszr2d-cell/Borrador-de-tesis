@@ -1,0 +1,141 @@
+\chapter{Introducción}
+
+\section{Contexto e Identificación de la Problemática\label{sec:Motivacion}}
+
+Una problemática se refiere a:
+\begin{itemize}
+\item Un vacío de conocimiento o tecnológico: tendría que saberse algo que no se sabe, tendría que existir una solución que no existe. 
+\item Una problemática es un nicho de problemas. Dado que la problemática señala un vacío, dependiendo de la complejidad del vacío este puede albergar uno o más problemas de investigación. Inclusive, si el vacío ya fue cubierto por otros investigadores, podría no albergar ninguno. 
+\item Una problemática es un conflicto. Es decir, una problemática es un argumento que nace de al menos dos proposiciones que están encontradas. La conclusión del argumento, es la necesidad de resolver el vacío de alguna cierta manera (Ej. "Por tanto, se propone diseñar una solución que ..."). 
+\end{itemize}
+
+Ejemplo: 
+\begin{itemize}
+    \item  Los estándares internacionales de exportación requieren que las papas sean clasificadas por tamaño. 
+    \item  En el Perú los agricultores clasifican las papas manualmente.
+    \item  La clasificación manual es pesada para el agricultor, poco eficiente y va en detrimento de su salud.
+    \item  Por tanto, se propone diseñar un sistema de clasificación de papas por tamaño automatizado. 
+
+\end{itemize}
+Nótese que el autor puede ahondar citando referencias pertinentes para sustentar cada una de estas proposiciones, brindando cifras y datos estadísticos, o en este caso información de la calidad de vida de los agricultores y de la labor de clasificación de papas. No obstante, tener muy claras las proposiciones centrales de la problemática ayudará significativamente a asegurarse de que la problemática está adecuadamente planteada.
+
+La elaboración de la problemática puede incluir:
+\begin{itemize}
+    \item Visita de campo.
+    \item Conversaciones con especialistas .
+    \item Revisión de trabajos recientes.
+    \item Conversaciones con el asesor.
+    \item Identificación preliminar de las variables de entrada y de salida más importantes.
+\end{itemize}
+
+
+
+Identificación Preliminar de Variables
+
+En las \textbf{variables de entrada} existen dos tipos importantes:
+
+\begin{itemize}
+    \item Variables independientes: son las que el investigador controla y manipula directamente para modificar el resultado de su proyecto de investigación.
+\item Variables intervinientes: son variables de entrada que afectan la salida, pero sobre las que el investigador no tiene control. 
+\end{itemize}
+
+\textbf{Variables de salida}
+Hay dos tipos de variables fundamentales:
+
+\begin{itemize}
+    \item Variables de calidad: miden cuán bien se desempeña la solución que se ha propuesto en relación a su objetivo principal.
+    \item Variables de eficiencia: miden cuán eficiente es en relación a costo, o consumo de recursos para lograr el objetivo. 
+\end{itemize}
+
+
+
+% ***********************
+\section{Estado del arte}
+\label{sec:estadodelarte}
+%
+En esta sección se hace un repaso y descripción de estudios importantes referidos al conocimiento de vanguardia respecto a la problemática referido anteriormente. Está compuesta de la descripción y sistematización de las investigaciones respecto a la problemática, de manera breve y estructurada. La extensión puede oscilar entre 2 y 5 páginas.
+
+Un estado del arte ofrece un punto de partida indispensable para investigar sobre un problema y tiene como objetivo determinar quiénes, cómo, cuándo, dónde y por qué han tratado de resolver el problema planteado. Tiene, por lo tanto, como base bibliográfica artículos, registros de propiedad intelectual, tesis doctorales y otros documentos del mismo nivel de profundización académica.
+
+El estado del Arte debe describir:
+
+\begin{itemize}
+\item Fundamentos técnicos y conceptuales.
+\item Soluciones y tecnologías existentes.
+\item Brechas detectadas y oportunidades de mejora.
+\end{itemize}
+    
+Ejemplo: La Universidad de Cornell desarrolló un clasificador de papas basado en visión artificial (Smith et al., 2021). Sin embargo, el costo de implementación supera los \$10,000, haciéndolo inviable para agricultores peruanos.”
+
+%************************************
+\section{Definición del Problema}
+
+En esta sección se plantea formalmente el problema que se pretende resolver, resaltando la importancia del mismo y por qué es importante resolverlo.
+
+\subsection{Identificación y Análisis de Variables}
+\label{ssec:variables}
+%
+Especificar las variables que intervienen en el problema, diferenciando:
+\begin{itemize}
+    \item Independientes: las que manipulas.
+    \item Intervinientes: afectan el resultado pero no puedes controlarlas.
+    \item De salida: lo que quieres medir (calidad y eficiencia).
+\end{itemize}
+
+Ejemplo:
+\begin{itemize}
+	\item Independiente: velocidad de la cinta transportadora.
+	\item Interviniente: tamaño irregular de las papas.
+	\item Salida - Calidad: porcentaje de papas correctamente clasificadas.
+	\item Salida - Eficiencia: número de papas clasificadas por minuto.
+
+\end{itemize}
+
+\subsection{Definición de Requerimientos y Especificaciones}
+
+Listar las condiciones técnicas mínimas que el sistema debe cumplir (requerimientos) y sus compatibilidades o características específicas (especificaciones).
+
+\begin{itemize}
+
+\item Requerimientos/exigencias: Tiempo de funcionamiento, peso máximo, entre otros. Ejemplo: ``El sistema debe funcionar en ambientes industriales con temperaturas entre -10°C y 60°C.''
+
+\item Especificaciones:  Compatibilidad. Ejemplo: ``Compatibilidad con protocolos de comunicación Modbus y MQTT.''
+
+\end{itemize}
+\section{Objetivos}
+
+
+\subsection{Objetivo general}
+
+Diseñar e implementar un prototipo de sistema embebido de bajo costo en FPGA para la determinación de actitud mediante identificación estelar, integrando las etapas principales del flujo de procesamiento desde la adquisición de imagen hasta la estimación funcional de actitud, y evaluando su funcionamiento en un entorno experimental controlado.
+
+\subsection{Objetivos específicos}
+
+\begin{enumerate}
+    \item Diseñar la arquitectura funcional del prototipo embebido en FPGA, definiendo los módulos necesarios para la adquisición de imagen, almacenamiento, preprocesamiento, detección de estrellas, generación de patrones, identificación estelar y estimación funcional de actitud.
+
+    \item Implementar de forma modular en lógica programable los bloques principales del sistema, priorizando la cadena de adquisición de imagen, almacenamiento, preprocesamiento y procesamiento inicial necesario para la detección estelar.
+
+    \item Diseñar un esquema de gestión de catálogo o patrones estelares compatible con las restricciones de memoria y procesamiento de la FPGA, que permita realizar la identificación estelar dentro de la arquitectura propuesta.
+
+    \item Evaluar el funcionamiento del prototipo en un entorno experimental controlado, empleando una cámara y una escena estelar simulada físicamente, y analizando su respuesta funcional, uso de recursos, comportamiento temporal y capacidad de integración.
+\end{enumerate}
+
+\section{Justificación de la Investigación}
+
+Exponer por qué vale la pena realizar el proyecto, basándose en:
+\begin{itemize}
+\item Viabilidad técnica: ¿se puede hacer?
+\item Viabilidad: ¿es asequible?
+\item Impacto Social: ¿a quién beneficia y cómo?
+
+\end{itemize}
+
+Ejemplo: ``El prototipo reducirá el esfuerzo físico de los agricultores en un 60\%, aumentará la eficiencia de clasificación en un 40\% y permitirá cumplir estándares de exportación.''
+    
+
+
+
+\section{Organización del presente documento}
+
+Aquí se indica qué se tratará en cada uno de los capítulos del trabajo (un párrafo breve por capítulo).

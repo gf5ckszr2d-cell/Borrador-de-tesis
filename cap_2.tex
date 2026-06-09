@@ -1,0 +1,143 @@
+\chapter{Marco teórico}
+
+\section{Sistemas de Determinación y Control de Actitud (ADCS)\label{sec:ADCS}}
+
+Los sistemas de determinación y control de actitud, conocidos como ADCS (\textit{Attitude Determination and Control System}), constituyen uno de los subsistemas más importantes en plataformas espaciales, debido a que permiten conocer y controlar la orientación de un satélite respecto a un sistema de referencia. Esta capacidad resulta fundamental para el correcto apuntamiento de antenas, cámaras, paneles solares y cargas útiles científicas.
+
+La determinación de actitud puede realizarse mediante distintos sensores, entre ellos giróscopos, magnetómetros, sensores solares y rastreadores estelares. Cada uno presenta ventajas y limitaciones en términos de precisión, costo, complejidad y consumo energético. Dentro de estos dispositivos, los \textit{star trackers} destacan por ofrecer referencias absolutas de orientación con una precisión significativamente superior a otros sensores utilizados en plataformas pequeñas y misiones de bajo costo \cite{Marin2020}.
+
+En aplicaciones aeroespaciales modernas, especialmente en satélites pequeños como CubeSats, existe un creciente interés en desarrollar sistemas ADCS de bajo costo utilizando componentes comerciales (\textit{Commercial Off-The-Shelf}, COTS), debido a la reducción de presupuesto y tamaño disponible en estas plataformas \cite{Marin2020}.
+
+\section{Star Tracker}
+
+Un \textit{star tracker} es un sensor óptico utilizado para determinar la orientación de una nave espacial mediante la observación de estrellas. Su funcionamiento se basa en capturar imágenes del cielo, detectar patrones estelares y compararlos con una base de datos previamente almacenada para estimar la actitud de la plataforma.
+
+Los rastreadores estelares son considerados los sensores más precisos dentro de un sistema ADCS, alcanzando errores del orden de segundos de arco. Sin embargo, tradicionalmente presentan limitaciones relacionadas con bajas tasas de actualización, tiempos de exposición elevados, alto costo comercial y arquitecturas propietarias tipo “caja negra” \cite{Marin2020}.
+
+Además, durante maniobras rápidas del satélite pueden producirse desenfoques por movimiento (\textit{motion blur}), afectando la detección de estrellas y reduciendo temporalmente la capacidad de determinación de actitud \cite{Marin2020}.
+
+Por ello, diferentes investigaciones recientes buscan desarrollar soluciones más compactas, económicas y rápidas utilizando sensores CMOS modernos y plataformas reconfigurables como FPGA.
+
+\section{FPGA en Sistemas Embebidos Aeroespaciales}
+
+Las FPGA (\textit{Field Programmable Gate Arrays}) son dispositivos lógicos reconfigurables capaces de implementar arquitecturas digitales altamente paralelas. Su utilización en aplicaciones aeroespaciales ha incrementado considerablemente debido a ventajas como procesamiento paralelo, baja latencia, flexibilidad de diseño, capacidad de procesamiento en tiempo real e integración de múltiples módulos hardware.
+
+A diferencia de los microprocesadores tradicionales, una FPGA permite ejecutar múltiples operaciones simultáneamente, característica especialmente útil en procesamiento de imágenes y visión artificial.
+
+En sistemas de rastreo estelar, las FPGA permiten implementar adquisición de imágenes, filtrado, detección de centroides, comparación de patrones y algoritmos de identificación estelar dentro del mismo dispositivo.
+
+Marin y Bang proponen una arquitectura basada en FPGA capaz de realizar determinación de actitud mediante identificación estelar con tasas de actualización de hasta 50 Hz, demostrando la viabilidad de este tipo de sistemas en aplicaciones espaciales modernas \cite{Marin2020}.
+
+Asimismo, la arquitectura propuesta utiliza interfaces AXI4-Stream y módulos de procesamiento en \textit{pipeline}, aprovechando el paralelismo inherente de las FPGA para reducir retardos y mejorar el rendimiento del sistema \cite{Marin2020}.
+
+\section{Sensores CMOS para Captura de Imágenes}
+
+Los sensores CMOS (\textit{Complementary Metal-Oxide Semiconductor}) son ampliamente utilizados en sistemas de visión artificial debido a su bajo consumo energético, velocidad de lectura y facilidad de integración.
+
+En aplicaciones de \textit{star tracker}, estos sensores permiten capturar imágenes del cielo para posteriormente identificar estrellas visibles dentro del campo de visión.
+
+Uno de los sensores más utilizados en proyectos académicos y sistemas embebidos de bajo costo es el OV7670, debido a su disponibilidad comercial, bajo costo, compatibilidad con FPGA, salida digital paralela y configuración mediante protocolo SCCB/I2C.
+
+El sensor OV7670 transmite información de video utilizando señales:
+\begin{itemize}
+    \item PCLK (\textit{Pixel Clock})
+    \item VSYNC
+    \item HREF
+    \item D[7:0]
+\end{itemize}
+
+La señal VSYNC indica el inicio de un nuevo frame, HREF define líneas válidas y PCLK sincroniza la lectura de cada byte de información de imagen. Además, el sensor puede configurarse en formatos como RGB565 mediante registros internos accesibles por I2C.
+
+Estas características lo convierten en una alternativa adecuada para prototipos experimentales orientados a procesamiento digital de imágenes sobre FPGA.
+
+\section{Protocolo I2C/SCCB}
+
+El protocolo I2C (\textit{Inter-Integrated Circuit}) es un sistema de comunicación serial síncrono ampliamente utilizado para la configuración de dispositivos electrónicos. En el caso del sensor OV7670, la configuración interna se realiza mediante SCCB (\textit{Serial Camera Control Bus}), protocolo derivado de I2C.
+
+La comunicación utiliza dos líneas principales:
+\begin{itemize}
+    \item SDA (\textit{Serial Data})
+    \item SCL (\textit{Serial Clock})
+\end{itemize}
+
+Mediante este protocolo es posible modificar registros internos relacionados con:
+\begin{itemize}
+    \item resolución
+    \item formato de color
+    \item exposición
+    \item ganancia
+    \item sincronización de video
+\end{itemize}
+
+Dentro del desarrollo del sistema embebido, el módulo maestro I2C implementado en FPGA constituye un componente fundamental para inicializar correctamente el sensor de imagen.
+
+\section{Procesamiento Digital de Imágenes}
+
+El procesamiento digital de imágenes corresponde al conjunto de técnicas utilizadas para extraer información relevante a partir de imágenes digitales.
+
+En sistemas \textit{star tracker}, el procesamiento de imágenes incluye etapas como:
+\begin{itemize}
+    \item adquisición de imagen
+    \item filtrado
+    \item detección de estrellas
+    \item cálculo de centroides
+    \item identificación de patrones estelares
+\end{itemize}
+
+La detección de centroides permite estimar con precisión subpíxel la posición de cada estrella detectada dentro del sensor. Marin y Bang mencionan que el desenfoque controlado de las estrellas sobre múltiples píxeles permite mejorar la precisión del cálculo del centroide y aumentar la exactitud global del sistema \cite{Marin2020}.
+
+Asimismo, el procesamiento en \textit{pipeline} sobre FPGA permite ejecutar estas operaciones en tiempo real mediante estructuras paralelas de hardware \cite{Marin2020}.
+
+\section{Identificación Estelar}
+
+La identificación estelar consiste en reconocer patrones de estrellas observadas y asociarlos con una base de datos astronómica previamente almacenada.
+
+Existen diversos algoritmos de identificación estelar, entre ellos:
+\begin{itemize}
+    \item algoritmo triangular
+    \item algoritmo grid
+    \item algoritmo pyramid
+\end{itemize}
+
+Cada técnica busca comparar relaciones geométricas entre estrellas detectadas para determinar la orientación del sensor.
+
+El algoritmo Pyramid destaca por requerir únicamente cuatro estrellas para determinar actitud, aunque presenta mayor complejidad computacional \cite{Marin2020}.
+
+Por otro lado, los enfoques basados en descriptores de características (\textit{feature descriptors}) permiten construir vectores geométricos invariantes a rotación, facilitando la comparación eficiente dentro de FPGA \cite{Marin2020}.
+
+\section{Sistemas Embebidos de Bajo Costo}
+
+Los sistemas embebidos de bajo costo representan una alternativa importante para democratizar tecnologías aeroespaciales dentro de entornos académicos y proyectos experimentales.
+
+El uso de sensores CMOS económicos, FPGA comerciales, componentes COTS y arquitecturas reconfigurables permite desarrollar prototipos funcionales sin depender de hardware espacial altamente costoso.
+
+Según investigaciones recientes, los \textit{star trackers} comerciales pueden superar decenas de miles de dólares, lo cual limita su acceso en universidades y proyectos de investigación pequeños \cite{Marin2020}.
+
+En este contexto, el desarrollo de un sistema embebido de bajo costo basado en FPGA orientado a determinación de actitud representa una propuesta relevante para aplicaciones académicas y experimentales.
+
+\section{Validación Funcional en Entornos Controlados}
+
+La validación funcional consiste en comprobar el comportamiento del sistema bajo condiciones experimentales controladas antes de una implementación real.
+
+En proyectos académicos relacionados con \textit{star trackers}, resulta común utilizar simulaciones de cielo artificial mediante:
+\begin{itemize}
+    \item LEDs
+    \item pantallas
+    \item imágenes astronómicas
+    \item domos experimentales
+\end{itemize}
+
+Esto permite evaluar:
+\begin{itemize}
+    \item detección de estrellas
+    \item captura de imágenes
+    \item estabilidad del sistema
+    \item funcionamiento de algoritmos
+    \item tiempos de procesamiento
+\end{itemize}
+
+La validación funcional en laboratorio constituye una etapa importante para comprobar la viabilidad del sistema embebido antes de considerar aplicaciones espaciales reales.
+
+\section{Relación con el Desarrollo de la Investigación}
+
+Como se indica en la Sección \ref{sec:ADCS}, los sistemas de determinación de actitud representan un componente crítico dentro de plataformas espaciales modernas. En este contexto, la presente investigación propone el desarrollo de un prototipo de sistema embebido de bajo costo basado en FPGA para la determinación de actitud mediante identificación estelar, integrando captura de imágenes, procesamiento digital e identificación de patrones estelares dentro de un entorno experimental controlado.

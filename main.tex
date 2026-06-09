@@ -1,0 +1,86 @@
+\documentclass[a4paper,11pt,titlepage]{book}
+\usepackage[utf8]{inputenc}
+\usepackage{vmargin}
+\usepackage{graphicx}
+\usepackage{color,soul}
+\usepackage{float}
+\usepackage{main}
+\usepackage{subfig}
+\usepackage[options ]{algorithm}
+\usepackage[printonlyused]{acronym}
+\usepackage[spanish]{babel}
+\usepackage{setspace}
+\usepackage{acronym}
+\usepackage[hidelinks]{hyperref}
+
+
+\hyphenation{di-fe-ren-tes}
+
+\setpapersize{A4}
+\setmargins
+{3.2cm}    % margen izquierdo
+{2cm}      % margen superior
+{15cm}     % anchura del texto
+{22cm}     % altura del texto
+{10pt}     % altura de los encabezados
+{1.5cm}    % espacio entre el texto y los encabezados
+{1cm}      % altura del pie de página
+{2cm}      % espacio entre el texto y el pie de página
+ 
+
+\title{Desarrollo de un prototipo de sistema embebido de bajo costo en FPGA para la determinación de actitud mediante identificación estelar con validación funcional en un entorno experimental controlado}
+\author{
+Autor(a): Alexander Antony  Bolivar Huachaca\\[2cm]
+{\small Mag. Angela Michelle Rendón Garcia}
+}
+\date{Arequipa, junio de 2026}
+
+
+\begin{document}
+\maketitle
+\cleardoublepage
+\pagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+\begin{spacing}{1.15} % factor = 2
+
+\input{reporte_Turnitin}
+\cleardoublepage
+\input{frase}
+\input{dedicatoria}
+\input{agradecimientos}
+
+\tableofcontents % índice de contenidos
+\cleardoublepage
+
+\listoffigures % índice de figuras
+\cleardoublepage
+\listoftables %Inserta el índice de cuadros
+\cleardoublepage
+\listof{algorithm}{Algoritmos} %Algoritmos utilizados
+\cleardoublepage
+
+\setlength{\parskip}{0.25cm}
+\input{abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\pagestyle{headings}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\input{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+
+\input{cap_1.tex}
+\input{cap_2.tex}
+\input{cap_3.tex}
+\input{cap_4.tex}
+\input{cap_5.tex}
+
+\bibliographystyle{apalike}
+%\bibliographystyle{alpha}
+%\bibliographystyle{plain}
+
+\bibliography{bibliografia.bib}
+
+\input{Nomenclatura.tex}
+\end{spacing}
+\end{document}

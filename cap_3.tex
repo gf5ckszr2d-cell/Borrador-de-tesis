@@ -1,0 +1,479 @@
+\chapter{Metodología}
+
+En este capítulo se describe la metodología empleada para el diseño, implementación y evaluación del prototipo de sistema embebido de bajo costo en FPGA para la determinación de actitud mediante identificación estelar. La metodología se organiza de forma modular e incremental, debido a que el sistema propuesto está compuesto por varias etapas funcionales interdependientes: adquisición de imagen, almacenamiento, preprocesamiento, detección de estrellas, cálculo de centroides, generación de patrones, identificación estelar y estimación funcional de actitud.
+
+El desarrollo del sistema se plantea como una arquitectura embebida implementada sobre FPGA, en la cual cada módulo cumple una función específica dentro del flujo general de procesamiento. Esta organización permite verificar individualmente cada bloque antes de su integración, reduciendo la complejidad del diseño y facilitando la detección de errores durante la implementación.
+
+La metodología considera dos niveles de evaluación. El primero corresponde a la verificación funcional por simulación de los módulos desarrollados, mediante bancos de prueba individuales e integrados. El segundo corresponde a la validación funcional del prototipo en un entorno experimental controlado, utilizando una cámara CMOS y una escena estelar simulada físicamente. De esta manera, se busca comprobar no solo el funcionamiento lógico de cada bloque, sino también su comportamiento como sistema integrado.
+
+\section{Enfoque metodológico}
+
+La presente investigación sigue un enfoque tecnológico aplicado, orientado al diseño e implementación de un prototipo funcional. No se busca desarrollar un sistema espacial certificado ni competir directamente con star trackers comerciales, sino construir una arquitectura embebida de bajo costo que permita integrar las etapas principales de un sistema de identificación estelar dentro de una plataforma FPGA.
+
+El desarrollo se realiza mediante un enfoque incremental, donde cada etapa del sistema se diseña, simula, implementa y verifica antes de avanzar hacia la siguiente. Esta estrategia resulta adecuada debido a la dependencia entre los bloques del sistema. Por ejemplo, las etapas de detección de estrellas y cálculo de centroides requieren previamente una imagen capturada y almacenada correctamente. Del mismo modo, la identificación estelar depende de la obtención de coordenadas confiables de estrellas candidatas.
+
+El flujo metodológico general se resume en las siguientes etapas:
+
+\begin{enumerate}
+    \item Definición de la arquitectura funcional del prototipo.
+    \item Selección de la plataforma FPGA y del sensor de imagen.
+    \item Diseño modular de los bloques principales en VHDL.
+    \item Verificación funcional de cada módulo mediante simulación.
+    \item Integración progresiva de los módulos en una arquitectura superior.
+    \item Evaluación de uso de recursos, temporización y comportamiento funcional.
+    \item Validación experimental mediante cámara y escena estelar simulada.
+    \item Análisis de resultados y comparación con los objetivos planteados.
+\end{enumerate}
+
+Este procedimiento permite que el avance de la investigación pueda evaluarse por etapas, evitando depender únicamente de la validación final del sistema completo.
+
+\section{Propuesta de solución}
+
+La solución propuesta consiste en un prototipo de sistema embebido basado en FPGA capaz de adquirir imágenes desde una cámara CMOS, procesar la información visual para detectar estrellas candidatas, generar patrones geométricos, realizar una identificación estelar mediante un catálogo o conjunto de patrones de referencia y obtener una estimación funcional de actitud.
+
+El sistema se plantea como una cadena de procesamiento en la cual cada módulo entrega información al siguiente. La primera etapa corresponde a la adquisición de imagen, donde la FPGA configura la cámara, captura los datos de luminancia y los almacena temporalmente en memoria. Posteriormente, la imagen capturada pasa por una etapa de preprocesamiento orientada a resaltar regiones luminosas. Luego se detectan estrellas candidatas y se calculan sus centroides. A partir de estos puntos, se generan patrones geométricos que son comparados con un catálogo o base de patrones. Finalmente, el sistema obtiene una salida funcional asociada a la orientación estimada.
+
+El flujo general propuesto se presenta de la siguiente manera:
+
+\begin{center}
+\begin{tabular}{c}
+Cámara CMOS \\
+$\downarrow$ \\
+Configuración SCCB/I2C \\
+$\downarrow$ \\
+Captura de imagen \\
+$\downarrow$ \\
+Almacenamiento en memoria \\
+$\downarrow$ \\
+Preprocesamiento de imagen \\
+$\downarrow$ \\
+Detección de estrellas \\
+$\downarrow$ \\
+Cálculo de centroides \\
+$\downarrow$ \\
+Generación de patrones \\
+$\downarrow$ \\
+Identificación estelar \\
+$\downarrow$ \\
+Estimación funcional de actitud
+\end{tabular}
+\end{center}
+
+La propuesta se orienta a una implementación funcional y medible. Por ello, además de comprobar si el sistema entrega una salida válida, se consideran indicadores como uso de recursos de la FPGA, frecuencia de operación, latencia de procesamiento, capacidad de integración de módulos y comportamiento frente a una escena experimental controlada.
+
+\section{Arquitectura general del prototipo}
+
+La arquitectura general del prototipo se divide en bloques funcionales. Cada bloque se diseña de manera independiente para facilitar su simulación e integración posterior. Esta estructura también permite reemplazar o mejorar módulos específicos sin modificar completamente el sistema.
+
+El Cuadro~\ref{tab:bloques_metodologia} muestra los bloques considerados dentro de la arquitectura propuesta.
+
+\begin{table}[h!]
+\centering
+\caption{Bloques funcionales de la arquitectura propuesta.}
+\label{tab:bloques_metodologia}
+\begin{tabular}{|p{4cm}|p{7cm}|p{3cm}|}
+\hline
+\textbf{Bloque} & \textbf{Función dentro del sistema} & \textbf{Tipo de desarrollo} \\ \hline
+Configuración de cámara & Envía registros de configuración hacia la cámara mediante SCCB/I2C. & Hardware digital \\ \hline
+Generación de reloj & Proporciona la señal de reloj externo requerida por la cámara CMOS. & Hardware digital \\ \hline
+Captura de imagen & Recibe señales de sincronización y datos del sensor para extraer la información de luminancia. & Hardware digital \\ \hline
+Almacenamiento & Guarda temporalmente un frame de luminancia en memoria interna de la FPGA. & Hardware digital \\ \hline
+Transmisión de datos & Envía los datos capturados hacia una computadora para análisis y visualización. & Hardware digital \\ \hline
+Preprocesamiento & Aplica operaciones iniciales sobre la imagen para resaltar puntos luminosos. & Hardware digital \\ \hline
+Detección de estrellas & Identifica regiones brillantes candidatas a estrellas dentro de la imagen. & Hardware digital \\ \hline
+Cálculo de centroides & Calcula coordenadas representativas de cada estrella detectada. & Hardware digital \\ \hline
+Gestión de catálogo o patrones & Almacena y consulta información de referencia para la identificación estelar. & Hardware/memoria \\ \hline
+Identificación estelar & Compara patrones observados con patrones de referencia. & Hardware digital \\ \hline
+Estimación funcional de actitud & Obtiene una salida de orientación a partir de las correspondencias identificadas. & Hardware/software auxiliar o hardware digital \\ \hline
+\end{tabular}
+\end{table}
+
+En la etapa actual de avance, la implementación se concentra en los módulos iniciales de configuración de cámara, captura de luminancia, almacenamiento en memoria y transmisión de datos. Estos bloques constituyen la base necesaria para integrar posteriormente las etapas de procesamiento estelar.
+
+\section{Selección de plataforma y componentes}
+
+Para la implementación del prototipo se considera una plataforma FPGA de bajo costo y disponibilidad comercial. La FPGA permite implementar módulos digitales dedicados, operar con paralelismo y controlar directamente las señales de la cámara. Esta característica resulta importante para el procesamiento de imagen, debido a que el flujo de píxeles puede organizarse como una cadena de procesamiento en hardware.
+
+Como sensor de imagen se emplea una cámara CMOS OV7670. Este sensor fue seleccionado por su disponibilidad, bajo costo, salida digital paralela y configuración mediante SCCB/I2C. Además, permite trabajar con formatos de imagen como YUV, lo cual facilita la extracción de la componente de luminancia para las etapas iniciales de detección de puntos brillantes.
+
+El Cuadro~\ref{tab:componentes_metodologia} resume los componentes principales considerados.
+
+\begin{table}[h!]
+\centering
+\caption{Componentes principales del prototipo.}
+\label{tab:componentes_metodologia}
+\begin{tabular}{|p{4cm}|p{5cm}|p{5cm}|}
+\hline
+\textbf{Componente} & \textbf{Función} & \textbf{Justificación} \\ \hline
+FPGA & Implementación de la arquitectura digital del sistema. & Permite procesamiento paralelo, modularidad y control directo de señales. \\ \hline
+Cámara OV7670 & Captura de imágenes de la escena experimental. & Es un sensor CMOS de bajo costo con salida digital paralela y configuración SCCB/I2C. \\ \hline
+Memoria BRAM & Almacenamiento temporal del frame capturado. & Permite conservar la imagen para transmisión o procesamiento posterior. \\ \hline
+UART & Comunicación entre FPGA y computadora. & Facilita la extracción de datos para reconstrucción y análisis de imagen. \\ \hline
+Computadora auxiliar & Reconstrucción, visualización y análisis de datos capturados. & Permite verificar el contenido del frame enviado desde la FPGA. \\ \hline
+Escena estelar simulada & Validación funcional del sistema. & Permite representar puntos luminosos equivalentes a estrellas en un entorno controlado. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Diseño de la etapa de adquisición de imagen}
+
+La etapa de adquisición de imagen constituye la primera parte del sistema y es indispensable para el desarrollo de las etapas posteriores. Su función es configurar la cámara, capturar los datos generados por el sensor, extraer la componente de luminancia y almacenar el frame en memoria.
+
+La cámara OV7670 entrega señales de sincronización y datos mediante una interfaz paralela. Las señales principales consideradas son:
+
+\begin{itemize}
+    \item \texttt{PCLK}: reloj de píxel utilizado para sincronizar la lectura de datos.
+    \item \texttt{VSYNC}: señal de sincronización vertical asociada al inicio o fin de un frame.
+    \item \texttt{HREF}: señal que indica la presencia de datos válidos en una línea de imagen.
+    \item \texttt{D[7:0]}: bus paralelo de datos de imagen.
+\end{itemize}
+
+En el modo considerado, la cámara entrega datos en formato YUV 4:2:2. Debido a que el sistema de identificación estelar requiere principalmente información de intensidad, se extrae únicamente la componente de luminancia Y. Esta decisión reduce la cantidad de datos almacenados y simplifica las etapas posteriores de preprocesamiento.
+
+Para una resolución QQVGA de $160 \times 120$ píxeles, el número total de muestras de luminancia por frame es:
+
+\begin{equation}
+N_{pixeles} = 160 \times 120 = 19200
+\end{equation}
+
+Como cada muestra de luminancia se almacena en un byte, el tamaño mínimo requerido para almacenar un frame completo es de 19200 bytes.
+
+La etapa de adquisición se organiza en los siguientes submódulos:
+
+\begin{enumerate}
+    \item Generador de reloj externo para la cámara.
+    \item Controlador de configuración SCCB/I2C.
+    \item Capturador de luminancia Y.
+    \item Controlador de escritura de frame.
+    \item Memoria de almacenamiento temporal.
+    \item Módulo de transmisión UART para extracción de datos.
+\end{enumerate}
+
+\section{Diseño de la etapa de preprocesamiento de imagen}
+
+La etapa de preprocesamiento tiene como finalidad preparar la imagen capturada para la detección de estrellas candidatas. Como el sistema trabaja con luminancia, esta etapa se orienta a resaltar puntos brillantes sobre un fondo oscuro. En una primera implementación, se considera el uso de umbralización y filtrado básico.
+
+La operación de umbralización puede expresarse como:
+
+\begin{equation}
+B(x,y) =
+\begin{cases}
+1, & \text{si } I(x,y) \geq T \\
+0, & \text{si } I(x,y) < T
+\end{cases}
+\end{equation}
+
+donde $I(x,y)$ representa la intensidad del píxel en la posición $(x,y)$, $T$ es el umbral definido y $B(x,y)$ es la salida binaria del preprocesamiento.
+
+Esta etapa permitirá clasificar los píxeles de la imagen en dos grupos: fondo y posibles regiones luminosas. En fases posteriores, se podrá complementar con criterios de vecindad para reducir detecciones falsas producidas por ruido o píxeles aislados.
+
+El Cuadro~\ref{tab:preprocesamiento_metodologia} resume las operaciones consideradas.
+
+\begin{table}[h!]
+\centering
+\caption{Operaciones consideradas para el preprocesamiento de imagen.}
+\label{tab:preprocesamiento_metodologia}
+\begin{tabular}{|p{4cm}|p{6cm}|p{4cm}|}
+\hline
+\textbf{Operación} & \textbf{Descripción} & \textbf{Salida esperada} \\ \hline
+Extracción de luminancia & Se conserva únicamente la componente Y del formato YUV. & Imagen en intensidad \\ \hline
+Umbralización & Se comparan los píxeles con un valor umbral. & Imagen binaria \\ \hline
+Filtrado básico & Se eliminan píxeles aislados o regiones no significativas. & Regiones luminosas candidatas \\ \hline
+Normalización o ajuste de brillo & Se ajusta la representación de intensidad si fuera necesario. & Imagen más estable para detección \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Diseño de la etapa de detección de estrellas}
+
+Después del preprocesamiento, el sistema debe identificar regiones luminosas que puedan corresponder a estrellas. En el entorno experimental controlado, estas regiones estarán representadas por puntos luminosos generados mediante LEDs, pantalla u otra fuente controlada.
+
+La detección de estrellas se plantea como una búsqueda de regiones conectadas o agrupaciones de píxeles brillantes. Para cada región detectada, se almacenan parámetros básicos como posición aproximada, intensidad acumulada y tamaño de la región. Estos datos permiten descartar regiones demasiado pequeñas o demasiado grandes, reduciendo posibles falsas detecciones.
+
+La salida de esta etapa será una lista de estrellas candidatas:
+
+\begin{equation}
+S = \{s_1, s_2, s_3, ..., s_n\}
+\end{equation}
+
+donde cada $s_i$ representa una estrella candidata detectada dentro del frame.
+
+Cada estrella candidata puede representarse inicialmente como:
+
+\begin{equation}
+s_i = (x_i, y_i, I_i)
+\end{equation}
+
+donde $x_i$ y $y_i$ son las coordenadas de ubicación en la imagen, e $I_i$ representa una medida de intensidad asociada a la región.
+
+\section{Cálculo de centroides}
+
+El cálculo de centroides permite obtener una posición más representativa de cada estrella detectada. En lugar de utilizar únicamente el píxel más brillante, se calcula una posición ponderada considerando la intensidad de los píxeles que forman la región.
+
+El centroide de una región luminosa se calcula mediante:
+
+\begin{equation}
+x_c = \frac{\sum x_i I_i}{\sum I_i}
+\end{equation}
+
+\begin{equation}
+y_c = \frac{\sum y_i I_i}{\sum I_i}
+\end{equation}
+
+donde $x_c$ y $y_c$ representan las coordenadas del centroide, $x_i$ y $y_i$ son las coordenadas de cada píxel perteneciente a la región e $I_i$ es la intensidad correspondiente.
+
+La salida de esta etapa será una lista de coordenadas de estrellas detectadas:
+
+\begin{equation}
+C = \{(x_{c1}, y_{c1}), (x_{c2}, y_{c2}), ..., (x_{cn}, y_{cn})\}
+\end{equation}
+
+Estas coordenadas serán utilizadas posteriormente para generar patrones geométricos e iniciar la identificación estelar.
+
+\section{Generación de patrones estelares}
+
+La identificación estelar requiere comparar la distribución relativa de las estrellas observadas con una referencia previamente almacenada. Para ello, se plantea la generación de patrones geométricos a partir de los centroides detectados.
+
+Una estrategia inicial consiste en calcular relaciones espaciales entre estrellas, tales como distancias relativas, ángulos o configuraciones geométricas. Estas características permiten construir una representación del patrón observado que pueda compararse con una base de patrones de referencia.
+
+La distancia entre dos estrellas detectadas puede expresarse como:
+
+\begin{equation}
+d_{ij} = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}
+\end{equation}
+
+donde $d_{ij}$ representa la distancia entre las estrellas $i$ y $j$ en el plano de imagen.
+
+A partir de estas relaciones, se puede construir un descriptor geométrico:
+
+\begin{equation}
+P = \{d_{12}, d_{13}, d_{23}, \theta_1, \theta_2, ...\}
+\end{equation}
+
+donde $P$ representa el patrón observado y sus elementos corresponden a distancias o ángulos entre estrellas detectadas.
+
+\section{Gestión de catálogo o patrones de referencia}
+
+El sistema requiere una estructura de referencia que permita realizar la identificación estelar. Debido a las restricciones de memoria de la FPGA, no se plantea almacenar un catálogo astronómico completo en bruto, sino diseñar un esquema reducido o adaptado a las condiciones del prototipo.
+
+Este esquema puede basarse en un conjunto de patrones estelares previamente definidos, generados a partir de una escena experimental controlada o de un subconjunto de estrellas de referencia. La finalidad es contar con una base compatible con los recursos de memoria y procesamiento disponibles.
+
+El Cuadro~\ref{tab:catalogo_metodologia} resume las alternativas consideradas para esta etapa.
+
+\begin{table}[h!]
+\centering
+\caption{Opciones consideradas para la gestión de catálogo o patrones.}
+\label{tab:catalogo_metodologia}
+\begin{tabular}{|p{4.5cm}|p{6cm}|p{3.5cm}|}
+\hline
+\textbf{Alternativa} & \textbf{Descripción} & \textbf{Uso en el prototipo} \\ \hline
+Catálogo reducido & Selección limitada de estrellas o patrones relevantes. & Identificación funcional \\ \hline
+Patrones experimentales & Conjunto de configuraciones generadas en laboratorio mediante LEDs o pantalla. & Validación controlada \\ \hline
+Tabla de descriptores & Almacenamiento de distancias, ángulos o relaciones geométricas. & Comparación en FPGA \\ \hline
+Base auxiliar en PC & Estructura usada para verificar resultados fuera de la FPGA. & Validación y análisis \\ \hline
+\end{tabular}
+\end{table}
+
+La elección final dependerá de la cantidad de patrones a evaluar, la memoria disponible y la complejidad del algoritmo de comparación.
+
+\section{Identificación estelar}
+
+La identificación estelar se plantea como la comparación entre el patrón observado y un conjunto de patrones de referencia. El sistema debe buscar la mayor coincidencia posible entre las relaciones geométricas calculadas a partir de los centroides y las relaciones almacenadas en la base de referencia.
+
+De forma general, la comparación puede representarse mediante una función de error:
+
+\begin{equation}
+E_k = \sum_{i=1}^{m} |P_i - R_{k,i}|
+\end{equation}
+
+donde $P_i$ representa los elementos del patrón observado, $R_{k,i}$ representa los elementos del patrón de referencia $k$, y $E_k$ es el error de comparación asociado.
+
+El patrón identificado será aquel que presente el menor error dentro de un umbral aceptable:
+
+\begin{equation}
+k^* = \arg\min_k(E_k)
+\end{equation}
+
+Si el error mínimo supera un umbral definido, la identificación será considerada no válida. Esta condición evita aceptar coincidencias incorrectas cuando el patrón observado no corresponde adecuadamente a ninguna referencia almacenada.
+
+\section{Estimación funcional de actitud}
+
+Una vez identificadas las estrellas o el patrón observado, el sistema debe generar una salida asociada a la orientación de la escena o plataforma. En el alcance del prototipo, esta salida se considera una estimación funcional de actitud, obtenida bajo condiciones experimentales controladas.
+
+La estimación funcional puede representarse mediante un conjunto de parámetros de orientación asociados al patrón identificado. En una primera etapa, esta orientación puede expresarse de manera relativa respecto a la escena experimental, y posteriormente relacionarse con una representación angular o vectorial más completa.
+
+La salida del sistema puede definirse como:
+
+\begin{equation}
+A = (\phi, \theta, \psi)
+\end{equation}
+
+donde $\phi$, $\theta$ y $\psi$ representan una orientación funcional asociada al patrón identificado. Dependiendo del avance de implementación, esta salida también puede expresarse mediante una etiqueta de patrón, un ángulo relativo o una matriz de correspondencia.
+
+\section{Diseño experimental}
+
+El diseño experimental tiene como finalidad evaluar el funcionamiento del prototipo bajo condiciones controladas. Para ello se consideran pruebas por simulación, pruebas de integración en FPGA y pruebas con una escena estelar simulada físicamente.
+
+Las pruebas se dividen en tres niveles:
+
+\begin{enumerate}
+    \item \textbf{Verificación por módulo}: se evalúa cada bloque de forma independiente mediante bancos de prueba.
+    \item \textbf{Verificación integrada}: se evalúa la conexión entre módulos dentro de la arquitectura superior.
+    \item \textbf{Validación funcional}: se evalúa el comportamiento del sistema con cámara real y escena experimental.
+\end{enumerate}
+
+El Cuadro~\ref{tab:diseno_experimental} presenta las pruebas consideradas.
+
+\begin{table}[h!]
+\centering
+\caption{Diseño experimental para la evaluación del prototipo.}
+\label{tab:diseno_experimental}
+\begin{tabular}{|p{4cm}|p{6cm}|p{4cm}|}
+\hline
+\textbf{Prueba} & \textbf{Descripción} & \textbf{Datos a recoger} \\ \hline
+Simulación del bus SCCB/I2C & Verificar la generación de tramas de configuración. & Estado de señales, errores de ACK, finalización de escritura. \\ \hline
+Simulación de captura de imagen & Verificar lectura de \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF} y \texttt{D[7:0]}. & Bytes capturados, señal de validez, coordenadas de píxel. \\ \hline
+Simulación de framebuffer & Verificar escritura y lectura de memoria. & Direcciones, datos escritos, datos leídos. \\ \hline
+Simulación de UART & Verificar transmisión de datos hacia la computadora. & Cabecera, carga útil, checksum, finalización. \\ \hline
+Síntesis del diseño & Evaluar viabilidad sobre la FPGA. & LUT, FF, BRAM, DSP, frecuencia máxima. \\ \hline
+Captura con cámara real & Verificar adquisición física de imagen. & Frame reconstruido, estabilidad de captura, errores de transmisión. \\ \hline
+Prueba con escena estelar & Evaluar detección de puntos luminosos. & Cantidad de puntos detectados, coordenadas, estabilidad. \\ \hline
+Prueba de identificación & Comparar patrones detectados con referencia. & Coincidencia, error de comparación, patrón identificado. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Identificación y análisis de variables experimentales}
+
+Para evaluar el sistema se definen variables independientes, intervinientes y de salida. Esta clasificación permite relacionar las condiciones de prueba con el comportamiento obtenido.
+
+\begin{table}[h!]
+\centering
+\caption{Variables consideradas para la evaluación del prototipo.}
+\label{tab:variables_metodologia}
+\begin{tabular}{|p{4cm}|p{5.5cm}|p{4.5cm}|}
+\hline
+\textbf{Tipo de variable} & \textbf{Variable} & \textbf{Descripción} \\ \hline
+Independiente & Resolución de captura & Tamaño de imagen utilizado durante la adquisición. \\ \hline
+Independiente & Umbral de detección & Valor utilizado para separar fondo y puntos luminosos. \\ \hline
+Independiente & Cantidad de puntos luminosos & Número de estrellas simuladas en la escena experimental. \\ \hline
+Independiente & Distribución espacial de puntos & Posición relativa de los puntos luminosos dentro de la escena. \\ \hline
+Interviniente & Ruido del sensor & Variaciones no deseadas en la imagen capturada. \\ \hline
+Interviniente & Iluminación ambiental & Luz externa que puede afectar el contraste de la escena. \\ \hline
+Interviniente & Estabilidad de la cámara & Variaciones físicas o eléctricas durante la captura. \\ \hline
+Salida - calidad & Detección correcta de puntos luminosos & Capacidad del sistema para identificar estrellas candidatas. \\ \hline
+Salida - calidad & Error de centroide & Diferencia entre posición detectada y posición esperada. \\ \hline
+Salida - calidad & Identificación correcta de patrón & Coincidencia entre patrón detectado y patrón de referencia. \\ \hline
+Salida - eficiencia & Uso de recursos FPGA & Cantidad de LUT, FF, BRAM y DSP utilizados. \\ \hline
+Salida - eficiencia & Tiempo de procesamiento & Latencia o ciclos requeridos para procesar una imagen o etapa. \\ \hline
+Salida - eficiencia & Tasa de procesamiento & Cantidad de frames o datos procesados por unidad de tiempo. \\ \hline
+\end{tabular}
+\end{table}
+
+Estas variables permiten evaluar el comportamiento del prototipo como sistema, considerando tanto la calidad de la salida como la eficiencia de la implementación.
+
+\section{Requerimientos y especificaciones del prototipo}
+
+Los requerimientos definen las condiciones mínimas que el sistema debe cumplir para considerarse funcional dentro del alcance de la tesis. Las especificaciones establecen características técnicas asociadas a la implementación.
+
+\begin{table}[h!]
+\centering
+\caption{Requerimientos y especificaciones del prototipo.}
+\label{tab:requerimientos_metodologia}
+\begin{tabular}{|p{4cm}|p{6cm}|p{4cm}|}
+\hline
+\textbf{Elemento} & \textbf{Descripción} & \textbf{Criterio de cumplimiento} \\ \hline
+Configuración de cámara & La FPGA debe inicializar la cámara mediante SCCB/I2C. & Secuencia de registros ejecutada sin error. \\ \hline
+Captura de imagen & El sistema debe capturar datos válidos desde la cámara. & Frame de luminancia obtenido. \\ \hline
+Almacenamiento & El sistema debe almacenar un frame en memoria interna. & Escritura y lectura coherente de memoria. \\ \hline
+Transmisión & El sistema debe enviar los datos capturados hacia una computadora. & Recepción de paquete completo. \\ \hline
+Preprocesamiento & El sistema debe separar puntos luminosos del fondo. & Imagen binaria o lista de candidatos. \\ \hline
+Detección de estrellas & El sistema debe identificar regiones luminosas candidatas. & Coordenadas de puntos detectados. \\ \hline
+Identificación & El sistema debe comparar patrones con una referencia. & Patrón identificado o rechazo por error. \\ \hline
+Salida funcional & El sistema debe entregar una salida asociada a la orientación. & Actitud funcional o patrón de orientación válido. \\ \hline
+Uso de recursos & El diseño debe ser sintetizable en la FPGA seleccionada. & Reporte de utilización dentro de recursos disponibles. \\ \hline
+Comportamiento temporal & El sistema debe presentar una respuesta medible. & Latencia o frecuencia de operación reportada. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Métricas de evaluación}
+
+La evaluación del prototipo se realizará mediante métricas de calidad y eficiencia. Las métricas de calidad permiten determinar si el sistema cumple su función principal, mientras que las métricas de eficiencia permiten analizar el costo computacional y el uso de recursos de la FPGA.
+
+\begin{table}[h!]
+\centering
+\caption{Métricas consideradas para la evaluación del sistema.}
+\label{tab:metricas_metodologia}
+\begin{tabular}{|p{4cm}|p{5.5cm}|p{4.5cm}|}
+\hline
+\textbf{Métrica} & \textbf{Descripción} & \textbf{Forma de evaluación} \\ \hline
+Correcta captura de imagen & Verifica que el frame recibido corresponde a la escena observada. & Reconstrucción del frame en computadora. \\ \hline
+Cantidad de puntos detectados & Número de estrellas candidatas encontradas. & Comparación con escena experimental. \\ \hline
+Error de centroide & Diferencia entre posición estimada y posición esperada. & Cálculo sobre coordenadas de referencia. \\ \hline
+Tasa de identificación correcta & Porcentaje de patrones correctamente reconocidos. & Pruebas con patrones conocidos. \\ \hline
+Latencia de procesamiento & Tiempo requerido para completar una etapa o frame. & Medición en ciclos de reloj o tiempo equivalente. \\ \hline
+Uso de LUT y FF & Recursos lógicos consumidos por el diseño. & Reporte de síntesis. \\ \hline
+Uso de BRAM & Memoria interna utilizada para almacenamiento. & Reporte de síntesis. \\ \hline
+Frecuencia máxima & Frecuencia estimada de operación del diseño. & Reporte de temporización. \\ \hline
+Costo aproximado & Costo de los componentes principales del prototipo. & Comparación de precios de hardware utilizado. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Procedimiento de implementación}
+
+La implementación del prototipo se realizará de forma progresiva. Primero se desarrollan los módulos asociados a la adquisición de imagen, ya que estos constituyen la entrada del sistema. Luego se integran las etapas de preprocesamiento y detección de estrellas. Posteriormente, se diseña el esquema de patrones o catálogo y se implementa la comparación para identificación estelar. Finalmente, se genera la salida funcional de actitud.
+
+El procedimiento se organiza en las siguientes fases:
+
+\begin{enumerate}
+    \item \textbf{Fase 1: adquisición de imagen.} Incluye configuración de cámara, generación de reloj, captura de luminancia, almacenamiento y transmisión.
+    \item \textbf{Fase 2: preprocesamiento.} Incluye umbralización, filtrado básico y generación de una imagen binaria o lista de puntos candidatos.
+    \item \textbf{Fase 3: detección y centroides.} Incluye agrupamiento de regiones luminosas y cálculo de coordenadas representativas.
+    \item \textbf{Fase 4: generación de patrones.} Incluye cálculo de relaciones geométricas entre estrellas detectadas.
+    \item \textbf{Fase 5: identificación estelar.} Incluye comparación con catálogo o patrones de referencia.
+    \item \textbf{Fase 6: estimación funcional de actitud.} Incluye generación de una salida asociada a la orientación del patrón identificado.
+    \item \textbf{Fase 7: validación funcional.} Incluye pruebas con escena experimental controlada y análisis de métricas.
+\end{enumerate}
+
+\section{Procedimiento de validación funcional}
+
+La validación funcional se realizará en un entorno experimental controlado. Para ello se empleará una escena con puntos luminosos que representen estrellas. Esta escena podrá generarse mediante LEDs, una pantalla o una plantilla luminosa, siempre que permita controlar la cantidad y posición relativa de los puntos.
+
+El procedimiento de validación considera los siguientes pasos:
+
+\begin{enumerate}
+    \item Configurar la cámara mediante la FPGA.
+    \item Capturar un frame de la escena experimental.
+    \item Almacenar la imagen capturada en memoria.
+    \item Transmitir el frame hacia una computadora para verificación.
+    \item Aplicar preprocesamiento para separar puntos luminosos del fondo.
+    \item Detectar regiones candidatas a estrellas.
+    \item Calcular centroides de las regiones detectadas.
+    \item Generar patrones geométricos a partir de los centroides.
+    \item Comparar los patrones con la referencia definida.
+    \item Registrar métricas de funcionamiento, recursos y tiempo de procesamiento.
+\end{enumerate}
+
+La validación no busca representar todas las condiciones de operación espacial, sino comprobar el comportamiento funcional del prototipo dentro de un entorno controlado. Esta delimitación es necesaria debido al alcance del proyecto y a los recursos disponibles.
+
+\section{Criterio de avance de la implementación}
+
+Debido a que el sistema se desarrolla por etapas, el avance de la implementación se evalúa considerando el cumplimiento de los bloques funcionales definidos. En una primera etapa, se considera como avance base la implementación de la cadena de adquisición de imagen. Esta cadena incluye configuración de cámara, captura de luminancia, almacenamiento y transmisión.
+
+El Cuadro~\ref{tab:avance_metodologia} muestra la relación entre las fases del sistema y su papel dentro del avance de la tesis.
+
+\begin{table}[h!]
+\centering
+\caption{Fases de implementación y relación con el avance del sistema.}
+\label{tab:avance_metodologia}
+\begin{tabular}{|p{4.5cm}|p{6cm}|p{3.5cm}|}
+\hline
+\textbf{Fase} & \textbf{Resultado esperado} & \textbf{Relación con el avance} \\ \hline
+Adquisición de imagen & Frame de luminancia capturado, almacenado y transmitido. & Base inicial del sistema \\ \hline
+Preprocesamiento & Imagen filtrada o binarizada. & Inicio del procesamiento estelar \\ \hline
+Detección de estrellas & Lista de puntos luminosos candidatos. & Procesamiento funcional \\ \hline
+Centroides & Coordenadas de estrellas detectadas. & Entrada para patrones \\ \hline
+Patrones y catálogo & Estructura de comparación estelar. & Identificación \\ \hline
+Estimación de actitud & Salida funcional de orientación. & Resultado final del sistema \\ \hline
+Validación experimental & Pruebas con escena controlada. & Comprobación funcional \\ \hline
+\end{tabular}
+\end{table}
+
+Esta organización permite justificar los resultados preliminares obtenidos durante el avance parcial de la tesis y diferenciarlos de la validación final del sistema completo.
