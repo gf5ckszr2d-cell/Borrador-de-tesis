@@ -2,70 +2,57 @@
 
 \section{Contexto e Identificación de la Problemática\label{sec:Motivacion}}
 
-Una problemática se refiere a:
-\begin{itemize}
-\item Un vacío de conocimiento o tecnológico: tendría que saberse algo que no se sabe, tendría que existir una solución que no existe. 
-\item Una problemática es un nicho de problemas. Dado que la problemática señala un vacío, dependiendo de la complejidad del vacío este puede albergar uno o más problemas de investigación. Inclusive, si el vacío ya fue cubierto por otros investigadores, podría no albergar ninguno. 
-\item Una problemática es un conflicto. Es decir, una problemática es un argumento que nace de al menos dos proposiciones que están encontradas. La conclusión del argumento, es la necesidad de resolver el vacío de alguna cierta manera (Ej. "Por tanto, se propone diseñar una solución que ..."). 
-\end{itemize}
+La determinación precisa de la actitud constituye una función fundamental para la operación de satélites y otras plataformas espaciales, debido a que permite conocer la orientación de una plataforma respecto a un sistema de referencia. Esta información es necesaria para el apuntamiento de cargas útiles, sistemas de comunicación, cámaras, instrumentos científicos y otros subsistemas cuya operación depende de una orientación controlada \cite{MarkleyCrassidis2014}.
 
-Ejemplo: 
-\begin{itemize}
-    \item  Los estándares internacionales de exportación requieren que las papas sean clasificadas por tamaño. 
-    \item  En el Perú los agricultores clasifican las papas manualmente.
-    \item  La clasificación manual es pesada para el agricultor, poco eficiente y va en detrimento de su salud.
-    \item  Por tanto, se propone diseñar un sistema de clasificación de papas por tamaño automatizado. 
+Para estimar la actitud se emplean diversos sensores, entre ellos sensores solares, magnetómetros, sensores de horizonte, unidades de medición inercial y rastreadores de estrellas o \textit{star trackers}. Cada alternativa presenta características distintas en términos de precisión, consumo energético, complejidad de integración y condiciones de operación. Dentro de este conjunto, los \textit{star trackers} destacan porque emplean la observación del campo estelar como referencia absoluta para determinar la orientación de una plataforma, pudiendo alcanzar niveles de precisión superiores a los de otros sensores de actitud utilizados de forma individual \cite{MarkleyCrassidis2014,PedrottyEtAl2020}.
 
-\end{itemize}
-Nótese que el autor puede ahondar citando referencias pertinentes para sustentar cada una de estas proposiciones, brindando cifras y datos estadísticos, o en este caso información de la calidad de vida de los agricultores y de la labor de clasificación de papas. No obstante, tener muy claras las proposiciones centrales de la problemática ayudará significativamente a asegurarse de que la problemática está adecuadamente planteada.
+El funcionamiento general de un \textit{star tracker} comprende la captura de una imagen del campo estelar mediante un sistema óptico y un sensor de imagen, la detección de puntos luminosos asociados a estrellas, la estimación de sus posiciones dentro del plano de imagen, la comparación de los patrones observados con un catálogo astronómico y, finalmente, la determinación de la orientación del sensor respecto a un marco de referencia conocido \cite{PedrottyEtAl2020,SamaanTheil2011}. Por tanto, la determinación de actitud mediante identificación estelar requiere la integración coordinada de etapas de adquisición, procesamiento de imagen, identificación estelar y estimación de actitud.
 
-La elaboración de la problemática puede incluir:
-\begin{itemize}
-    \item Visita de campo.
-    \item Conversaciones con especialistas .
-    \item Revisión de trabajos recientes.
-    \item Conversaciones con el asesor.
-    \item Identificación preliminar de las variables de entrada y de salida más importantes.
-\end{itemize}
+Los \textit{star trackers} comerciales evidencian la madurez de esta tecnología, ya que integran capacidades de identificación estelar y generación de salidas de orientación en dispositivos compactos y autocontenidos. Sin embargo, las especificaciones públicas de estos equipos describen principalmente sus prestaciones e interfaces, pero no necesariamente permiten estudiar o modificar su procesamiento interno. Además, los costos reportados para algunos equipos comerciales se encuentran en el orden de decenas de miles de dólares, lo cual limita su acceso en proyectos académicos y experimentales de menor escala \cite{PedrottyEtAl2020,MAISS2017}.
 
+Diversos trabajos han abordado estas limitaciones mediante componentes comerciales, plataformas de cómputo de propósito general, arquitecturas FPGA y esquemas de co-diseño hardware/software. Estas propuestas demuestran la viabilidad de implementar cadenas de identificación estelar con distintos niveles de complejidad y desempeño \cite{SamaanTheil2011,MarinBang2020,PanousopoulosEtAl2024}. No obstante, sus objetivos responden a contextos diferentes, como misiones específicas, reducción de latencia, procesamiento de alto rendimiento o distribución de funciones entre hardware y software.
 
-
-Identificación Preliminar de Variables
-
-En las \textbf{variables de entrada} existen dos tipos importantes:
-
-\begin{itemize}
-    \item Variables independientes: son las que el investigador controla y manipula directamente para modificar el resultado de su proyecto de investigación.
-\item Variables intervinientes: son variables de entrada que afectan la salida, pero sobre las que el investigador no tiene control. 
-\end{itemize}
-
-\textbf{Variables de salida}
-Hay dos tipos de variables fundamentales:
-
-\begin{itemize}
-    \item Variables de calidad: miden cuán bien se desempeña la solución que se ha propuesto en relación a su objetivo principal.
-    \item Variables de eficiencia: miden cuán eficiente es en relación a costo, o consumo de recursos para lograr el objetivo. 
-\end{itemize}
-
-
+En conjunto, se configura una situación problemática: aunque los \textit{star trackers} constituyen una tecnología de alta precisión para la determinación de actitud, su costo, nivel de especialización y limitada accesibilidad al procesamiento interno dificultan su estudio y desarrollo en entornos académicos. A su vez, los antecedentes revisados no abordan conjuntamente una implementación embebida de bajo costo, modular y verificable que integre la cadena funcional de identificación estelar bajo las restricciones de memoria y procesamiento de una FPGA académica. Esta situación motiva la formulación del problema de investigación desarrollado en las siguientes secciones.
 
 % ***********************
 \section{Estado del arte}
 \label{sec:estadodelarte}
-%
-En esta sección se hace un repaso y descripción de estudios importantes referidos al conocimiento de vanguardia respecto a la problemática referido anteriormente. Está compuesta de la descripción y sistematización de las investigaciones respecto a la problemática, de manera breve y estructurada. La extensión puede oscilar entre 2 y 5 páginas.
 
-Un estado del arte ofrece un punto de partida indispensable para investigar sobre un problema y tiene como objetivo determinar quiénes, cómo, cuándo, dónde y por qué han tratado de resolver el problema planteado. Tiene, por lo tanto, como base bibliográfica artículos, registros de propiedad intelectual, tesis doctorales y otros documentos del mismo nivel de profundización académica.
+La revisión del estado del arte comprende soluciones comerciales, propuestas académicas de bajo costo, arquitecturas basadas en FPGA y estrategias de validación mediante escenas estelares simuladas. El análisis permite reconocer los enfoques empleados, sus principales aportes y la relación que mantienen con la problemática planteada.
 
-El estado del Arte debe describir:
+\subsection{Soluciones comerciales de referencia}
 
-\begin{itemize}
-\item Fundamentos técnicos y conceptuales.
-\item Soluciones y tecnologías existentes.
-\item Brechas detectadas y oportunidades de mejora.
-\end{itemize}
-    
-Ejemplo: La Universidad de Cornell desarrolló un clasificador de papas basado en visión artificial (Smith et al., 2021). Sin embargo, el costo de implementación supera los \$10,000, haciéndolo inviable para agricultores peruanos.”
+Los productos comerciales muestran el nivel de integración y desempeño alcanzado por esta tecnología. El MAI-SS Space Sextant, por ejemplo, corresponde a un \textit{star tracker} compacto y autocontenido que incorpora identificación estelar en modalidad \textit{lost-in-space}, entrega cuaterniones de orientación y opera mediante interfaces UART TTL o I2C \cite{MAISS2017}. Este tipo de dispositivo integra óptica, sensor, procesamiento y comunicación dentro de una sola unidad.
+
+Sin embargo, el acceso a estos sistemas puede resultar limitado para proyectos académicos y experimentales. Pedrotty et al. reportan que algunos de los equipos comerciales de menor costo se encuentran en el orden de decenas de miles de dólares y presentan plazos de adquisición prolongados \cite{PedrottyEtAl2020}. Por ello, aunque estos productos constituyen referencias de desempeño e integración, no siempre son adecuados como plataformas para estudiar, modificar y verificar directamente las etapas internas de adquisición, procesamiento e identificación.
+
+\subsection{Propuestas académicas y de bajo costo}
+
+Samaan y Theil desarrollaron un \textit{star tracker} de bajo costo para la misión SHEFEX, basado en una cámara comercial y una computadora PC/104. Su sistema incluyó control de cámara, procesamiento de imagen, identificación estelar y estimación de actitud, además de pruebas mediante imágenes simuladas y observaciones del cielo nocturno \cite{SamaanTheil2011}.
+
+Pedrotty et al. desarrollaron una propuesta basada en cámaras y computadoras comerciales, acompañada por algoritmos de código abierto. El trabajo describe la arquitectura general, distintas configuraciones de prueba y una cadena de procesamiento capaz de obtener orientación a partir de imágenes estelares capturadas mediante componentes COTS \cite{PedrottyEtAl2020}.
+
+Asimismo, el proyecto STR desarrollado para la misión ESMO organizó el diseño del \textit{star tracker} en subsistemas ópticos, electrónicos, mecánicos y de software. En dicha propuesta, una FPGA se empleó para el preprocesamiento de imagen y un microcontrolador para las funciones de mayor nivel. Su estrategia de validación consideró una simulación de extremo a extremo dentro del entorno dinámico de la misión lunar \cite{STRESMO2010}. Estas experiencias evidencian la utilidad de arquitecturas modulares, aunque sus objetivos y recursos corresponden a contextos de misión diferentes al de un prototipo académico de bajo costo.
+
+\subsection{Arquitecturas basadas en FPGA y co-diseño hardware/software}
+
+Las FPGA resultan apropiadas para sistemas de procesamiento de imagen debido a su capacidad para implementar operaciones paralelas, temporización determinista e interfaces directas con sensores digitales. Marin y Bang propusieron una arquitectura de \textit{star tracker} de alta velocidad compatible con FPGA, enfocada en reducir la latencia y aumentar la frecuencia de actualización para aplicaciones de control de actitud. Sus resultados muestran la viabilidad de realizar identificación \textit{lost-in-space} a 50 Hz bajo las condiciones evaluadas \cite{MarinBang2020}.
+
+Panousopoulos et al. desarrollaron una arquitectura basada en SoC FPGA para acelerar etapas de preprocesamiento, umbralización, agrupamiento y cálculo de centroides en imágenes estelares. El trabajo analiza técnicas de paralelismo, optimización de la representación numérica y co-procesamiento hardware/software, evaluando tanto rendimiento como precisión \cite{PanousopoulosEtAl2024}. Estas propuestas confirman que una FPGA puede implementar bloques relevantes de la cadena de un \textit{star tracker}, aunque se orientan principalmente a incrementar el desempeño y explorar alternativas de partición entre hardware y software.
+
+También existen propuestas basadas en inteligencia artificial para el reconocimiento de patrones estelares. Carmeli y Ben-Moshe desarrollaron un sistema de identificación \textit{lost-in-space} basado en mapas autoorganizados, orientado al reconocimiento de patrones estelares en tiempo real \cite{CarmeliBenMoshe2023}. Estas aproximaciones muestran tendencias recientes en identificación estelar, aunque requieren procesos de entrenamiento y recursos algorítmicos que difieren del enfoque modular convencional.
+
+\subsection{Validación mediante simulación de escenas estelares}
+
+La validación de \textit{star trackers} mediante estrellas reales presenta restricciones asociadas al horario nocturno, las condiciones meteorológicas, la contaminación lumínica y la repetibilidad de las pruebas. Por este motivo, los simuladores de estrellas constituyen una alternativa relevante para evaluar los sistemas bajo condiciones conocidas y controladas \cite{SengilStambouli2021}.
+
+Sengil y Stambouli describen diferentes configuraciones de prueba, incluyendo simulación completamente digital, escenas estelares presentadas en una pantalla y observadas por una cámara física, y pruebas directas con estrellas reales. En particular, una configuración híbrida que combine una escena simulada con una cámara física permite incluir en la validación tanto el sistema óptico como la adquisición de imagen \cite{SengilStambouli2021}.
+
+\subsection{Síntesis crítica y brecha identificada}
+
+La revisión muestra que existen \textit{star trackers} comerciales altamente integrados, propuestas académicas basadas en componentes COTS, arquitecturas FPGA orientadas a alto rendimiento y métodos de validación mediante escenas estelares simuladas. Asimismo, los antecedentes confirman que la cadena funcional comprende adquisición de imagen, detección de estrellas, estimación de posiciones, identificación estelar y cálculo de actitud.
+
+La brecha identificada no radica en la ausencia de sistemas de identificación estelar, sino en que los trabajos revisados no abordan conjuntamente el desarrollo de un prototipo embebido de bajo costo que integre de manera modular la cadena de adquisición, procesamiento, identificación estelar y estimación de actitud, considerando las restricciones de recursos de una FPGA académica y permitiendo la verificación progresiva de sus etapas. Esta combinación constituye el espacio de desarrollo en el que se sitúa la presente investigación.
 
 %************************************
 \section{Definición del Problema}
