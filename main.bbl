@@ -35,12 +35,6 @@ Markley, F.~L. and Crassidis, J.~L. (2014).
 \newblock {NASA Systems Engineering Handbook}.
 \newblock Technical Report NASA/SP-2016-6105 Rev2, NASA, Washington, DC, USA.
 
-\bibitem[{OmniVision Technologies, Inc.}, 2005]{OmniVisionOV7670_2005}
-{OmniVision Technologies, Inc.} (2005).
-\newblock {\em {OV7670/OV7171 CMOS VGA CameraChip Implementation Guide}}.
-\newblock OmniVision Technologies, Inc.
-\newblock Version 1.0.
-
 \bibitem[Panousopoulos et~al., 2024]{PanousopoulosEtAl2024}
 Panousopoulos, V., Papaloukas, E., Leon, V., Soudris, D., Koumandakis, E., and
   Lentaris, G. (2024).
@@ -67,11 +61,5 @@ Sengil, N. and Stambouli, O.~B. (2021).
 \newblock In {\em Proceedings of the 11th Ankara International Aerospace
   Conference}, Ankara, Turkey.
 \newblock Paper AIAC-2021-017.
-
-\bibitem[{Xilinx, Inc.}, 2018]{XilinxUG472_2018}
-{Xilinx, Inc.} (2018).
-\newblock {\em {7 Series FPGAs Clocking Resources User Guide}}.
-\newblock Xilinx, Inc.
-\newblock UG472, Version 1.14.
 
 \end{thebibliography}

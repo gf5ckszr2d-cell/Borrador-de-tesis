@@ -34,46 +34,34 @@
 \contentsline {section}{\numberline {3.1}Introducción del capítulo}{21}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Enfoque y tipo de investigación}{21}{section.3.2}%
 \contentsline {section}{\numberline {3.3}Modelo metodológico de desarrollo}{22}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Definición de requerimientos y criterios de aceptación}{23}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Requerimientos funcionales}{23}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Requerimientos técnicos de la implementación de referencia}{23}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}Criterios de aceptación}{24}{subsection.3.4.3}%
-\contentsline {section}{\numberline {3.5}Selección y evaluación de la plataforma FPGA}{25}{section.3.5}%
-\contentsline {section}{\numberline {3.6}Arquitectura funcional y modular del prototipo}{26}{section.3.6}%
-\contentsline {subsection}{\numberline {3.6.1}Arquitectura funcional completa}{26}{subsection.3.6.1}%
-\contentsline {subsection}{\numberline {3.6.2}Arquitectura modular de la primera fase}{26}{subsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.6.3}Interfaces entre módulos}{27}{subsection.3.6.3}%
-\contentsline {section}{\numberline {3.7}Procedimiento de diseño, implementación e integración}{27}{section.3.7}%
-\contentsline {subsection}{\numberline {3.7.1}Fase 1: adquisición de imagen}{27}{subsection.3.7.1}%
-\contentsline {subsection}{\numberline {3.7.2}Fase 2: preprocesamiento y detección}{28}{subsection.3.7.2}%
-\contentsline {subsection}{\numberline {3.7.3}Fase 3: centroides, identificación y actitud}{28}{subsection.3.7.3}%
-\contentsline {subsection}{\numberline {3.7.4}Fase 4: validación experimental}{28}{subsection.3.7.4}%
-\contentsline {section}{\numberline {3.8}Estrategia de verificación}{29}{section.3.8}%
-\contentsline {subsection}{\numberline {3.8.1}Verificación unitaria mediante testbench}{29}{subsection.3.8.1}%
-\contentsline {subsection}{\numberline {3.8.2}Verificación de integración}{29}{subsection.3.8.2}%
-\contentsline {subsection}{\numberline {3.8.3}Síntesis e implementación}{30}{subsection.3.8.3}%
-\contentsline {subsection}{\numberline {3.8.4}Verificación física}{30}{subsection.3.8.4}%
-\contentsline {section}{\numberline {3.9}Diseño del entorno de validación experimental}{31}{section.3.9}%
-\contentsline {section}{\numberline {3.10}Métricas de evaluación}{32}{section.3.10}%
-\contentsline {subsection}{\numberline {3.10.1}Métricas de adquisición e implementación}{32}{subsection.3.10.1}%
-\contentsline {subsection}{\numberline {3.10.2}Métricas de procesamiento estelar}{32}{subsection.3.10.2}%
-\contentsline {section}{\numberline {3.11}Matriz de trazabilidad}{33}{section.3.11}%
-\contentsline {section}{\numberline {3.12}Reproducibilidad y gestión de evidencias}{34}{section.3.12}%
-\contentsline {section}{\numberline {3.13}Alcances y limitaciones metodológicas}{34}{section.3.13}%
-\contentsline {chapter}{\numberline {4}Resultados}{35}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Estado actual de implementación}{35}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Resultados de verificación del módulo SCCB/I2C}{37}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Resultados de inicialización de la cámara OV7670}{38}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Resultados de generación del reloj externo de cámara}{38}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Resultados de captura de luminancia}{39}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Resultados de almacenamiento en memoria}{40}{section.4.6}%
-\contentsline {section}{\numberline {4.7}Resultados de transmisión UART}{41}{section.4.7}%
-\contentsline {section}{\numberline {4.8}Resultados de integración parcial del sistema}{42}{section.4.8}%
-\contentsline {section}{\numberline {4.9}Relación de los resultados con el flujo general de la tesis}{43}{section.4.9}%
-\contentsline {section}{\numberline {4.10}Análisis preliminar de avance por objetivos específicos}{43}{section.4.10}%
-\contentsline {section}{\numberline {4.11}Limitaciones actuales}{44}{section.4.11}%
-\contentsline {section}{\numberline {4.12}Síntesis del capítulo}{45}{section.4.12}%
-\contentsline {chapter}{\numberline {5}Conclusiones y trabajos futuros}{47}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Conclusiones}{47}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Trabajos futuros}{49}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Cierre del avance}{50}{section.5.3}%
+\contentsline {section}{\numberline {3.4}Requerimientos y criterios de aceptación}{22}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Procedimiento de desarrollo del prototipo}{23}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Definición y dimensionamiento inicial}{23}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Implementación RTL}{23}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Verificación unitaria mediante testbench}{23}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}Integración progresiva}{24}{subsection.3.5.4}%
+\contentsline {subsection}{\numberline {3.5.5}Síntesis, implementación y generación de bitstream}{24}{subsection.3.5.5}%
+\contentsline {subsection}{\numberline {3.5.6}Verificación física}{25}{subsection.3.5.6}%
+\contentsline {subsection}{\numberline {3.5.7}Validación experimental}{25}{subsection.3.5.7}%
+\contentsline {section}{\numberline {3.6}Estrategia de verificación}{25}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Diseño del entorno de validación experimental}{26}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Métricas de evaluación}{26}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Trazabilidad y reproducibilidad}{26}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Alcances y limitaciones metodológicas}{27}{section.3.10}%
+\contentsline {chapter}{\numberline {4}Resultados}{29}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Estado actual de implementación}{29}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Resultados de verificación del módulo SCCB/I2C}{31}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Resultados de inicialización de la cámara OV7670}{32}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Resultados de generación del reloj externo de cámara}{32}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Resultados de captura de luminancia}{33}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Resultados de almacenamiento en memoria}{34}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Resultados de transmisión UART}{35}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Resultados de integración parcial del sistema}{36}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Relación de los resultados con el flujo general de la tesis}{37}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Análisis preliminar de avance por objetivos específicos}{37}{section.4.10}%
+\contentsline {section}{\numberline {4.11}Limitaciones actuales}{38}{section.4.11}%
+\contentsline {section}{\numberline {4.12}Síntesis del capítulo}{39}{section.4.12}%
+\contentsline {chapter}{\numberline {5}Conclusiones y trabajos futuros}{41}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Conclusiones}{41}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Trabajos futuros}{43}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Cierre del avance}{44}{section.5.3}%
