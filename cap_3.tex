@@ -1,479 +1,449 @@
 \chapter{Metodología}
 
-En este capítulo se describe la metodología empleada para el diseño, implementación y evaluación del prototipo de sistema embebido de bajo costo en FPGA para la determinación de actitud mediante identificación estelar. La metodología se organiza de forma modular e incremental, debido a que el sistema propuesto está compuesto por varias etapas funcionales interdependientes: adquisición de imagen, almacenamiento, preprocesamiento, detección de estrellas, cálculo de centroides, generación de patrones, identificación estelar y estimación funcional de actitud.
+\section{Introducción del capítulo}
 
-El desarrollo del sistema se plantea como una arquitectura embebida implementada sobre FPGA, en la cual cada módulo cumple una función específica dentro del flujo general de procesamiento. Esta organización permite verificar individualmente cada bloque antes de su integración, reduciendo la complejidad del diseño y facilitando la detección de errores durante la implementación.
+Este capítulo describe el procedimiento seguido para diseñar, implementar y evaluar el prototipo embebido de \textit{star tracker}. La metodología debe responder tres preguntas: cómo se desarrolla el sistema, cómo se comprueba cada módulo y cómo se evalúa el prototipo integrado frente a una referencia conocida.
 
-La metodología considera dos niveles de evaluación. El primero corresponde a la verificación funcional por simulación de los módulos desarrollados, mediante bancos de prueba individuales e integrados. El segundo corresponde a la validación funcional del prototipo en un entorno experimental controlado, utilizando una cámara CMOS y una escena estelar simulada físicamente. De esta manera, se busca comprobar no solo el funcionamiento lógico de cada bloque, sino también su comportamiento como sistema integrado.
+El trabajo se organiza mediante una adaptación del modelo en V de ingeniería de sistemas. En la rama de definición se establecen los requerimientos, la arquitectura y la división en módulos. La implementación RTL ocupa la base del modelo. La rama de evaluación relaciona cada nivel de diseño con pruebas unitarias, pruebas de integración y validación experimental. Esta organización mantiene la trazabilidad entre lo solicitado, lo implementado y la evidencia obtenida \cite{NASA_SEH_2016}.
 
-\section{Enfoque metodológico}
+La metodología cubre el desarrollo completo de la tesis. Por ello, distingue las actividades ya realizadas en la cadena de adquisición de imagen de aquellas que corresponden a las etapas posteriores de procesamiento estelar y estimación de actitud.
 
-La presente investigación sigue un enfoque tecnológico aplicado, orientado al diseño e implementación de un prototipo funcional. No se busca desarrollar un sistema espacial certificado ni competir directamente con star trackers comerciales, sino construir una arquitectura embebida de bajo costo que permita integrar las etapas principales de un sistema de identificación estelar dentro de una plataforma FPGA.
+\section{Enfoque y tipo de investigación}
 
-El desarrollo se realiza mediante un enfoque incremental, donde cada etapa del sistema se diseña, simula, implementa y verifica antes de avanzar hacia la siguiente. Esta estrategia resulta adecuada debido a la dependencia entre los bloques del sistema. Por ejemplo, las etapas de detección de estrellas y cálculo de centroides requieren previamente una imagen capturada y almacenada correctamente. Del mismo modo, la identificación estelar depende de la obtención de coordenadas confiables de estrellas candidatas.
+La investigación es aplicada porque utiliza conocimientos de diseño digital, procesamiento de imágenes y determinación de actitud para resolver un problema técnico definido. También corresponde a un desarrollo tecnológico, pues su resultado esperado es un prototipo funcional implementado sobre FPGA.
 
-El flujo metodológico general se resume en las siguientes etapas:
+El trabajo tiene carácter experimental. Los módulos RTL se someten a estímulos controlados en simulación y el prototipo se evalúa físicamente con una cámara y una escena estelar conocida. El análisis es predominantemente cuantitativo: se registran datos de integridad de imagen, detección, error de posición, identificación, actitud, utilización de recursos y temporización. Las observaciones cualitativas del montaje se emplean como apoyo para interpretar fallos de enfoque, iluminación, alineamiento o comunicación.
 
-\begin{enumerate}
-    \item Definición de la arquitectura funcional del prototipo.
-    \item Selección de la plataforma FPGA y del sensor de imagen.
-    \item Diseño modular de los bloques principales en VHDL.
-    \item Verificación funcional de cada módulo mediante simulación.
-    \item Integración progresiva de los módulos en una arquitectura superior.
-    \item Evaluación de uso de recursos, temporización y comportamiento funcional.
-    \item Validación experimental mediante cámara y escena estelar simulada.
-    \item Análisis de resultados y comparación con los objetivos planteados.
-\end{enumerate}
+\begin{table}[H]
+\centering
+\caption{Clasificación metodológica de la investigación.}
+\label{tab:clasificacion_metodologica}
+\begin{tabular}{p{0.22\textwidth} p{0.30\textwidth} p{0.38\textwidth}}
+\hline
+\textbf{Criterio} & \textbf{Clasificación} & \textbf{Aplicación en la tesis} \\
+\hline
+Finalidad & Aplicada y de desarrollo tecnológico & Diseño e implementación de un prototipo embebido. \\
+Enfoque & Predominantemente cuantitativo & Medición de funcionamiento, precisión, recursos y tiempos. \\
+Estrategia & Experimental & Simulación, implementación en FPGA y pruebas físicas controladas. \\
+\hline
+\end{tabular}
+\end{table}
 
-Este procedimiento permite que el avance de la investigación pueda evaluarse por etapas, evitando depender únicamente de la validación final del sistema completo.
+\section{Modelo metodológico de desarrollo}
 
-\section{Propuesta de solución}
+Se utiliza una adaptación del modelo en V, sin adoptar una metodología de misión espacial completa. El lado izquierdo define qué debe hacer el prototipo y cómo se divide. En la base se implementan los módulos en VHDL. El lado derecho comprueba primero los módulos aislados, después sus interfaces y finalmente la respuesta del sistema ante una escena conocida.
 
-La solución propuesta consiste en un prototipo de sistema embebido basado en FPGA capaz de adquirir imágenes desde una cámara CMOS, procesar la información visual para detectar estrellas candidatas, generar patrones geométricos, realizar una identificación estelar mediante un catálogo o conjunto de patrones de referencia y obtener una estimación funcional de actitud.
+En este trabajo, \textit{verificación} significa comprobar que una implementación satisface sus requisitos y criterios técnicos. \textit{Validación} significa determinar si el prototipo integrado cumple su propósito experimental dentro del entorno definido. Esta separación evita considerar una simulación RTL como evidencia suficiente del funcionamiento físico del sistema \cite{NASA_SEH_2016}.
 
-El sistema se plantea como una cadena de procesamiento en la cual cada módulo entrega información al siguiente. La primera etapa corresponde a la adquisición de imagen, donde la FPGA configura la cámara, captura los datos de luminancia y los almacena temporalmente en memoria. Posteriormente, la imagen capturada pasa por una etapa de preprocesamiento orientada a resaltar regiones luminosas. Luego se detectan estrellas candidatas y se calculan sus centroides. A partir de estos puntos, se generan patrones geométricos que son comparados con un catálogo o base de patrones. Finalmente, el sistema obtiene una salida funcional asociada a la orientación estimada.
+\begin{figure}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{0.34\textwidth} c p{0.34\textwidth}}
+Requerimientos del prototipo & $\longleftrightarrow$ & Validación experimental \\
+$\quad\searrow$ & & $\swarrow\quad$ \\
+Arquitectura funcional & $\longleftrightarrow$ & Verificación del sistema integrado \\
+$\quad\searrow$ & & $\swarrow\quad$ \\
+Diseño de módulos e interfaces & $\longleftrightarrow$ & Verificación unitaria y de interfaces \\
+& Implementación RTL en VHDL & \\
+\end{tabular}
+\caption{Modelo en V adaptado al desarrollo del prototipo.}
+\label{fig:modelo_v_metodologia}
+{\footnotesize Fuente: Elaboración propia a partir de \cite{NASA_SEH_2016}.}
+\end{figure}
 
-El flujo general propuesto se presenta de la siguiente manera:
+Cada requisito recibe un código y un criterio de aceptación. A su vez, cada módulo se relaciona con al menos un método de verificación. La matriz de trazabilidad presentada en la Sección~\ref{sec:trazabilidad_metodologia} reúne estas relaciones.
+
+\section{Definición de requerimientos y criterios de aceptación}
+
+Los requerimientos funcionales expresan lo que debe realizar el prototipo. Los requerimientos técnicos fijan condiciones de la implementación de referencia y permiten evaluar si la plataforma empleada resulta adecuada. Esta distinción evita presentar una placa o una cámara concreta como parte del problema de investigación.
+
+\subsection{Requerimientos funcionales}
+
+\begin{longtable}{p{0.10\textwidth} p{0.80\textwidth}}
+\caption{Requerimientos funcionales del prototipo.}
+\label{tab:requerimientos_funcionales_metodologia}\\
+\hline
+\textbf{Código} & \textbf{Requerimiento funcional} \\
+\hline
+\endfirsthead
+\multicolumn{2}{c}{\tablename\ \thetable{} (continuación)}\\
+\hline
+\textbf{Código} & \textbf{Requerimiento funcional} \\
+\hline
+\endhead
+\hline
+\endfoot
+RF-01 & Configurar el sensor de imagen mediante su interfaz de control. \\
+RF-02 & Generar las señales de reloj y control necesarias para adquirir datos válidos. \\
+RF-03 & Capturar la componente de luminancia y conservar la posición de cada píxel. \\
+RF-04 & Almacenar un cuadro completo para su procesamiento o extracción. \\
+RF-05 & Transmitir la imagen y la información de diagnóstico hacia una computadora. \\
+RF-06 & Separar regiones luminosas del fondo e identificar candidatos a estrellas. \\
+RF-07 & Calcular las coordenadas representativas de los objetos detectados. \\
+RF-08 & Comparar la geometría observada con patrones o referencias estelares. \\
+RF-09 & Estimar la actitud y entregar una salida comparable con una referencia conocida. \\
+\end{longtable}
+
+\subsection{Requerimientos técnicos de la implementación de referencia}
+
+\begin{longtable}{p{0.10\textwidth} p{0.80\textwidth}}
+\caption{Requerimientos técnicos de la implementación de referencia.}
+\label{tab:requerimientos_tecnicos_metodologia}\\
+\hline
+\textbf{Código} & \textbf{Requerimiento técnico} \\
+\hline
+\endfirsthead
+\multicolumn{2}{c}{\tablename\ \thetable{} (continuación)}\\
+\hline
+\textbf{Código} & \textbf{Requerimiento técnico} \\
+\hline
+\endhead
+\hline
+\endfoot
+RT-01 & Implementar el prototipo inicial en una placa Nexys A7-100T. \\
+RT-02 & Adquirir imágenes con una cámara OV7670 sin memoria FIFO externa. \\
+RT-03 & Operar inicialmente en resolución QQVGA de $160\times120$ píxeles. \\
+RT-04 & Utilizar la luminancia Y del formato YUV 4:2:2 como dato de imagen. \\
+RT-05 & Mantener la implementación dentro de los recursos disponibles de la FPGA. \\
+RT-06 & Cumplir las restricciones de temporización definidas para los dominios de reloj. \\
+RT-07 & Mantener RTL, testbenches, restricciones y scripts de ejecución bajo control de versiones. \\
+\end{longtable}
+
+\subsection{Criterios de aceptación}
+
+Los criterios de aceptación se formulan antes de interpretar los resultados. El Cuadro~\ref{tab:criterios_aceptacion_metodologia} presenta los criterios mínimos de la cadena implementada y los criterios previstos para completar el prototipo.
+
+\begin{longtable}{p{0.12\textwidth} p{0.48\textwidth} p{0.30\textwidth}}
+\caption{Criterios de aceptación del prototipo.}
+\label{tab:criterios_aceptacion_metodologia}\\
+\hline
+\textbf{Requisito} & \textbf{Criterio de aceptación} & \textbf{Evidencia} \\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} (continuación)}\\
+\hline
+\textbf{Requisito} & \textbf{Criterio de aceptación} & \textbf{Evidencia} \\
+\hline
+\endhead
+\hline
+\endfoot
+RF-01 & La secuencia SCCB/I2C transmite dirección, registro y dato sin error de reconocimiento. & Aserciones y formas de onda. \\
+RF-02 & XCLK alcanza la frecuencia definida y la captura respeta PCLK, VSYNC y HREF. & Testbench y medición en hardware. \\
+RF-03 & Se obtienen exactamente 19 200 muestras Y con coordenadas válidas y sin desbordamiento. & Simulación y cuadro reconstruido. \\
+RF-04 & Las 19 200 muestras se escriben y leen en el orden esperado. & Testbench de BRAM e integración. \\
+RF-05 & El paquete contiene la firma \texttt{STY1}, dimensiones, longitud, carga útil y suma de comprobación correctas. & Testbench global y receptor en PC. \\
+RF-06 & Los candidatos detectados pueden compararse con los puntos verdaderos de una escena conocida. & Máscara o lista de candidatos. \\
+RF-07 & El error de centroide se mantiene dentro del límite definido para el experimento. & Coordenadas estimadas y de referencia. \\
+RF-08 & La identificación correcta se reporta para el conjunto de patrones de prueba definido. & Matriz de resultados. \\
+RF-09 & La actitud estimada puede compararse numéricamente con la referencia de la escena. & Error angular calculado. \\
+RT-05 & La utilización de LUT, FF, BRAM, DSP e I/O no supera la capacidad del dispositivo. & Reporte de utilización. \\
+RT-06 & WNS y WHS son mayores o iguales a cero; TNS y THS son iguales a cero. & Resumen de temporización. \\
+\end{longtable}
+
+\section{Selección y evaluación de la plataforma FPGA}
+
+La Nexys A7-100T y la cámara OV7670 se seleccionaron para la implementación inicial por su disponibilidad, compatibilidad eléctrica y capacidad para desarrollar la cadena de adquisición. La OV7670 proporciona un bus paralelo de ocho bits, señales de sincronización y configuración mediante SCCB, características compatibles con el control directo desde lógica programable \cite{OmniVisionOV7670_2005}.
+
+La selección de la Nexys A7-100T no supone que la FPGA Artix-7 XC7A100T sea el dispositivo mínimo ni la opción final de menor costo. Su adecuación se evaluará a partir de los reportes de utilización y temporización. Con esos resultados se podrá estimar la capacidad mínima requerida y comparar dispositivos técnicamente compatibles. De esta forma, el bajo costo se analiza como consecuencia del dimensionamiento y no como una afirmación aislada.
+
+\begin{table}[H]
+\centering
+\caption{Criterios considerados para la plataforma de prototipado.}
+\label{tab:seleccion_plataforma_metodologia}
+\begin{tabular}{p{0.22\textwidth} p{0.34\textwidth} p{0.34\textwidth}}
+\hline
+\textbf{Criterio} & \textbf{Necesidad del prototipo} & \textbf{Respuesta de la plataforma inicial} \\
+\hline
+Interfaces & Cámara paralela, SCCB, controles y UART & Bancos de E/S y USB-UART integrado. \\
+Memoria & Cuadro Y de 19 200 bytes & BRAM interna disponible. \\
+Relojes & Reloj de sistema, XCLK y PCLK & Recursos de reloj de la familia Artix-7 \cite{XilinxUG472_2018}. \\
+Procesamiento & Incorporación progresiva de operaciones de imagen & LUT, FF, BRAM y DSP sujetos a evaluación por síntesis. \\
+Prototipado & Disponibilidad y acceso al hardware & Placa disponible para diseño y pruebas. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Arquitectura funcional y modular del prototipo}
+
+\subsection{Arquitectura funcional completa}
+
+La arquitectura completa sigue el flujo mostrado a continuación:
 
 \begin{center}
 \begin{tabular}{c}
-Cámara CMOS \\
+Escena estelar simulada \\
 $\downarrow$ \\
-Configuración SCCB/I2C \\
+Cámara y adquisición de imagen \\
 $\downarrow$ \\
-Captura de imagen \\
+Almacenamiento de luminancia \\
 $\downarrow$ \\
-Almacenamiento en memoria \\
-$\downarrow$ \\
-Preprocesamiento de imagen \\
-$\downarrow$ \\
-Detección de estrellas \\
+Preprocesamiento y detección de estrellas \\
 $\downarrow$ \\
 Cálculo de centroides \\
 $\downarrow$ \\
-Generación de patrones \\
+Generación y comparación de patrones \\
 $\downarrow$ \\
 Identificación estelar \\
 $\downarrow$ \\
-Estimación funcional de actitud
+Estimación de actitud \\
+$\downarrow$ \\
+Comunicación, registro y evaluación
 \end{tabular}
 \end{center}
 
-La propuesta se orienta a una implementación funcional y medible. Por ello, además de comprobar si el sistema entrega una salida válida, se consideran indicadores como uso de recursos de la FPGA, frecuencia de operación, latencia de procesamiento, capacidad de integración de módulos y comportamiento frente a una escena experimental controlada.
+Este flujo representa el alcance funcional de la tesis. No implica que todas las etapas se encuentren implementadas en el mismo hito. La integración se realiza por fases y cada fase debe superar sus pruebas antes de incorporarse a la siguiente.
 
-\section{Arquitectura general del prototipo}
+\subsection{Arquitectura modular de la primera fase}
 
-La arquitectura general del prototipo se divide en bloques funcionales. Cada bloque se diseña de manera independiente para facilitar su simulación e integración posterior. Esta estructura también permite reemplazar o mejorar módulos específicos sin modificar completamente el sistema.
+La primera fase cubre la adquisición y extracción de un cuadro de luminancia. Los módulos RTL existentes se organizan de la siguiente manera:
 
-El Cuadro~\ref{tab:bloques_metodologia} muestra los bloques considerados dentro de la arquitectura propuesta.
+\begin{center}
+\begin{tabular}{c}
+\texttt{i2c\_master} \\
+$\uparrow$ \\
+\texttt{ov7670\_init\_config} y \texttt{ov7670\_runtime\_config} \\
+$\downarrow$ \\
+\texttt{ov7670\_xclk\_gen} y sensor OV7670 \\
+$\downarrow$ \\
+\texttt{ov7670\_capture\_y\_stream} \\
+$\downarrow$ \\
+\texttt{frame\_capture\_store} \\
+$\downarrow$ \\
+\texttt{framebuffer\_y\_bram} \\
+$\downarrow$ \\
+\texttt{frame\_uart\_dump} \\
+$\downarrow$ \\
+\texttt{uart\_tx}
+\end{tabular}
+\end{center}
 
-\begin{table}[h!]
+El módulo \texttt{star\_tracker\_top} conecta esta cadena y expone señales de inicio, actividad, finalización y error. La separación entre módulos permite verificar el protocolo de cámara, la captura, la memoria y la transmisión sin depender todavía del procesamiento estelar.
+
+\subsection{Interfaces entre módulos}
+
+\begin{table}[H]
 \centering
-\caption{Bloques funcionales de la arquitectura propuesta.}
-\label{tab:bloques_metodologia}
-\begin{tabular}{|p{4cm}|p{7cm}|p{3cm}|}
+\caption{Interfaces principales de la cadena de adquisición.}
+\label{tab:interfaces_modulos_metodologia}
+\begin{tabular}{p{0.24\textwidth} p{0.24\textwidth} p{0.42\textwidth}}
 \hline
-\textbf{Bloque} & \textbf{Función dentro del sistema} & \textbf{Tipo de desarrollo} \\ \hline
-Configuración de cámara & Envía registros de configuración hacia la cámara mediante SCCB/I2C. & Hardware digital \\ \hline
-Generación de reloj & Proporciona la señal de reloj externo requerida por la cámara CMOS. & Hardware digital \\ \hline
-Captura de imagen & Recibe señales de sincronización y datos del sensor para extraer la información de luminancia. & Hardware digital \\ \hline
-Almacenamiento & Guarda temporalmente un frame de luminancia en memoria interna de la FPGA. & Hardware digital \\ \hline
-Transmisión de datos & Envía los datos capturados hacia una computadora para análisis y visualización. & Hardware digital \\ \hline
-Preprocesamiento & Aplica operaciones iniciales sobre la imagen para resaltar puntos luminosos. & Hardware digital \\ \hline
-Detección de estrellas & Identifica regiones brillantes candidatas a estrellas dentro de la imagen. & Hardware digital \\ \hline
-Cálculo de centroides & Calcula coordenadas representativas de cada estrella detectada. & Hardware digital \\ \hline
-Gestión de catálogo o patrones & Almacena y consulta información de referencia para la identificación estelar. & Hardware/memoria \\ \hline
-Identificación estelar & Compara patrones observados con patrones de referencia. & Hardware digital \\ \hline
-Estimación funcional de actitud & Obtiene una salida de orientación a partir de las correspondencias identificadas. & Hardware/software auxiliar o hardware digital \\ \hline
+\textbf{Origen} & \textbf{Destino} & \textbf{Información transferida} \\
+\hline
+OV7670 & Capturador Y & PCLK, VSYNC, HREF y \texttt{D[7:0]}. \\
+Capturador Y & Control de almacenamiento & Luminancia, coordenadas, validez, fin de cuadro y desbordamiento. \\
+Control de almacenamiento & BRAM & Dirección, dato y habilitación de escritura. \\
+BRAM & Volcado UART & Dato leído y dirección solicitada. \\
+Volcado UART & Transmisor UART & Byte, inicio, actividad y finalización. \\
+Módulos internos & \texttt{star\_tracker\_top} & Estados \texttt{ok}, \texttt{busy} y \texttt{fail}. \\
+\hline
 \end{tabular}
 \end{table}
 
-En la etapa actual de avance, la implementación se concentra en los módulos iniciales de configuración de cámara, captura de luminancia, almacenamiento en memoria y transmisión de datos. Estos bloques constituyen la base necesaria para integrar posteriormente las etapas de procesamiento estelar.
+\section{Procedimiento de diseño, implementación e integración}
 
-\section{Selección de plataforma y componentes}
+\subsection{Fase 1: adquisición de imagen}
 
-Para la implementación del prototipo se considera una plataforma FPGA de bajo costo y disponibilidad comercial. La FPGA permite implementar módulos digitales dedicados, operar con paralelismo y controlar directamente las señales de la cámara. Esta característica resulta importante para el procesamiento de imagen, debido a que el flujo de píxeles puede organizarse como una cadena de procesamiento en hardware.
+La primera fase configura la OV7670, genera XCLK, captura la luminancia Y, almacena un cuadro QQVGA y lo transmite por UART. El cuadro contiene $160\times120=19\,200$ muestras de ocho bits. La transmisión utiliza 921 600 baudios, formato 8N1 y un paquete binario con firma, dimensiones, longitud, carga útil y suma módulo 256.
 
-Como sensor de imagen se emplea una cámara CMOS OV7670. Este sensor fue seleccionado por su disponibilidad, bajo costo, salida digital paralela y configuración mediante SCCB/I2C. Además, permite trabajar con formatos de imagen como YUV, lo cual facilita la extracción de la componente de luminancia para las etapas iniciales de detección de puntos brillantes.
+Las evidencias de esta fase son las simulaciones unitarias, la prueba global de la cadena, el bitstream de la Nexys A7, el paquete recibido en la computadora y la imagen reconstruida. La estabilidad y utilidad de la imagen física deben evaluarse antes de emplearla como entrada del procesamiento estelar.
 
-El Cuadro~\ref{tab:componentes_metodologia} resume los componentes principales considerados.
+\subsection{Fase 2: preprocesamiento y detección}
 
-\begin{table}[h!]
-\centering
-\caption{Componentes principales del prototipo.}
-\label{tab:componentes_metodologia}
-\begin{tabular}{|p{4cm}|p{5cm}|p{5cm}|}
+Esta fase separará los puntos luminosos del fondo. Primero se caracterizarán el nivel de fondo, el ruido y el rango de luminancia de las escenas de prueba. Con esos datos se definirá el método de segmentación. La salida será una máscara o una secuencia de candidatos con posición y luminancia.
+
+La evaluación utilizará escenas con posiciones conocidas. Para cada escena se registrarán verdaderos positivos, falsos positivos y objetos no detectados. El método seleccionado deberá conservar los puntos necesarios para formar patrones y limitar las detecciones causadas por ruido o iluminación ambiental.
+
+\subsection{Fase 3: centroides, identificación y actitud}
+
+Los píxeles conectados se agruparán para calcular un centroide por región. Las coordenadas obtenidas se convertirán en características geométricas independientes de la posición absoluta dentro de la imagen. Estas características se compararán con un conjunto de patrones o referencias preparado para las escenas del experimento.
+
+Después de establecer correspondencias entre observaciones y referencias, se calculará una orientación estimada. La salida se expresará mediante una representación numérica definida y se convertirá a una matriz de rotación para compararla con la actitud de referencia. Esta fase no se considerará aprobada únicamente por reconocer una etiqueta de patrón; debe producir una orientación medible.
+
+\subsection{Fase 4: validación experimental}
+
+La validación utilizará escenas estelares sintéticas con geometría y actitud de referencia conocidas. Cada escena se presentará físicamente a la cámara y se procesará con la cadena integrada. Se repetirán capturas bajo condiciones registradas de distancia, iluminación, enfoque y parámetros de adquisición. Finalmente, se compararán detecciones, centroides, identificación y actitud con los datos de referencia.
+
+\section{Estrategia de verificación}
+
+\subsection{Verificación unitaria mediante testbench}
+
+Cada módulo crítico dispone de un testbench que genera relojes, reinicios y estímulos controlados. Los testbenches imitan dispositivos externos, entregan datos conocidos y utilizan sentencias \texttt{assert} para detectar resultados incorrectos. Las formas de onda se conservan como apoyo para analizar temporización y secuencias de control.
+
+\begin{longtable}{p{0.28\textwidth} p{0.28\textwidth} p{0.34\textwidth}}
+\caption{Verificación unitaria disponible para la primera fase.}
+\label{tab:verificacion_unitaria_metodologia}\\
 \hline
-\textbf{Componente} & \textbf{Función} & \textbf{Justificación} \\ \hline
-FPGA & Implementación de la arquitectura digital del sistema. & Permite procesamiento paralelo, modularidad y control directo de señales. \\ \hline
-Cámara OV7670 & Captura de imágenes de la escena experimental. & Es un sensor CMOS de bajo costo con salida digital paralela y configuración SCCB/I2C. \\ \hline
-Memoria BRAM & Almacenamiento temporal del frame capturado. & Permite conservar la imagen para transmisión o procesamiento posterior. \\ \hline
-UART & Comunicación entre FPGA y computadora. & Facilita la extracción de datos para reconstrucción y análisis de imagen. \\ \hline
-Computadora auxiliar & Reconstrucción, visualización y análisis de datos capturados. & Permite verificar el contenido del frame enviado desde la FPGA. \\ \hline
-Escena estelar simulada & Validación funcional del sistema. & Permite representar puntos luminosos equivalentes a estrellas en un entorno controlado. \\ \hline
+\textbf{Módulo} & \textbf{Testbench} & \textbf{Comportamiento comprobado} \\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} (continuación)}\\
+\hline
+\textbf{Módulo} & \textbf{Testbench} & \textbf{Comportamiento comprobado} \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{i2c\_master} & \texttt{tb\_i2c\_master} & Trama, datos, ACK, finalización y señal de error. \\
+\texttt{ov7670\_init\_config} & \texttt{tb\_ov7670\_init\_config} & Orden y contenido de los registros iniciales. \\
+\texttt{ov7670\_runtime\_config} & \texttt{tb\_ov7670\_runtime\_config} & Escrituras de configuración durante operación. \\
+\texttt{ov7670\_xclk\_gen} & \texttt{tb\_ov7670\_xclk\_gen} & Periodo, ciclo útil, bloqueo y reinicio. \\
+\texttt{ov7670\_capture\_y\_stream} & \texttt{tb\_ov7670\_capture\_y\_stream} & Sincronización, Y, coordenadas, fin de cuadro y desbordamiento. \\
+\texttt{framebuffer\_y\_bram} & \texttt{tb\_framebuffer\_y\_bram} & Escritura y lectura de direcciones conocidas. \\
+\texttt{uart\_tx} & \texttt{tb\_uart\_tx} & Bit de inicio, datos, bit de parada y finalización. \\
+\end{longtable}
+
+Las simulaciones se ejecutan con Vivado/XSim mediante scripts TCL versionados. Esto reduce diferencias entre ejecuciones manuales y permite repetir una prueba desde una terminal con los mismos archivos y parámetros.
+
+\subsection{Verificación de integración}
+
+El testbench \texttt{tb\_star\_tracker\_top} verifica la cadena completa de la primera fase. El modelo de cámara entrega un cuadro YUV 4:2:2 de $160\times120$ píxeles. El banco de prueba comprueba inicialización, captura, almacenamiento, lectura de memoria y transmisión UART.
+
+La prueba global se considera aprobada cuando recibe la firma \texttt{STY1}, ancho 160, alto 120, longitud de 19 200 bytes, luminancia en orden \textit{row-major} y suma de comprobación correcta. También comprueba las señales \texttt{ok}, \texttt{busy} y \texttt{fail}. El script \texttt{Scripts/xsim\_top\_uart\_full.tcl} reúne los archivos necesarios y conserva la base de datos de ondas.
+
+\subsection{Síntesis e implementación}
+
+Después de superar la simulación, el diseño integrado se sintetiza e implementa en Vivado. La síntesis permite conocer LUT, FF, BRAM, DSP, I/O y recursos de reloj. La implementación añade colocación, enrutamiento y análisis temporal. También se revisan reglas de diseño y cruces entre dominios de reloj cuando correspondan.
+
+\begin{table}[H]
+\centering
+\caption{Reportes considerados después de la integración RTL.}
+\label{tab:reportes_implementacion_metodologia}
+\begin{tabular}{p{0.20\textwidth} p{0.33\textwidth} p{0.37\textwidth}}
+\hline
+\textbf{Reporte} & \textbf{Dato principal} & \textbf{Uso en la evaluación} \\
+\hline
+Utilización & LUT, FF, BRAM, DSP e I/O & Dimensionar la plataforma requerida. \\
+Temporización & WNS, TNS, WHS y THS & Comprobar restricciones de setup y hold. \\
+DRC & Reglas de implementación & Detectar conexiones o configuraciones inválidas. \\
+CDC & Cruces entre relojes & Revisar sincronización entre dominios. \\
+Potencia & Estimación de Vivado & Obtener una referencia inicial de consumo. \\
+Bitstream & Archivo programable & Confirmar que el diseño puede cargarse en la FPGA. \\
+\hline
 \end{tabular}
 \end{table}
 
-\section{Diseño de la etapa de adquisición de imagen}
+\subsection{Verificación física}
 
-La etapa de adquisición de imagen constituye la primera parte del sistema y es indispensable para el desarrollo de las etapas posteriores. Su función es configurar la cámara, capturar los datos generados por el sensor, extraer la componente de luminancia y almacenar el frame en memoria.
+La verificación física comienza con la programación de la FPGA y la conexión de la OV7670. Se comprueban alimentación, XCLK, señales de estado, configuración SCCB, recepción UART e integridad del cuadro. Una captura no se acepta solo porque produzca un archivo: debe contener 19 200 muestras, superar la verificación del paquete y mostrar una imagen estable y utilizable.
 
-La cámara OV7670 entrega señales de sincronización y datos mediante una interfaz paralela. Las señales principales consideradas son:
+Las evidencias mínimas son una fotografía del montaje, el bitstream utilizado, el registro de recepción, el cuadro reconstruido y las condiciones de captura. Si se modifican parámetros del sensor, estos deben conservarse junto con la imagen obtenida.
 
-\begin{itemize}
-    \item \texttt{PCLK}: reloj de píxel utilizado para sincronizar la lectura de datos.
-    \item \texttt{VSYNC}: señal de sincronización vertical asociada al inicio o fin de un frame.
-    \item \texttt{HREF}: señal que indica la presencia de datos válidos en una línea de imagen.
-    \item \texttt{D[7:0]}: bus paralelo de datos de imagen.
-\end{itemize}
+\section{Diseño del entorno de validación experimental}
 
-En el modo considerado, la cámara entrega datos en formato YUV 4:2:2. Debido a que el sistema de identificación estelar requiere principalmente información de intensidad, se extrae únicamente la componente de luminancia Y. Esta decisión reduce la cantidad de datos almacenados y simplifica las etapas posteriores de preprocesamiento.
+El entorno de validación utilizará una escena sintética generada en computadora y presentada en una pantalla o dispositivo equivalente. La cámara observará la escena desde una posición fija y la FPGA procesará la imagen. Los resultados se transmitirán a una computadora para su registro y comparación.
 
-Para una resolución QQVGA de $160 \times 120$ píxeles, el número total de muestras de luminancia por frame es:
-
-\begin{equation}
-N_{pixeles} = 160 \times 120 = 19200
-\end{equation}
-
-Como cada muestra de luminancia se almacena en un byte, el tamaño mínimo requerido para almacenar un frame completo es de 19200 bytes.
-
-La etapa de adquisición se organiza en los siguientes submódulos:
-
-\begin{enumerate}
-    \item Generador de reloj externo para la cámara.
-    \item Controlador de configuración SCCB/I2C.
-    \item Capturador de luminancia Y.
-    \item Controlador de escritura de frame.
-    \item Memoria de almacenamiento temporal.
-    \item Módulo de transmisión UART para extracción de datos.
-\end{enumerate}
-
-\section{Diseño de la etapa de preprocesamiento de imagen}
-
-La etapa de preprocesamiento tiene como finalidad preparar la imagen capturada para la detección de estrellas candidatas. Como el sistema trabaja con luminancia, esta etapa se orienta a resaltar puntos brillantes sobre un fondo oscuro. En una primera implementación, se considera el uso de umbralización y filtrado básico.
-
-La operación de umbralización puede expresarse como:
-
-\begin{equation}
-B(x,y) =
-\begin{cases}
-1, & \text{si } I(x,y) \geq T \\
-0, & \text{si } I(x,y) < T
-\end{cases}
-\end{equation}
-
-donde $I(x,y)$ representa la intensidad del píxel en la posición $(x,y)$, $T$ es el umbral definido y $B(x,y)$ es la salida binaria del preprocesamiento.
-
-Esta etapa permitirá clasificar los píxeles de la imagen en dos grupos: fondo y posibles regiones luminosas. En fases posteriores, se podrá complementar con criterios de vecindad para reducir detecciones falsas producidas por ruido o píxeles aislados.
-
-El Cuadro~\ref{tab:preprocesamiento_metodologia} resume las operaciones consideradas.
-
-\begin{table}[h!]
-\centering
-\caption{Operaciones consideradas para el preprocesamiento de imagen.}
-\label{tab:preprocesamiento_metodologia}
-\begin{tabular}{|p{4cm}|p{6cm}|p{4cm}|}
-\hline
-\textbf{Operación} & \textbf{Descripción} & \textbf{Salida esperada} \\ \hline
-Extracción de luminancia & Se conserva únicamente la componente Y del formato YUV. & Imagen en intensidad \\ \hline
-Umbralización & Se comparan los píxeles con un valor umbral. & Imagen binaria \\ \hline
-Filtrado básico & Se eliminan píxeles aislados o regiones no significativas. & Regiones luminosas candidatas \\ \hline
-Normalización o ajuste de brillo & Se ajusta la representación de intensidad si fuera necesario. & Imagen más estable para detección \\ \hline
+\begin{center}
+\begin{tabular}{c}
+PC con escena y actitud de referencia \\
+$\downarrow$ \\
+Pantalla o dispositivo de presentación \\
+$\downarrow$ \\
+Cámara OV7670 \\
+$\downarrow$ \\
+Nexys A7-100T \\
+$\downarrow$ \\
+UART hacia PC de registro y evaluación
 \end{tabular}
-\end{table}
+\end{center}
 
-\section{Diseño de la etapa de detección de estrellas}
+Para cada ensayo se registrarán la escena utilizada, resolución, distancia cámara-pantalla, alineamiento, iluminación ambiental, enfoque y parámetros configurables de la cámara. Estos datos permiten repetir una prueba y explicar variaciones que no procedan del algoritmo.
 
-Después del preprocesamiento, el sistema debe identificar regiones luminosas que puedan corresponder a estrellas. En el entorno experimental controlado, estas regiones estarán representadas por puntos luminosos generados mediante LEDs, pantalla u otra fuente controlada.
-
-La detección de estrellas se plantea como una búsqueda de regiones conectadas o agrupaciones de píxeles brillantes. Para cada región detectada, se almacenan parámetros básicos como posición aproximada, intensidad acumulada y tamaño de la región. Estos datos permiten descartar regiones demasiado pequeñas o demasiado grandes, reduciendo posibles falsas detecciones.
-
-La salida de esta etapa será una lista de estrellas candidatas:
-
-\begin{equation}
-S = \{s_1, s_2, s_3, ..., s_n\}
-\end{equation}
-
-donde cada $s_i$ representa una estrella candidata detectada dentro del frame.
-
-Cada estrella candidata puede representarse inicialmente como:
-
-\begin{equation}
-s_i = (x_i, y_i, I_i)
-\end{equation}
-
-donde $x_i$ y $y_i$ son las coordenadas de ubicación en la imagen, e $I_i$ representa una medida de intensidad asociada a la región.
-
-\section{Cálculo de centroides}
-
-El cálculo de centroides permite obtener una posición más representativa de cada estrella detectada. En lugar de utilizar únicamente el píxel más brillante, se calcula una posición ponderada considerando la intensidad de los píxeles que forman la región.
-
-El centroide de una región luminosa se calcula mediante:
-
-\begin{equation}
-x_c = \frac{\sum x_i I_i}{\sum I_i}
-\end{equation}
-
-\begin{equation}
-y_c = \frac{\sum y_i I_i}{\sum I_i}
-\end{equation}
-
-donde $x_c$ y $y_c$ representan las coordenadas del centroide, $x_i$ y $y_i$ son las coordenadas de cada píxel perteneciente a la región e $I_i$ es la intensidad correspondiente.
-
-La salida de esta etapa será una lista de coordenadas de estrellas detectadas:
-
-\begin{equation}
-C = \{(x_{c1}, y_{c1}), (x_{c2}, y_{c2}), ..., (x_{cn}, y_{cn})\}
-\end{equation}
-
-Estas coordenadas serán utilizadas posteriormente para generar patrones geométricos e iniciar la identificación estelar.
-
-\section{Generación de patrones estelares}
-
-La identificación estelar requiere comparar la distribución relativa de las estrellas observadas con una referencia previamente almacenada. Para ello, se plantea la generación de patrones geométricos a partir de los centroides detectados.
-
-Una estrategia inicial consiste en calcular relaciones espaciales entre estrellas, tales como distancias relativas, ángulos o configuraciones geométricas. Estas características permiten construir una representación del patrón observado que pueda compararse con una base de patrones de referencia.
-
-La distancia entre dos estrellas detectadas puede expresarse como:
-
-\begin{equation}
-d_{ij} = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}
-\end{equation}
-
-donde $d_{ij}$ representa la distancia entre las estrellas $i$ y $j$ en el plano de imagen.
-
-A partir de estas relaciones, se puede construir un descriptor geométrico:
-
-\begin{equation}
-P = \{d_{12}, d_{13}, d_{23}, \theta_1, \theta_2, ...\}
-\end{equation}
-
-donde $P$ representa el patrón observado y sus elementos corresponden a distancias o ángulos entre estrellas detectadas.
-
-\section{Gestión de catálogo o patrones de referencia}
-
-El sistema requiere una estructura de referencia que permita realizar la identificación estelar. Debido a las restricciones de memoria de la FPGA, no se plantea almacenar un catálogo astronómico completo en bruto, sino diseñar un esquema reducido o adaptado a las condiciones del prototipo.
-
-Este esquema puede basarse en un conjunto de patrones estelares previamente definidos, generados a partir de una escena experimental controlada o de un subconjunto de estrellas de referencia. La finalidad es contar con una base compatible con los recursos de memoria y procesamiento disponibles.
-
-El Cuadro~\ref{tab:catalogo_metodologia} resume las alternativas consideradas para esta etapa.
-
-\begin{table}[h!]
-\centering
-\caption{Opciones consideradas para la gestión de catálogo o patrones.}
-\label{tab:catalogo_metodologia}
-\begin{tabular}{|p{4.5cm}|p{6cm}|p{3.5cm}|}
-\hline
-\textbf{Alternativa} & \textbf{Descripción} & \textbf{Uso en el prototipo} \\ \hline
-Catálogo reducido & Selección limitada de estrellas o patrones relevantes. & Identificación funcional \\ \hline
-Patrones experimentales & Conjunto de configuraciones generadas en laboratorio mediante LEDs o pantalla. & Validación controlada \\ \hline
-Tabla de descriptores & Almacenamiento de distancias, ángulos o relaciones geométricas. & Comparación en FPGA \\ \hline
-Base auxiliar en PC & Estructura usada para verificar resultados fuera de la FPGA. & Validación y análisis \\ \hline
-\end{tabular}
-\end{table}
-
-La elección final dependerá de la cantidad de patrones a evaluar, la memoria disponible y la complejidad del algoritmo de comparación.
-
-\section{Identificación estelar}
-
-La identificación estelar se plantea como la comparación entre el patrón observado y un conjunto de patrones de referencia. El sistema debe buscar la mayor coincidencia posible entre las relaciones geométricas calculadas a partir de los centroides y las relaciones almacenadas en la base de referencia.
-
-De forma general, la comparación puede representarse mediante una función de error:
-
-\begin{equation}
-E_k = \sum_{i=1}^{m} |P_i - R_{k,i}|
-\end{equation}
-
-donde $P_i$ representa los elementos del patrón observado, $R_{k,i}$ representa los elementos del patrón de referencia $k$, y $E_k$ es el error de comparación asociado.
-
-El patrón identificado será aquel que presente el menor error dentro de un umbral aceptable:
-
-\begin{equation}
-k^* = \arg\min_k(E_k)
-\end{equation}
-
-Si el error mínimo supera un umbral definido, la identificación será considerada no válida. Esta condición evita aceptar coincidencias incorrectas cuando el patrón observado no corresponde adecuadamente a ninguna referencia almacenada.
-
-\section{Estimación funcional de actitud}
-
-Una vez identificadas las estrellas o el patrón observado, el sistema debe generar una salida asociada a la orientación de la escena o plataforma. En el alcance del prototipo, esta salida se considera una estimación funcional de actitud, obtenida bajo condiciones experimentales controladas.
-
-La estimación funcional puede representarse mediante un conjunto de parámetros de orientación asociados al patrón identificado. En una primera etapa, esta orientación puede expresarse de manera relativa respecto a la escena experimental, y posteriormente relacionarse con una representación angular o vectorial más completa.
-
-La salida del sistema puede definirse como:
-
-\begin{equation}
-A = (\phi, \theta, \psi)
-\end{equation}
-
-donde $\phi$, $\theta$ y $\psi$ representan una orientación funcional asociada al patrón identificado. Dependiendo del avance de implementación, esta salida también puede expresarse mediante una etiqueta de patrón, un ángulo relativo o una matriz de correspondencia.
-
-\section{Diseño experimental}
-
-El diseño experimental tiene como finalidad evaluar el funcionamiento del prototipo bajo condiciones controladas. Para ello se consideran pruebas por simulación, pruebas de integración en FPGA y pruebas con una escena estelar simulada físicamente.
-
-Las pruebas se dividen en tres niveles:
-
-\begin{enumerate}
-    \item \textbf{Verificación por módulo}: se evalúa cada bloque de forma independiente mediante bancos de prueba.
-    \item \textbf{Verificación integrada}: se evalúa la conexión entre módulos dentro de la arquitectura superior.
-    \item \textbf{Validación funcional}: se evalúa el comportamiento del sistema con cámara real y escena experimental.
-\end{enumerate}
-
-El Cuadro~\ref{tab:diseno_experimental} presenta las pruebas consideradas.
-
-\begin{table}[h!]
-\centering
-\caption{Diseño experimental para la evaluación del prototipo.}
-\label{tab:diseno_experimental}
-\begin{tabular}{|p{4cm}|p{6cm}|p{4cm}|}
-\hline
-\textbf{Prueba} & \textbf{Descripción} & \textbf{Datos a recoger} \\ \hline
-Simulación del bus SCCB/I2C & Verificar la generación de tramas de configuración. & Estado de señales, errores de ACK, finalización de escritura. \\ \hline
-Simulación de captura de imagen & Verificar lectura de \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF} y \texttt{D[7:0]}. & Bytes capturados, señal de validez, coordenadas de píxel. \\ \hline
-Simulación de framebuffer & Verificar escritura y lectura de memoria. & Direcciones, datos escritos, datos leídos. \\ \hline
-Simulación de UART & Verificar transmisión de datos hacia la computadora. & Cabecera, carga útil, checksum, finalización. \\ \hline
-Síntesis del diseño & Evaluar viabilidad sobre la FPGA. & LUT, FF, BRAM, DSP, frecuencia máxima. \\ \hline
-Captura con cámara real & Verificar adquisición física de imagen. & Frame reconstruido, estabilidad de captura, errores de transmisión. \\ \hline
-Prueba con escena estelar & Evaluar detección de puntos luminosos. & Cantidad de puntos detectados, coordenadas, estabilidad. \\ \hline
-Prueba de identificación & Comparar patrones detectados con referencia. & Coincidencia, error de comparación, patrón identificado. \\ \hline
-\end{tabular}
-\end{table}
-
-\section{Identificación y análisis de variables experimentales}
-
-Para evaluar el sistema se definen variables independientes, intervinientes y de salida. Esta clasificación permite relacionar las condiciones de prueba con el comportamiento obtenido.
-
-\begin{table}[h!]
-\centering
-\caption{Variables consideradas para la evaluación del prototipo.}
-\label{tab:variables_metodologia}
-\begin{tabular}{|p{4cm}|p{5.5cm}|p{4.5cm}|}
-\hline
-\textbf{Tipo de variable} & \textbf{Variable} & \textbf{Descripción} \\ \hline
-Independiente & Resolución de captura & Tamaño de imagen utilizado durante la adquisición. \\ \hline
-Independiente & Umbral de detección & Valor utilizado para separar fondo y puntos luminosos. \\ \hline
-Independiente & Cantidad de puntos luminosos & Número de estrellas simuladas en la escena experimental. \\ \hline
-Independiente & Distribución espacial de puntos & Posición relativa de los puntos luminosos dentro de la escena. \\ \hline
-Interviniente & Ruido del sensor & Variaciones no deseadas en la imagen capturada. \\ \hline
-Interviniente & Iluminación ambiental & Luz externa que puede afectar el contraste de la escena. \\ \hline
-Interviniente & Estabilidad de la cámara & Variaciones físicas o eléctricas durante la captura. \\ \hline
-Salida - calidad & Detección correcta de puntos luminosos & Capacidad del sistema para identificar estrellas candidatas. \\ \hline
-Salida - calidad & Error de centroide & Diferencia entre posición detectada y posición esperada. \\ \hline
-Salida - calidad & Identificación correcta de patrón & Coincidencia entre patrón detectado y patrón de referencia. \\ \hline
-Salida - eficiencia & Uso de recursos FPGA & Cantidad de LUT, FF, BRAM y DSP utilizados. \\ \hline
-Salida - eficiencia & Tiempo de procesamiento & Latencia o ciclos requeridos para procesar una imagen o etapa. \\ \hline
-Salida - eficiencia & Tasa de procesamiento & Cantidad de frames o datos procesados por unidad de tiempo. \\ \hline
-\end{tabular}
-\end{table}
-
-Estas variables permiten evaluar el comportamiento del prototipo como sistema, considerando tanto la calidad de la salida como la eficiencia de la implementación.
-
-\section{Requerimientos y especificaciones del prototipo}
-
-Los requerimientos definen las condiciones mínimas que el sistema debe cumplir para considerarse funcional dentro del alcance de la tesis. Las especificaciones establecen características técnicas asociadas a la implementación.
-
-\begin{table}[h!]
-\centering
-\caption{Requerimientos y especificaciones del prototipo.}
-\label{tab:requerimientos_metodologia}
-\begin{tabular}{|p{4cm}|p{6cm}|p{4cm}|}
-\hline
-\textbf{Elemento} & \textbf{Descripción} & \textbf{Criterio de cumplimiento} \\ \hline
-Configuración de cámara & La FPGA debe inicializar la cámara mediante SCCB/I2C. & Secuencia de registros ejecutada sin error. \\ \hline
-Captura de imagen & El sistema debe capturar datos válidos desde la cámara. & Frame de luminancia obtenido. \\ \hline
-Almacenamiento & El sistema debe almacenar un frame en memoria interna. & Escritura y lectura coherente de memoria. \\ \hline
-Transmisión & El sistema debe enviar los datos capturados hacia una computadora. & Recepción de paquete completo. \\ \hline
-Preprocesamiento & El sistema debe separar puntos luminosos del fondo. & Imagen binaria o lista de candidatos. \\ \hline
-Detección de estrellas & El sistema debe identificar regiones luminosas candidatas. & Coordenadas de puntos detectados. \\ \hline
-Identificación & El sistema debe comparar patrones con una referencia. & Patrón identificado o rechazo por error. \\ \hline
-Salida funcional & El sistema debe entregar una salida asociada a la orientación. & Actitud funcional o patrón de orientación válido. \\ \hline
-Uso de recursos & El diseño debe ser sintetizable en la FPGA seleccionada. & Reporte de utilización dentro de recursos disponibles. \\ \hline
-Comportamiento temporal & El sistema debe presentar una respuesta medible. & Latencia o frecuencia de operación reportada. \\ \hline
-\end{tabular}
-\end{table}
+El conjunto experimental incluirá escenas con diferente cantidad, distribución y brillo relativo de estrellas. También se incorporarán casos sin correspondencia válida para comprobar que el sistema pueda rechazar una identificación cuando no exista evidencia suficiente.
 
 \section{Métricas de evaluación}
 
-La evaluación del prototipo se realizará mediante métricas de calidad y eficiencia. Las métricas de calidad permiten determinar si el sistema cumple su función principal, mientras que las métricas de eficiencia permiten analizar el costo computacional y el uso de recursos de la FPGA.
+\subsection{Métricas de adquisición e implementación}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{Métricas consideradas para la evaluación del sistema.}
-\label{tab:metricas_metodologia}
-\begin{tabular}{|p{4cm}|p{5.5cm}|p{4.5cm}|}
+\caption{Métricas de adquisición e implementación.}
+\label{tab:metricas_adquisicion_metodologia}
+\begin{tabular}{p{0.25\textwidth} p{0.40\textwidth} p{0.25\textwidth}}
 \hline
-\textbf{Métrica} & \textbf{Descripción} & \textbf{Forma de evaluación} \\ \hline
-Correcta captura de imagen & Verifica que el frame recibido corresponde a la escena observada. & Reconstrucción del frame en computadora. \\ \hline
-Cantidad de puntos detectados & Número de estrellas candidatas encontradas. & Comparación con escena experimental. \\ \hline
-Error de centroide & Diferencia entre posición estimada y posición esperada. & Cálculo sobre coordenadas de referencia. \\ \hline
-Tasa de identificación correcta & Porcentaje de patrones correctamente reconocidos. & Pruebas con patrones conocidos. \\ \hline
-Latencia de procesamiento & Tiempo requerido para completar una etapa o frame. & Medición en ciclos de reloj o tiempo equivalente. \\ \hline
-Uso de LUT y FF & Recursos lógicos consumidos por el diseño. & Reporte de síntesis. \\ \hline
-Uso de BRAM & Memoria interna utilizada para almacenamiento. & Reporte de síntesis. \\ \hline
-Frecuencia máxima & Frecuencia estimada de operación del diseño. & Reporte de temporización. \\ \hline
-Costo aproximado & Costo de los componentes principales del prototipo. & Comparación de precios de hardware utilizado. \\ \hline
+\textbf{Métrica} & \textbf{Definición} & \textbf{Fuente} \\
+\hline
+Muestras válidas & Cantidad de valores Y recibidos por cuadro. & Receptor y testbench. \\
+Cuadros completos & Capturas con longitud e integridad correctas. & Registro de ensayos. \\
+Desbordamiento & Activación de indicadores de pérdida de datos. & RTL y testbench. \\
+Integridad UART & Firma, dimensiones, longitud y checksum. & Receptor en PC. \\
+Utilización & LUT, FF, BRAM, DSP e I/O ocupados. & Reporte de Vivado. \\
+Temporización & WNS, TNS, WHS y THS. & Reporte de Vivado. \\
+Latencia & Ciclos o tiempo por etapa y por cuadro. & Contadores o simulación. \\
+Potencia estimada & Potencia calculada para la actividad definida. & Reporte de Vivado. \\
+\hline
 \end{tabular}
 \end{table}
 
-\section{Procedimiento de implementación}
+\subsection{Métricas de procesamiento estelar}
 
-La implementación del prototipo se realizará de forma progresiva. Primero se desarrollan los módulos asociados a la adquisición de imagen, ya que estos constituyen la entrada del sistema. Luego se integran las etapas de preprocesamiento y detección de estrellas. Posteriormente, se diseña el esquema de patrones o catálogo y se implementa la comparación para identificación estelar. Finalmente, se genera la salida funcional de actitud.
+La detección se evaluará mediante verdaderos positivos, falsos positivos y objetos no detectados. A partir de estos valores se calcularán precisión y sensibilidad:
 
-El procedimiento se organiza en las siguientes fases:
+\begin{equation}
+P=\frac{VP}{VP+FP}, \qquad S=\frac{VP}{VP+FN}
+\end{equation}
 
-\begin{enumerate}
-    \item \textbf{Fase 1: adquisición de imagen.} Incluye configuración de cámara, generación de reloj, captura de luminancia, almacenamiento y transmisión.
-    \item \textbf{Fase 2: preprocesamiento.} Incluye umbralización, filtrado básico y generación de una imagen binaria o lista de puntos candidatos.
-    \item \textbf{Fase 3: detección y centroides.} Incluye agrupamiento de regiones luminosas y cálculo de coordenadas representativas.
-    \item \textbf{Fase 4: generación de patrones.} Incluye cálculo de relaciones geométricas entre estrellas detectadas.
-    \item \textbf{Fase 5: identificación estelar.} Incluye comparación con catálogo o patrones de referencia.
-    \item \textbf{Fase 6: estimación funcional de actitud.} Incluye generación de una salida asociada a la orientación del patrón identificado.
-    \item \textbf{Fase 7: validación funcional.} Incluye pruebas con escena experimental controlada y análisis de métricas.
-\end{enumerate}
+El error de centroide para un objeto $i$ se calculará en píxeles:
 
-\section{Procedimiento de validación funcional}
+\begin{equation}
+e_{c,i}=\sqrt{(x_i-\hat{x}_i)^2+(y_i-\hat{y}_i)^2}
+\end{equation}
 
-La validación funcional se realizará en un entorno experimental controlado. Para ello se empleará una escena con puntos luminosos que representen estrellas. Esta escena podrá generarse mediante LEDs, una pantalla o una plantilla luminosa, siempre que permita controlar la cantidad y posición relativa de los puntos.
+La tasa de identificación será la proporción de escenas o patrones correctamente identificados respecto al total evaluado. Para la actitud se empleará el error angular entre la matriz estimada $R_{est}$ y la matriz de referencia $R_{ref}$:
 
-El procedimiento de validación considera los siguientes pasos:
+\begin{equation}
+e_{\theta}=\cos^{-1}\left(\frac{\operatorname{tr}(R_{ref}^{T}R_{est})-1}{2}\right)
+\end{equation}
 
-\begin{enumerate}
-    \item Configurar la cámara mediante la FPGA.
-    \item Capturar un frame de la escena experimental.
-    \item Almacenar la imagen capturada en memoria.
-    \item Transmitir el frame hacia una computadora para verificación.
-    \item Aplicar preprocesamiento para separar puntos luminosos del fondo.
-    \item Detectar regiones candidatas a estrellas.
-    \item Calcular centroides de las regiones detectadas.
-    \item Generar patrones geométricos a partir de los centroides.
-    \item Comparar los patrones con la referencia definida.
-    \item Registrar métricas de funcionamiento, recursos y tiempo de procesamiento.
-\end{enumerate}
+Además del promedio, se reportarán el valor máximo y la dispersión de los errores cuando la cantidad de ensayos lo permita. Las métricas se calcularán por escenario para evitar que un único promedio oculte condiciones problemáticas.
 
-La validación no busca representar todas las condiciones de operación espacial, sino comprobar el comportamiento funcional del prototipo dentro de un entorno controlado. Esta delimitación es necesaria debido al alcance del proyecto y a los recursos disponibles.
+\section{Matriz de trazabilidad}
+\label{sec:trazabilidad_metodologia}
 
-\section{Criterio de avance de la implementación}
+La matriz de trazabilidad conecta requerimientos, módulos, pruebas y criterios de aceptación. Las filas correspondientes a etapas futuras se completarán con el nombre definitivo del módulo y su evidencia cuando se implemente la fase respectiva.
 
-Debido a que el sistema se desarrolla por etapas, el avance de la implementación se evalúa considerando el cumplimiento de los bloques funcionales definidos. En una primera etapa, se considera como avance base la implementación de la cadena de adquisición de imagen. Esta cadena incluye configuración de cámara, captura de luminancia, almacenamiento y transmisión.
-
-El Cuadro~\ref{tab:avance_metodologia} muestra la relación entre las fases del sistema y su papel dentro del avance de la tesis.
-
-\begin{table}[h!]
-\centering
-\caption{Fases de implementación y relación con el avance del sistema.}
-\label{tab:avance_metodologia}
-\begin{tabular}{|p{4.5cm}|p{6cm}|p{3.5cm}|}
+\begin{longtable}{p{0.10\textwidth} p{0.25\textwidth} p{0.24\textwidth} p{0.25\textwidth}}
+\caption{Matriz de trazabilidad metodológica.}
+\label{tab:trazabilidad_metodologia}\\
 \hline
-\textbf{Fase} & \textbf{Resultado esperado} & \textbf{Relación con el avance} \\ \hline
-Adquisición de imagen & Frame de luminancia capturado, almacenado y transmitido. & Base inicial del sistema \\ \hline
-Preprocesamiento & Imagen filtrada o binarizada. & Inicio del procesamiento estelar \\ \hline
-Detección de estrellas & Lista de puntos luminosos candidatos. & Procesamiento funcional \\ \hline
-Centroides & Coordenadas de estrellas detectadas. & Entrada para patrones \\ \hline
-Patrones y catálogo & Estructura de comparación estelar. & Identificación \\ \hline
-Estimación de actitud & Salida funcional de orientación. & Resultado final del sistema \\ \hline
-Validación experimental & Pruebas con escena controlada. & Comprobación funcional \\ \hline
-\end{tabular}
-\end{table}
+\textbf{Req.} & \textbf{Elemento de diseño} & \textbf{Método} & \textbf{Evidencia de aceptación} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} (continuación)}\\
+\hline
+\textbf{Req.} & \textbf{Elemento de diseño} & \textbf{Método} & \textbf{Evidencia de aceptación} \\
+\hline
+\endhead
+\hline
+\endfoot
+RF-01 & \texttt{i2c\_master}, \texttt{ov7670\_init\_config} & Testbench unitario e integración & Registros y ausencia de error SCCB. \\
+RF-02 & \texttt{ov7670\_xclk\_gen}, señales de cámara & Testbench y prueba física & Frecuencia y sincronización válidas. \\
+RF-03 & \texttt{ov7670\_capture\_y\_stream} & Testbench y captura física & 19 200 valores Y con coordenadas válidas. \\
+RF-04 & \texttt{frame\_capture\_store}, BRAM & Simulación de memoria e integración & Cuadro completo sin desbordamiento. \\
+RF-05 & \texttt{frame\_uart\_dump}, \texttt{uart\_tx} & Testbench global y receptor & Paquete y checksum correctos. \\
+RF-06 & Módulo de detección & Escenas conocidas & Precisión y sensibilidad calculadas. \\
+RF-07 & Módulo de centroides & Comparación de coordenadas & Error de centroide calculado. \\
+RF-08 & Módulo de identificación & Patrones conocidos y casos de rechazo & Tasa de identificación. \\
+RF-09 & Estimador de actitud & Comparación con referencia & Error angular. \\
+RT-05 & Sistema integrado & Síntesis e implementación & Recursos dentro de capacidad. \\
+RT-06 & Sistema integrado & Análisis temporal & Sin violaciones de setup ni hold. \\
+\end{longtable}
 
-Esta organización permite justificar los resultados preliminares obtenidos durante el avance parcial de la tesis y diferenciarlos de la validación final del sistema completo.
+\section{Reproducibilidad y gestión de evidencias}
+
+El desarrollo se conserva en un repositorio Git. Los módulos RTL, testbenches, scripts TCL, restricciones XDC y archivos de integración se versionan junto con la documentación necesaria para repetir las pruebas. Los proyectos generados por las herramientas no sustituyen a los scripts de creación y ejecución.
+
+Cada evidencia debe asociarse a una revisión del repositorio y a una configuración identificable. Para simulación se conserva el script ejecutado y el resultado de las aserciones. Para implementación se guardan los reportes relevantes y el bitstream del hito. Para pruebas físicas se registran montaje, parámetros de cámara, archivo recibido e imagen reconstruida.
+
+La simulación oficial se realiza con Vivado/XSim. El flujo global se ejecuta mediante \texttt{Scripts/xsim\_top\_uart\_full.tcl}; la creación y generación del proyecto de hardware se realizan mediante los scripts ubicados en \texttt{Top/vivado\_projects}. Esta organización permite repetir la primera fase sin depender de pasos manuales no documentados.
+
+\section{Alcances y limitaciones metodológicas}
+
+La validación se limita a un entorno experimental controlado. No se reproducen radiación, vacío, variaciones térmicas, vibración de lanzamiento ni dinámica orbital, y el prototipo no busca certificación para vuelo.
+
+La OV7670 y la Nexys A7-100T son componentes de prototipado. La primera implementación utiliza resolución QQVGA y luminancia Y; por tanto, los resultados no pueden generalizarse directamente a sensores con otra resolución, sensibilidad u óptica.
+
+La precisión depende de la geometría del montaje, la presentación de la escena, el enfoque, la exposición y la calibración de la cámara. Estas condiciones se registrarán y se mantendrán estables durante cada serie de ensayos.
+
+La estimación de potencia obtenida de Vivado se tratará como una aproximación mientras no exista una medición eléctrica directa. Del mismo modo, la comparación de costo se realizará después de conocer los recursos necesarios y no como sustituto de la evaluación funcional.
+
+El propósito metodológico es demostrar una cadena integrada y verificable desde la adquisición hasta la estimación de actitud. Los resultados se compararán con las referencias definidas para el experimento, no con las prestaciones de un \textit{star tracker} comercial certificado.

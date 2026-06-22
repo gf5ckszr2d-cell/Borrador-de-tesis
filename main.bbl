@@ -1,0 +1,77 @@
+\begin{thebibliography}{}
+
+\bibitem[{Adcole Maryland Aerospace, LLC}, 2017]{MAISS2017}
+{Adcole Maryland Aerospace, LLC} (2017).
+\newblock {MAI-SS Space Sextant: Low Cost Miniature Star Tracker}.
+\newblock Product specification, Adcole Maryland Aerospace, LLC, Crofton, MD,
+  USA.
+
+\bibitem[Carmeli and Ben-Moshe, 2023]{CarmeliBenMoshe2023}
+Carmeli, G. and Ben-Moshe, B. (2023).
+\newblock {AI-Based Real-Time Star Tracker}.
+\newblock {\em Electronics}, 12(9):2084.
+
+\bibitem[Lizy-Destrez and Mimoun, 2010]{STRESMO2010}
+Lizy-Destrez, S. and Mimoun, D. (2010).
+\newblock {STR}: A student developed star tracker for the {ESA-LED ESMO} moon
+  mission.
+\newblock In {\em Global Lunar Conference}, Beijing, China.
+\newblock Paper GLUC-10-3.2.7.
+
+\bibitem[Marin and Bang, 2020]{MarinBang2020}
+Marin, M. and Bang, H. (2020).
+\newblock Design and simulation of a high-speed star tracker for direct optical
+  feedback control in {ADCS}.
+\newblock {\em Sensors}, 20(8):2388.
+
+\bibitem[Markley and Crassidis, 2014]{MarkleyCrassidis2014}
+Markley, F.~L. and Crassidis, J.~L. (2014).
+\newblock {\em Fundamentals of Spacecraft Attitude Determination and Control},
+  volume~33 of {\em Space Technology Library}.
+\newblock Springer, New York, NY, USA.
+
+\bibitem[{National Aeronautics and Space Administration}, 2016]{NASA_SEH_2016}
+{National Aeronautics and Space Administration} (2016).
+\newblock {NASA Systems Engineering Handbook}.
+\newblock Technical Report NASA/SP-2016-6105 Rev2, NASA, Washington, DC, USA.
+
+\bibitem[{OmniVision Technologies, Inc.}, 2005]{OmniVisionOV7670_2005}
+{OmniVision Technologies, Inc.} (2005).
+\newblock {\em {OV7670/OV7171 CMOS VGA CameraChip Implementation Guide}}.
+\newblock OmniVision Technologies, Inc.
+\newblock Version 1.0.
+
+\bibitem[Panousopoulos et~al., 2024]{PanousopoulosEtAl2024}
+Panousopoulos, V., Papaloukas, E., Leon, V., Soudris, D., Koumandakis, E., and
+  Lentaris, G. (2024).
+\newblock {HW/SW} co-design on embedded {SoC FPGA} for star tracking
+  optimization in space applications.
+\newblock {\em Journal of Real-Time Image Processing}, 21:16.
+
+\bibitem[Pedrotty et~al., 2020]{PedrottyEtAl2020}
+Pedrotty, S., Lovelace, R., Christian, J., Renshaw, D., and Quintero, G.
+  (2020).
+\newblock Design and performance of an open-source star tracker algorithm on
+  commercial off-the-shelf cameras and computers.
+\newblock AAS Paper 20-028.
+\newblock American Astronautical Society.
+
+\bibitem[Samaan and Theil, 2012]{SamaanTheil2011}
+Samaan, M. and Theil, S. (2012).
+\newblock Development of a low cost star tracker for the {SHEFEX} mission.
+\newblock {\em Aerospace Science and Technology}, 16(1):1--10.
+
+\bibitem[Sengil and Stambouli, 2021]{SengilStambouli2021}
+Sengil, N. and Stambouli, O.~B. (2021).
+\newblock Star simulator design for star tracker development.
+\newblock In {\em Proceedings of the 11th Ankara International Aerospace
+  Conference}, Ankara, Turkey.
+\newblock Paper AIAC-2021-017.
+
+\bibitem[{Xilinx, Inc.}, 2018]{XilinxUG472_2018}
+{Xilinx, Inc.} (2018).
+\newblock {\em {7 Series FPGAs Clocking Resources User Guide}}.
+\newblock Xilinx, Inc.
+\newblock UG472, Version 1.14.
+
+\end{thebibliography}

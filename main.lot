@@ -1,0 +1,29 @@
+\babel@toc {spanish}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Comparación de referencias representativas del estado del arte}}{9}{table.1.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Clasificación metodológica de la investigación.}}{22}{table.caption.15}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Requerimientos funcionales del prototipo.}}{23}{table.3.2}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Requerimientos técnicos de la implementación de referencia.}}{23}{table.3.3}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Criterios de aceptación del prototipo.}}{24}{table.3.4}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Criterios considerados para la plataforma de prototipado.}}{25}{table.caption.17}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Interfaces principales de la cadena de adquisición.}}{27}{table.caption.18}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Verificación unitaria disponible para la primera fase.}}{29}{table.3.7}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces Reportes considerados después de la integración RTL.}}{30}{table.caption.19}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces Métricas de adquisición e implementación.}}{32}{table.caption.20}%
+\contentsline {table}{\numberline {3.10}{\ignorespaces Matriz de trazabilidad metodológica.}}{33}{table.3.10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Estado actual de los módulos implementados.}}{36}{table.caption.21}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Verificación funcional del módulo maestro SCCB/I2C.}}{37}{table.caption.22}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Verificación del controlador de inicialización de la OV7670.}}{38}{table.caption.23}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Parámetros de generación del reloj externo de la cámara.}}{39}{table.caption.24}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Verificación de captura de luminancia desde flujo YUV 4:2:2.}}{40}{table.caption.25}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Parámetros del framebuffer de luminancia.}}{41}{table.caption.26}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Estructura del paquete binario transmitido por UART.}}{41}{table.caption.27}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Verificación funcional de la transmisión UART.}}{42}{table.caption.28}%
+\contentsline {table}{\numberline {4.9}{\ignorespaces Secuencia funcional de la integración parcial del sistema.}}{43}{table.caption.29}%
+\contentsline {table}{\numberline {4.10}{\ignorespaces Relación entre el flujo general del sistema y el avance actual.}}{44}{table.caption.30}%
+\contentsline {table}{\numberline {4.11}{\ignorespaces Avance preliminar respecto a los objetivos específicos.}}{45}{table.caption.31}%
+\contentsline {table}{\numberline {4.12}{\ignorespaces Limitaciones actuales del avance implementado.}}{46}{table.caption.32}%
+\addvspace {10\p@ }
