@@ -1,5 +1,42 @@
 \begin{thebibliography}{}
 
+\bibitem[AMD, 2025a]{AMD_UG906_2025}
+ (2025a).
+\newblock {\em {Vivado Design Suite User Guide: Design Analysis and Closure
+  Techniques}}.
+\newblock {Advanced Micro Devices, Inc.}
+\newblock Version 2025.2.
+
+\bibitem[AMD, 2025b]{AMD_UG904_2025}
+ (2025b).
+\newblock {\em {Vivado Design Suite User Guide: Implementation}}.
+\newblock {Advanced Micro Devices, Inc.}
+\newblock Version 2025.2.
+
+\bibitem[AMD, 2025c]{AMD_UG900_2025}
+ (2025c).
+\newblock {\em {Vivado Design Suite User Guide: Logic Simulation}}.
+\newblock {Advanced Micro Devices, Inc.}
+\newblock Version 2025.2.
+
+\bibitem[AMD, 2025d]{AMD_UG901_2025}
+ (2025d).
+\newblock {\em {Vivado Design Suite User Guide: Synthesis}}.
+\newblock {Advanced Micro Devices, Inc.}
+\newblock Version 2025.2.
+
+\bibitem[AMD, 2025e]{AMD_UG903_2025}
+ (2025e).
+\newblock {\em {Vivado Design Suite User Guide: Using Constraints}}.
+\newblock {Advanced Micro Devices, Inc.}
+\newblock Version 2025.2.
+
+\bibitem[SEB, 2026]{SEBoK_2026}
+ (2026).
+\newblock {\em {Guide to the Systems Engineering Body of Knowledge (SEBoK)}}.
+\newblock {BKCASE Editorial Board}.
+\newblock Version 2.14, released 18 May 2026.
+
 \bibitem[{Adcole Maryland Aerospace, LLC}, 2017]{MAISS2017}
 {Adcole Maryland Aerospace, LLC} (2017).
 \newblock {MAI-SS Space Sextant: Low Cost Miniature Star Tracker}.
@@ -10,6 +47,13 @@
 Carmeli, G. and Ben-Moshe, B. (2023).
 \newblock {AI-Based Real-Time Star Tracker}.
 \newblock {\em Electronics}, 12(9):2084.
+
+\bibitem[Hernández-Sampieri and Mendoza~Torres,
+  2018]{HernandezSampieriMendoza2018}
+Hernández-Sampieri, R. and Mendoza~Torres, C.~P. (2018).
+\newblock {\em Metodología de la investigación: Las rutas cuantitativa,
+  cualitativa y mixta}.
+\newblock McGraw-Hill Education, Ciudad de México, México.
 
 \bibitem[Lizy-Destrez and Mimoun, 2010]{STRESMO2010}
 Lizy-Destrez, S. and Mimoun, D. (2010).
@@ -34,6 +78,12 @@ Markley, F.~L. and Crassidis, J.~L. (2014).
 {National Aeronautics and Space Administration} (2016).
 \newblock {NASA Systems Engineering Handbook}.
 \newblock Technical Report NASA/SP-2016-6105 Rev2, NASA, Washington, DC, USA.
+
+\bibitem[{OmniVision Technologies, Inc.}, 2005]{OmniVisionOV7670_2005}
+{OmniVision Technologies, Inc.} (2005).
+\newblock {\em {OV7670/OV7171 CMOS VGA CameraChip Implementation Guide}}.
+\newblock OmniVision Technologies, Inc.
+\newblock Version 1.0.
 
 \bibitem[Panousopoulos et~al., 2024]{PanousopoulosEtAl2024}
 Panousopoulos, V., Papaloukas, E., Leon, V., Soudris, D., Koumandakis, E., and
