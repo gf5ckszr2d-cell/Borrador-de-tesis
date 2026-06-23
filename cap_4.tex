@@ -1,606 +1,1171 @@
-% En el preámbulo verifica tener:
-% \usepackage{array}
-% \usepackage{tabularx}
-% \usepackage{longtable}
+\chapter{Implementación y validación del prototipo}
+\label{cap:implementacion_validacion}
 
-% =========================================================
-% CAPÍTULO 4
-% =========================================================
+Este capítulo presenta la arquitectura del prototipo y documenta su implementación de acuerdo con el procedimiento definido en la metodología. Primero se describe la cadena funcional completa y, a continuación, se desarrolla el subsistema de adquisición implementado hasta el momento. Las etapas posteriores se mantienen dentro de la estructura porque forman parte del alcance de la tesis y deberán completarse conforme avance el diseño. Los resultados obtenidos mediante simulación y pruebas físicas se presentan por separado en el Capítulo 5.
 
-\chapter{Implementación del prototipo}
-\label{cap:implementacion}
+\section{Arquitectura funcional del prototipo}
+\label{sec:arquitectura_funcional_prototipo}
 
-Este capítulo describe la implementación del prototipo desarrollado para la adquisición,
-almacenamiento y transmisión de imágenes empleando una FPGA y una cámara OV7670.
-Se presentan los bloques funcionales implementados, la configuración de la cámara,
-la captura de luminancia, el almacenamiento temporal de los cuadros y la comunicación
-con la computadora.
+La arquitectura funcional del prototipo organiza el flujo de información desde la adquisición de una escena estelar hasta la obtención de una estimación de actitud. El sistema se divide en cuatro subsistemas principales: adquisición de imagen, procesamiento de imagen, identificación estelar y estimación de actitud.
 
-\section{Arquitectura general implementada}
-\label{sec:arquitectura_general}
+Esta división permite separar las funciones asociadas a la interacción con la cámara, el tratamiento de la imagen, la comparación con referencias estelares y el cálculo final de orientación. Cada subsistema entrega información estructurada al siguiente, de modo que la imagen adquirida conserva su correspondencia espacial durante las etapas posteriores de procesamiento.
 
-La arquitectura implementada está conformada por bloques de generación de reloj,
-configuración de cámara, captura de imagen, extracción de luminancia, almacenamiento
-temporal y transmisión de datos hacia una computadora.
+\subsection{Arquitectura general del sistema}
+\label{subsec:arquitectura_general_sistema}
+
+La Figura~\ref{fig:arquitectura_funcional_general} muestra la arquitectura funcional general propuesta para el prototipo. El flujo comienza con la adquisición de datos desde la cámara OV7670 y continúa con el almacenamiento temporal del cuadro de luminancia en memoria interna de la FPGA.
+
+La imagen almacenada es entregada a las etapas de preprocesamiento, detección de estrellas y cálculo de centroides. A partir de las coordenadas obtenidas se generan patrones geométricos observados, los cuales se comparan con un catálogo o memoria de referencias estelares. Las correspondencias aceptadas permiten obtener vectores de observación y referencia, empleados posteriormente para calcular la actitud del sensor.
+
+La salida principal del sistema corresponde a una representación numérica de la actitud estimada, planteada mediante un cuaternión. Además, el sistema puede entregar señales de estado asociadas a la disponibilidad de resultados, la validez de la identificación y las condiciones generales de operación.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/diagrama41.png}
+\caption{Arquitectura funcional general del prototipo \textit{star tracker}.}
+\label{fig:arquitectura_funcional_general}
+{\footnotesize Fuente: elaboración propia.}
+\end{figure}
+
+La arquitectura distingue la adquisición y almacenamiento de imagen de las etapas de mayor nivel. Esta organización permite que el subsistema de captura entregue un cuadro de luminancia ordenado y disponible para los bloques encargados de detectar estrellas, calcular centroides, identificar patrones y estimar la actitud.
+
+\subsection{Distribución de funciones entre módulos}
+\label{subsec:distribucion_funciones_modulos}
+
+La arquitectura general se descompone en bloques funcionales con responsabilidades definidas. El subsistema de adquisición de imagen incluye la generación de reloj para la cámara, la configuración mediante SCCB/I2C, la captura del flujo YUV422, la extracción de luminancia y el almacenamiento temporal del cuadro en memoria BRAM.
+
+El Cuadro~\ref{tab:distribucion_funciones_modulos} resume la función asignada a cada bloque dentro de la arquitectura. En el subsistema de adquisición se emplean los nombres de las entidades RTL implementadas. Para las etapas posteriores se utilizan nombres funcionales, los cuales podrán asociarse a entidades RTL específicas durante su desarrollo.
 
 \begin{table}[htbp]
 \centering
-\caption{Bloques funcionales del prototipo.}
-\label{tab:bloques_funcionales}
-\begin{tabularx}{\textwidth}{|p{4cm}|X|}
+\small
+\caption{Distribución de funciones entre los módulos del prototipo.}
+\label{tab:distribucion_funciones_modulos}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|p{4.3cm}|X|}
 \hline
-\textbf{Bloque} & \textbf{Función principal} \\
+\textbf{Etapa funcional} & \textbf{Módulo o bloque asociado} & \textbf{Función asignada} \\
 \hline
-Generación de reloj & Genera la señal de reloj requerida para el funcionamiento de la cámara OV7670. \\
+Generación de reloj & \texttt{ov7670\_xclk\_gen} & Generar la señal XCLK requerida por la cámara a partir del reloj principal de la FPGA. \\
 \hline
-Configuración SCCB/I2C & Envía los registros de configuración hacia la cámara. \\
+Configuración de cámara & \texttt{i2c\_master}, \texttt{ov7670\_init\_config} y \texttt{ov7670\_runtime\_config} & Inicializar la OV7670 y modificar parámetros seleccionados mediante la interfaz SCCB/I2C. \\
 \hline
-Captura de imagen & Recibe los datos y señales de sincronización provenientes de la cámara. \\
+Captura de luminancia & \texttt{ov7670\_capture\_y\_stream} & Recibir las señales de sincronización y el bus de datos de la cámara; seleccionar los bytes correspondientes a la componente de luminancia $Y$. \\
 \hline
-Extracción de luminancia & Selecciona los bytes correspondientes al canal de luminancia $Y$ del formato YUV422. \\
+Control de cuadro & \texttt{frame\_capture\_store} & Controlar la captura de un cuadro, mantener la posición espacial de los píxeles y generar las direcciones de escritura para la memoria. \\
 \hline
-Memoria interna & Almacena temporalmente los datos de un cuadro capturado. \\
+Almacenamiento temporal & \texttt{framebuffer\_y\_bram} & Almacenar los valores de luminancia del cuadro para su procesamiento posterior. \\
 \hline
-Transmisión UART & Envía los datos almacenados hacia una computadora. \\
+Salida auxiliar & \texttt{frame\_uart\_dump} y \texttt{uart\_tx} & Extraer el cuadro almacenado y transmitirlo hacia una computadora para verificar la adquisición. \\
 \hline
-Software externo & Recibe, reconstruye y visualiza los datos de imagen transmitidos. \\
+Preprocesamiento & Bloque de preprocesamiento de imagen & Reducir la influencia del fondo, ruido o variaciones de iluminación antes de la detección de estrellas. \\
+\hline
+Detección de estrellas & Bloque de detección de regiones & Identificar píxeles o regiones luminosas candidatas a corresponder con estrellas. \\
+\hline
+Cálculo de centroides & Bloque de cálculo de centroides & Obtener una coordenada representativa para cada región luminosa detectada. \\
+\hline
+Gestión de referencias & Catálogo o memoria de referencias estelares & Almacenar patrones, identificadores y vectores de referencia utilizados durante la identificación. \\
+\hline
+Identificación estelar & Bloque de comparación de patrones & Comparar los patrones observados con las referencias almacenadas y establecer correspondencias válidas. \\
+\hline
+Estimación de actitud & Bloque de estimación de actitud & Calcular la orientación del sensor a partir de pares de vectores observados y de referencia. \\
 \hline
 \end{tabularx}
+{\footnotesize Fuente: elaboración propia a partir de la arquitectura y del RTL implementado.}
 \end{table}
 
-\section{Plataforma de hardware}
-\label{sec:plataforma_hardware}
+\subsection{Interfaces, formatos de datos y dominios de reloj}
+\label{subsec:interfaces_formatos_relojes}
 
-La implementación se realizó utilizando una FPGA, una cámara OV7670 y una computadora
-para la recepción de datos. La Tabla~\ref{tab:hardware_utilizado} resume los principales
-componentes empleados.
+Las interfaces del prototipo se definen según el tipo de información transferida entre bloques y el dominio de reloj en el que opera cada etapa. La cámara OV7670 trabaja con su propio reloj de píxel, mientras que la lógica de control y las etapas posteriores de procesamiento se coordinan a partir del reloj principal de la FPGA.
+
+La imagen capturada se representa inicialmente como una matriz de luminancia de $160 \times 120$ píxeles. Cada píxel corresponde a una muestra sin signo de 8 bits, por lo que un cuadro completo requiere 19200 bytes de almacenamiento. Esta representación conserva la ubicación de cada píxel dentro del plano de imagen y permite que las etapas posteriores trabajen con coordenadas consistentes.
+
+Las coordenadas obtenidas durante la detección se emplean para generar centroides y patrones geométricos. Cuando sea necesario representar posiciones con precisión menor a un píxel, se utilizará una representación de punto fijo. Finalmente, las correspondencias entre estrellas observadas y referencias conocidas se emplearán para construir los vectores requeridos por el bloque de estimación de actitud.
+
+El Cuadro~\ref{tab:interfaces_formatos_relojes} resume las principales interfaces consideradas en la arquitectura.
 
 \begin{table}[htbp]
 \centering
-\caption{Componentes de hardware utilizados.}
-\label{tab:hardware_utilizado}
-\begin{tabularx}{\textwidth}{|p{4cm}|p{4cm}|X|}
+\small
+\caption{Interfaces, formatos de datos y dominios de reloj del prototipo.}
+\label{tab:interfaces_formatos_relojes}
+\begin{tabularx}{\textwidth}{|p{3.5cm}|p{4.5cm}|X|}
 \hline
-\textbf{Componente} & \textbf{Modelo o referencia} & \textbf{Función dentro del sistema} \\
+\textbf{Interfaz} & \textbf{Información transferida} & \textbf{Formato y dominio de operación} \\
 \hline
-FPGA & [Completar] & Plataforma de implementación de la lógica digital. \\
+Reloj hacia la cámara & Señal XCLK. & El reloj principal de 100 MHz permite generar una señal XCLK de 24 MHz para la OV7670. \\
 \hline
-Cámara & OV7670 & Captura de imágenes y entrega de datos digitales. \\
+Configuración SCCB/I2C & Dirección de dispositivo, dirección de registro y dato de configuración. & Comunicación serial mediante las señales SCL y SDA, controlada desde el dominio del reloj principal de la FPGA. \\
 \hline
-Computadora & [Completar] & Recepción, reconstrucción y visualización de las imágenes. \\
+Cámara hacia captura & PCLK, VSYNC, HREF y bus de datos D[7:0]. & Flujo de datos YUV422. La recepción de los datos se realiza en el dominio de PCLK. \\
 \hline
-Interfaz de comunicación & UART & Transmisión serial de datos entre FPGA y computadora. \\
+Captura hacia memoria & Luminancia, señal de validez y posición de píxel. & Muestras de luminancia $Y$ de 8 bits, acompañadas por señales de control y coordenadas de imagen. \\
 \hline
-Fuente de alimentación & [Completar] & Alimentación de la FPGA y módulos periféricos. \\
+Memoria hacia procesamiento & Datos del cuadro, dirección de lectura y señal de cuadro disponible. & Memoria BRAM organizada para almacenar 19200 muestras de luminancia. La lectura se coordina con la lógica de procesamiento. \\
+\hline
+Memoria hacia diagnóstico & Dirección de lectura y dato de luminancia. & Lectura secuencial del cuadro desde el dominio del reloj principal. \\
+\hline
+Diagnóstico hacia computadora & Cabecera, dimensiones, longitud, carga útil y checksum. & Paquete binario transmitido mediante UART 8N1. \\
+\hline
+Procesamiento hacia identificación & Coordenadas de centroides, intensidades y descriptores geométricos. & Coordenadas de imagen y valores de punto fijo cuando se requiera precisión subpíxel. \\
+\hline
+Catálogo hacia identificación & Patrones, identificadores y vectores de referencia. & Datos almacenados en memoria interna según la representación definida para el método de identificación. \\
+\hline
+Identificación hacia estimación & Correspondencias entre observaciones y referencias. & Pares de vectores asociados a estrellas observadas e identificadas. \\
+\hline
+Estimación hacia salida & Cuaternión de actitud y señales de estado. & Cuatro componentes numéricas de orientación, junto con indicadores de validez de la solución obtenida. \\
 \hline
 \end{tabularx}
+{\footnotesize Fuente: elaboración propia.}
 \end{table}
 
-\section{Configuración de la cámara OV7670}
-\label{sec:configuracion_ov7670}
+\subsection{Secuencia general de funcionamiento}
+\label{subsec:secuencia_general_funcionamiento}
 
-La cámara OV7670 fue configurada mediante una interfaz SCCB/I2C. La configuración
-define aspectos como la resolución de salida, el formato de color, el reloj interno y
-otros parámetros de adquisición.
+La operación del prototipo comienza con el reinicio de la lógica de control y la generación de la señal XCLK requerida por la cámara. Una vez disponible dicha señal, se ejecuta la secuencia de configuración de la OV7670 mediante SCCB/I2C.
 
-Para la implementación inicial se empleó una resolución QQVGA de $160 \times 120$
-píxeles y el formato YUV422. De este formato se utilizó la componente de luminancia
-$Y$, debido a que representa la intensidad de cada píxel y permite trabajar con una
-imagen en escala de grises.
+Después de completar la configuración, el sistema queda preparado para iniciar la captura de un cuadro. El subsistema de adquisición espera la señal de sincronización vertical y utiliza las señales PCLK y HREF para recibir los datos válidos de cada línea. Durante esta etapa se seleccionan los bytes de luminancia y se almacenan en memoria según su posición dentro de la imagen.
+
+Una vez completado el almacenamiento del cuadro, la información queda disponible para las etapas de preprocesamiento y detección de estrellas. Los puntos luminosos detectados se agrupan para calcular centroides, cuyas coordenadas se emplean en la construcción de patrones geométricos observados.
+
+Los patrones obtenidos se comparan con las referencias almacenadas en el catálogo. Cuando se establece una correspondencia suficiente, se forman los pares de vectores observados y de referencia necesarios para calcular la actitud. El resultado final se expresa mediante un cuaternión y se entrega junto con señales de estado que indican la disponibilidad y validez de la solución.
+
+La secuencia descrita representa el orden lógico de funcionamiento del sistema. No corresponde a una única máquina de estados central, ya que cada subsistema incorpora su propia lógica de control y se coordina mediante señales de inicio, disponibilidad, finalización y error.
+
+La Figura~\ref{fig:secuencia_general_funcionamiento} resume esta secuencia e incluye las decisiones de error y repetición previstas para la operación del prototipo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figuras/diagrama42.png}
+\caption{Secuencia general de funcionamiento del prototipo.}
+\label{fig:secuencia_general_funcionamiento}
+{\footnotesize Fuente: elaboración propia.}
+\end{figure}
+
+
+\section{Implementación del subsistema de adquisición de imagen}
+\label{sec:implementacion_adquisicion}
+
+\subsection{Generación y estabilización de XCLK}
+\label{subsec:generacion_xclk}
+
+La cámara OV7670 requiere una señal externa de reloj denominada XCLK para iniciar su operación y generar internamente las señales de temporización asociadas a la salida de imagen. Esta señal constituye la referencia temporal a partir de la cual la cámara produce PCLK, VSYNC, HREF y el flujo de datos digitales \cite{OmniVisionOV7670_2005}.
+
+En la plataforma Nexys A7-100T se dispone de un reloj principal de 100 MHz. Sin embargo, esta frecuencia no se conecta directamente a la cámara. La señal XCLK se genera mediante un recurso dedicado de administración de reloj de la FPGA, utilizando un MMCM y buffers globales de reloj. Esta estructura permite generar una frecuencia adecuada para la cámara y distribuirla mediante recursos especializados de reloj dentro del dispositivo \cite{XilinxUG472_2018}.
+
+El módulo \texttt{ov7670\_xclk\_gen} genera una señal XCLK de 24 MHz a partir del reloj principal de 100 MHz. La salida del MMCM se conecta a un buffer global de reloj, mientras que la señal de realimentación también utiliza un buffer global antes de regresar a la entrada \texttt{CLKFBIN}. Esta configuración permite que el MMCM controle la relación de fase y frecuencia entre el reloj de entrada y la señal generada.
+
+Durante el arranque o reinicio del sistema, las etapas posteriores permanecen en espera hasta que el MMCM alcanza una condición de operación estable. Esta condición se indica mediante la señal \texttt{locked}. El módulo superior utiliza esta señal para evitar que la configuración SCCB/I2C o la captura de datos comiencen antes de que XCLK se encuentre disponible.
+
+El Cuadro~\ref{tab:parametros_xclk} resume los parámetros principales asociados al bloque de generación y estabilización de XCLK.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Parámetros de generación y estabilización de la señal XCLK.}
+\label{tab:parametros_xclk}
+\begin{tabularx}{\textwidth}{|p{4.5cm}|X|}
+\hline
+\textbf{Parámetro} & \textbf{Valor o función} \\
+\hline
+Módulo RTL & \texttt{ov7670\_xclk\_gen}. \\
+\hline
+Reloj de entrada & Señal de reloj principal de la FPGA con frecuencia de 100 MHz. \\
+\hline
+Recurso de generación & MMCM interno de la FPGA, implementado mediante el recurso \texttt{MMCME2\_ADV}. \\
+\hline
+Frecuencia de salida & Señal XCLK de aproximadamente 24 MHz destinada a la cámara OV7670. \\
+\hline
+Señal de estabilidad & \texttt{locked}, activada cuando el MMCM alcanza una condición de operación estable. \\
+\hline
+Señal de reinicio & \texttt{rst}, utilizada para reiniciar el bloque de generación de reloj y mantener \texttt{locked} inactiva durante la estabilización. \\
+\hline
+Destino de la salida & Pin XCLK de la cámara OV7670. \\
+\hline
+Función dentro del subsistema & Proporcionar la referencia de reloj necesaria antes de ejecutar la configuración SCCB/I2C y la captura de imagen. \\
+\hline
+\end{tabularx}
+{\footnotesize Fuente: elaboración propia a partir del RTL implementado y de \cite{XilinxUG472_2018}.}
+\end{table}
+
+La Figura~\ref{fig:generacion_xclk_mmcm} muestra el esquema de conectividad generado por Vivado para el bloque de generación de XCLK. Se observa que la señal \texttt{clk\_100mhz} ingresa al MMCM, mientras que la salida \texttt{CLKFBOUT} se realimenta hacia \texttt{CLKFBIN} mediante un buffer global. La salida \texttt{CLKOUT0} se distribuye mediante un segundo buffer global y produce la señal \texttt{xclk} destinada a la cámara. La señal \texttt{LOCKED} se utiliza como indicación de estabilización del recurso de reloj.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figuras/diagramaXclkMmcm.png}
+    \caption{Esquema de generación y distribución de la señal XCLK mediante un MMCM interno de la FPGA.}
+    \label{fig:generacion_xclk_mmcm}
+    {\footnotesize Fuente: elaboración propia a partir del esquema generado por Vivado 2025.2.}
+\end{figure}
+
+La utilización de recursos dedicados de reloj evita tratar XCLK como una señal lógica ordinaria. Esto resulta necesario porque la cámara depende de una referencia temporal estable y porque dicha señal interviene indirectamente en la temporización de PCLK y del flujo de imagen entregado por la OV7670.
+\subsection{Comunicación SCCB/I2C}
+\label{subsec:comunicacion-sccb-i2c}
+
+La configuración de la cámara OV7670 se realiza mediante la interfaz SCCB, un protocolo de control serial compatible en estructura general con I2C. A través de las líneas SIOC y SIOD es posible acceder a los registros internos de la cámara para definir el formato de salida, la resolución, la exposición, la ganancia y otros parámetros de operación \cite{OmniVisionOV7670_2005}.
+
+El módulo \texttt{i2c\_master} implementa el controlador de bajo nivel encargado de generar las condiciones de inicio y parada, transmitir los bytes de una transacción y comprobar la respuesta de reconocimiento del dispositivo esclavo. En la implementación actual, este módulo se utiliza principalmente para realizar escrituras de configuración hacia la OV7670.
+
+Cada escritura de configuración está compuesta por la dirección del dispositivo, la dirección del registro interno y el valor que será almacenado en dicho registro. Después de transmitir cada byte, el maestro libera la línea de datos y verifica la respuesta de reconocimiento emitida por la cámara. Si no se detecta un reconocimiento válido, la operación se registra como una condición de error mediante la señal \texttt{ack\_error}.
+
+El Cuadro~\ref{tab:senales-i2c-master} resume las señales y funciones principales del maestro SCCB/I2C implementado.
 
 \begin{table}[htbp]
 \centering
-\caption{Parámetros principales de configuración de la cámara.}
-\label{tab:parametros_ov7670}
-\begin{tabularx}{\textwidth}{|p{5cm}|X|}
+\small
+\caption{Señales y funciones principales del módulo maestro SCCB/I2C.}
+\label{tab:senales-i2c-master}
+\begin{tabularx}{\textwidth}{|p{4cm}|p{3.3cm}|X|}
 \hline
-\textbf{Parámetro} & \textbf{Valor o configuración empleada} \\
+\textbf{Elemento} & \textbf{Señal o dato asociado} & \textbf{Función dentro de la comunicación} \\
 \hline
-Resolución de trabajo & QQVGA: $160 \times 120$ píxeles. \\
+Solicitud de transacción & \texttt{start} & Inicia una operación de lectura o escritura cuando el maestro se encuentra disponible. \\
 \hline
-Formato de salida & YUV422. \\
+Modo de operación & \texttt{rw} & Define si la operación solicitada corresponde a lectura o escritura. La configuración de la OV7670 utiliza principalmente escrituras. \\
 \hline
-Componente empleada & Luminancia $Y$. \\
+Dirección del dispositivo & Dirección SCCB de la OV7670 & Identifica la cámara como dispositivo esclavo durante la transacción. \\
 \hline
-Interfaz de configuración & SCCB/I2C. \\
+Dirección de registro & Byte de registro & Indica el registro interno de la cámara que será leído o modificado. \\
 \hline
-Frecuencia de XCLK & [Completar] MHz. \\
+Dato de configuración & Byte de dato & Contiene el valor que será escrito en el registro seleccionado. \\
 \hline
-Control automático de ganancia & [Completar]. \\
+Línea de reloj & SCL o SIOC & Señal de reloj serial generada por el maestro para sincronizar la transferencia de bits. \\
 \hline
-Control automático de exposición & [Completar]. \\
+Línea de datos & SDA o SIOD & Línea bidireccional utilizada para transmitir datos y recibir las respuestas de reconocimiento. \\
 \hline
-Balance de blancos & [Completar]. \\
+Estado de ocupación & \texttt{busy} & Indica que una transacción SCCB/I2C se encuentra en ejecución. \\
 \hline
-\end{tabularx}
-\end{table}
-
-\section{Generación de reloj para la cámara}
-\label{sec:generacion_reloj}
-
-La cámara requiere una señal de reloj externo denominada XCLK. Esta señal se generó
-dentro de la FPGA a partir del reloj principal de la placa mediante recursos internos de
-gestión de reloj.
-
-\begin{table}[htbp]
-\centering
-\caption{Parámetros de generación de reloj.}
-\label{tab:reloj_xclk}
-\begin{tabularx}{\textwidth}{|p{5cm}|X|}
+Finalización correcta & \texttt{done} & Indica que la secuencia solicitada terminó correctamente. \\
 \hline
-\textbf{Parámetro} & \textbf{Valor} \\
-\hline
-Reloj principal de la placa & [Completar] MHz. \\
-\hline
-Recurso utilizado & [MMCM / PLL / divisor / completar]. \\
-\hline
-Frecuencia generada para XCLK & [Completar] MHz. \\
-\hline
-Módulo responsable & [Completar nombre real del módulo]. \\
+Error de reconocimiento & \texttt{ack\_error} & Indica que no se recibió una respuesta de reconocimiento durante una etapa de la transacción. \\
 \hline
 \end{tabularx}
+{\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
 \end{table}
 
-\section{Captura de imagen y extracción de luminancia}
-\label{sec:captura_luminancia}
+La Figura~\ref{fig:fsm-i2c-master} presenta la máquina de estados implementada en el módulo \texttt{i2c\_master}. La operación comienza en el estado \texttt{IDLE}, donde el controlador espera una solicitud mediante la señal \texttt{start}. Al recibir dicha solicitud, el maestro genera la condición de inicio mediante los estados \texttt{START\_SDA\_LOW} y \texttt{START\_SCL\_LOW}.
 
-La captura de imagen emplea las señales PCLK, VSYNC, HREF y el bus de datos de ocho bits
-proveniente de la cámara. La lógica implementada identifica los bytes válidos asociados a la
-luminancia dentro del flujo YUV422.
+Luego, el estado \texttt{PREPARE\_DATA\_WRITE} prepara los bytes correspondientes a la dirección del dispositivo, el registro y el dato de configuración. Cada byte se transmite bit a bit mediante los estados \texttt{SEND\_BIT\_HIGH}, \texttt{RELEASE\_FOR\_ACK} y \texttt{CHECK\_ACK}. Esta secuencia se repite para cada fase de la escritura antes de generar la condición de parada.
 
-\begin{table}[htbp]
-\centering
-\caption{Señales principales de la interfaz de captura.}
-\label{tab:senales_captura}
-\begin{tabularx}{\textwidth}{|p{3cm}|p{3cm}|X|}
-\hline
-\textbf{Señal} & \textbf{Dirección} & \textbf{Descripción} \\
-\hline
-PCLK & Entrada & Reloj de píxel generado por la cámara. \\
-\hline
-VSYNC & Entrada & Señal de sincronización vertical utilizada para delimitar un cuadro. \\
-\hline
-HREF & Entrada & Señal que indica el intervalo de datos válidos dentro de una línea. \\
-\hline
-D[7:0] & Entrada & Bus de datos de imagen procedente de la cámara. \\
-\hline
-pixel\_valid & Interna & Indica que el dato recibido corresponde a luminancia válida. \\
-\hline
-pixel\_x & Interna & Coordenada horizontal del píxel capturado. \\
-\hline
-pixel\_y & Interna & Coordenada vertical del píxel capturado. \\
-\hline
-frame\_done & Interna & Indica que se completó la captura de un cuadro. \\
-\hline
-\end{tabularx}
-\end{table}
+Después de completar la transmisión, la máquina recorre los estados de parada para llevar SCL y SDA a su condición inactiva, liberar el bus y finalizar la operación. También incorpora una rama de lectura, aunque la inicialización y configuración de la cámara emplean principalmente el recorrido de escritura.
 
-\subsection{Módulo de captura}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.73\textheight,keepaspectratio]{figuras/i2c.png}
+    \caption{Máquina de estados del módulo \texttt{i2c\_master}.}
+    \label{fig:fsm-i2c-master}
 
-El módulo encargado de la captura de imagen corresponde a:
+    {\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
+\end{figure}
 
-\begin{verbatim}
-[Completar con el nombre real del módulo]
-\end{verbatim}
+La lógica de comunicación implementada se encarga únicamente de ejecutar transacciones SCCB/I2C. La selección de registros, los valores de inicialización y los parámetros modificables de la OV7670 se definen en los módulos de configuración descritos en la Subsección~4.2.3.
 
-Su función principal es sincronizar la recepción de datos desde la cámara, identificar
-los bytes de luminancia y generar las señales necesarias para almacenar los píxeles
-capturados.
+\subsection{Inicialización y configuración de la cámara OV7670}
+\label{subsec:inicializacion-configuracion-ov7670}
 
-\section{Almacenamiento temporal en memoria interna}
-\label{sec:almacenamiento_bram}
+La cámara OV7670 requiere una secuencia de configuración previa antes de entregar datos de imagen en el formato y resolución definidos para el prototipo. Esta configuración se realiza mediante escrituras SCCB/I2C hacia los registros internos del sensor, utilizando el módulo maestro descrito en la Subsección~4.2.2.
 
-Los datos de luminancia capturados se almacenan temporalmente en memoria BRAM interna
-de la FPGA. Para una imagen QQVGA de $160 \times 120$ píxeles y una profundidad de
-8 bits por píxel, la capacidad requerida por cuadro es:
+La implementación considera dos momentos de configuración. El primero corresponde a la inicialización ejecutada durante el arranque del sistema, mediante una secuencia fija de pares registro--valor almacenada internamente. El segundo permite modificar determinados parámetros durante la operación, sin repetir la totalidad de la secuencia inicial.
+
+\subsubsection{Inicialización mediante memoria ROM}
+
+La inicialización se implementa mediante el módulo \texttt{ov7670\_init\_config}. Este módulo recorre una memoria ROM interna denominada \texttt{CONFIG\_ROM}, cuyos elementos contienen la dirección de un registro de la cámara y el valor asociado que debe escribirse.
+
+Cada par de configuración se entrega de forma secuencial al módulo \texttt{i2c\_master}. El controlador de inicialización espera la finalización de cada transacción antes de avanzar al siguiente elemento de la memoria. Si el maestro SCCB/I2C informa un error de reconocimiento, la secuencia se interrumpe y se genera una señal de error.
+
+La Figura~\ref{fig:fsm-ov7670-init} muestra la máquina de estados utilizada para recorrer la memoria ROM y solicitar las escrituras de configuración. El bloque permanece inicialmente en espera, carga un par registro--valor, inicia una escritura SCCB/I2C y comprueba si la transacción finalizó correctamente. Cuando se han enviado todos los pares definidos en la ROM, se activa la señal de finalización.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/init.png}
+    \caption{Máquina de estados del módulo de inicialización de la cámara OV7670.}
+    \label{fig:fsm-ov7670-init}
+    {\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
+\end{figure}
+
+El Algoritmo~\ref{alg:inicializacion_ov7670} resume la operación de la máquina de estados. El pseudocódigo no reemplaza la descripción RTL, sino que muestra la dependencia entre la ROM, el maestro SCCB/I2C y las señales de finalización o error.
+
+\begin{algorithm}[H]
+\caption{Inicialización de la OV7670 mediante la memoria de configuración.}
+\label{alg:inicializacion_ov7670}
+\small
+\begin{tabbing}
+\hspace{0.6cm}\=\hspace{0.7cm}\=\hspace{11.5cm}\=\kill
+1. \> Esperar la orden de inicio con el módulo en estado inactivo. \\
+2. \> Para cada par $(registro,dato)$ almacenado en \texttt{CONFIG\_ROM}: \\
+   \> \> cargar el par y solicitar una escritura al maestro SCCB/I2C; \\
+   \> \> esperar la activación de \texttt{i2c\_done}; \\
+   \> \> si \texttt{i2c\_ack\_error=1}, terminar con señal de error; \\
+   \> \> después del reinicio del sensor, respetar el retardo configurado. \\
+3. \> Al completar los 21 pares, activar \texttt{done}. \\
+4. \> Esperar que la orden de inicio sea liberada antes de volver a reposo.
+\end{tabbing}
+\end{algorithm}
+
+La configuración seleccionada establece una salida YUV422 y utiliza el escalamiento interno de la OV7670 para obtener una resolución QQVGA de $160 \times 120$ píxeles. Este modo permite extraer la componente de luminancia $Y$ y almacenar un cuadro completo utilizando 19200 muestras de 8 bits. Los valores asociados a resolución, escalamiento, formato y ventana de salida se seleccionaron tomando como referencia el manual de implementación de la OV7670 \cite{OmniVisionOV7670_2005}.
+
+El Cuadro~\ref{tab:configuracion-rom-ov7670} presenta los pares registro--valor definidos en la memoria \texttt{CONFIG\_ROM} y la función asignada a cada uno dentro de la configuración inicial.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|p{1.5cm}|p{3.4cm}|p{1.2cm}|p{6.1cm}|}
+\caption{Configuración inicial almacenada en la memoria \texttt{CONFIG\_ROM}.}
+\label{tab:configuracion-rom-ov7670}\\
+\hline
+\textbf{Dir.} & \textbf{Registro} & \textbf{Valor} & \textbf{Función dentro de la configuración inicial} \\
+\hline
+\endfirsthead
+
+\hline
+\multicolumn{4}{|c|}{\textbf{Cuadro \thetable{} -- Continuación}} \\
+\hline
+\textbf{Dir.} & \textbf{Registro} & \textbf{Valor} & \textbf{Función dentro de la configuración inicial} \\
+\hline
+\endhead
+
+\texttt{0x12} & \texttt{COM7} & \texttt{0x80} & Restablece los registros internos de la cámara mediante el bit de reinicio SCCB. Esta escritura se ejecuta antes de aplicar el perfil de operación. \\
+\hline
+\texttt{0x15} & \texttt{COM10} & \texttt{0x00} & Establece la configuración base de las señales de sincronización y del reloj de píxel. Mantiene PCLK en operación continua y conserva HREF como señal horizontal de validez. \\
+\hline
+\texttt{0x40} & \texttt{COM15} & \texttt{0xC0} & Configura el rango completo de salida de datos, correspondiente al intervalo \texttt{0x00} a \texttt{0xFF}. Los bits de selección RGB permanecen compatibles con el formato YUV seleccionado posteriormente. \\
+\hline
+\texttt{0x13} & \texttt{COM8} & \texttt{0x8F} & Habilita el modo inicial de control automático de imagen, incluyendo AEC, AGC y balance automático de blancos. También activa el modo rápido de ajuste AEC/AGC. \\
+\hline
+\texttt{0x11} & \texttt{CLKRC} & \texttt{0x01} & Configura el preescalador interno de reloj utilizado por el perfil QQVGA YUV con una señal XCLK de 24 MHz. \\
+\hline
+\texttt{0x12} & \texttt{COM7} & \texttt{0x00} & Selecciona el formato de salida YUV/YCbCr. Los bits de selección de resolución predefinida permanecen desactivados, debido a que la reducción de resolución se realiza mediante escalamiento manual. \\
+\hline
+\texttt{0x0C} & \texttt{COM3} & \texttt{0x04} & Habilita el bloque de reducción de resolución mediante decimación y promedio digital, utilizado como parte del escalamiento hacia QQVGA. \\
+\hline
+\texttt{0x3E} & \texttt{COM14} & \texttt{0x1A} & Habilita el escalamiento manual y la temporización asociada a la reducción de resolución. También establece la división de reloj correspondiente al perfil QQVGA. \\
+\hline
+\texttt{0x70} & \texttt{SCALING\_XSC} & \texttt{0x3A} & Define el coeficiente de escalamiento horizontal utilizado por el bloque de reducción digital de imagen. \\
+\hline
+\texttt{0x71} & \texttt{SCALING\_YSC} & \texttt{0x35} & Define el coeficiente de escalamiento vertical utilizado por el bloque de reducción digital de imagen. \\
+\hline
+\texttt{0x72} & \texttt{SCALING\_DCWCTR} & \texttt{0x22} & Configura reducción horizontal y vertical por un factor de cuatro, permitiendo pasar de una ventana VGA a una salida QQVGA de $160 \times 120$ píxeles. \\
+\hline
+\texttt{0x73} & \texttt{SCALING\_PCLK\_DIV} & \texttt{0xF2} & Ajusta la división del reloj de píxel asociada al modo de escalamiento QQVGA. \\
+\hline
+\texttt{0xA2} & \texttt{SCALING\_PCLK\_DELAY} & \texttt{0x02} & Ajusta el retardo de PCLK requerido para mantener la temporización del flujo de datos después del escalamiento horizontal. \\
+\hline
+\texttt{0x3A} & \texttt{TSLB} & \texttt{0x04} & Define el orden de salida de bytes junto con \texttt{COM13}. El valor programado mantiene el orden YUYV y deshabilita el ajuste automático de ventana posterior a un cambio de resolución. \\
+\hline
+\texttt{0x3D} & \texttt{COM13} & \texttt{0x99} & Habilita gamma y, junto con \texttt{TSLB}, conserva el orden de salida YUYV. Esta combinación facilita la identificación de los bytes de luminancia dentro del flujo YUV422. \\
+\hline
+\texttt{0x03} & \texttt{VREF} & \texttt{0x03} & Completa los bits de menor peso asociados a la ventana vertical de salida. Sus bits altos permanecen disponibles como parte del ajuste de ganancia. \\
+\hline
+\texttt{0x17} & \texttt{HSTART} & \texttt{0x11} & Define la posición inicial horizontal de la ventana de imagen activa. \\
+\hline
+\texttt{0x18} & \texttt{HSTOP} & \texttt{0x61} & Define la posición final horizontal de la ventana de imagen activa. \\
+\hline
+\texttt{0x19} & \texttt{VSTRT} & \texttt{0x03} & Define la posición inicial vertical de la ventana de imagen activa. \\
+\hline
+\texttt{0x1A} & \texttt{VSTOP} & \texttt{0x7B} & Define la posición final vertical de la ventana de imagen activa. \\
+\hline
+\texttt{0x32} & \texttt{HREF} & \texttt{0x80} & Completa los bits de menor peso de las posiciones horizontal inicial y final, además de definir el desplazamiento de HREF respecto a la salida de datos. \\
+\hline
+\end{longtable}
+}
+\noindent{\footnotesize Fuente: elaboración propia con base en el RTL implementado y en \cite{OmniVisionOV7670_2005}.\par}
+
+La elección de una memoria ROM para la configuración inicial permite mantener una secuencia fija, reproducible y directamente asociada a la versión del diseño RTL. De esta forma, la FPGA no requiere un procesador externo ni una memoria adicional para seleccionar los registros de arranque de la cámara.
+
+La memoria definida contiene 21 pares de configuración. Considerando una dirección de 8 bits y un valor de 8 bits por cada par, la información de configuración corresponde a:
 
 \begin{equation}
-M = 160 \times 120 \times 8
+M_{\mathrm{ROM}} = 21 \times (8 + 8) = 336\ \text{bits}
 \end{equation}
+
+Esta cantidad es pequeña en comparación con la memoria requerida para almacenar una imagen de luminancia QQVGA, la cual ocupa 19200 bytes. Por esta razón, la configuración se mantiene como una constante interna del diseño y no utiliza la memoria destinada al almacenamiento de cuadros.
+
+La ROM no reemplaza la necesidad de verificar la utilización final de recursos en Vivado. Su mapeo exacto depende del proceso de síntesis; sin embargo, la implementación evita reservar una BRAM adicional para una secuencia de configuración de tamaño reducido. La principal ventaja es mantener una inicialización determinista y evitar lógica adicional para seleccionar registros de forma externa o dinámica.
+
+\subsubsection{Configuración durante la operación}
+
+Además de la configuración inicial, el módulo \texttt{ov7670\_runtime\_config} permite modificar parámetros seleccionados durante la operación de la cámara. El bloque recibe la selección del parámetro mediante \texttt{param\_sel}, el valor solicitado mediante \texttt{param\_value} y una solicitud de actualización mediante la señal \texttt{config\_btn}.
+
+La entrada \texttt{config\_btn} se sincroniza internamente mediante dos registros consecutivos. El módulo detecta el flanco ascendente de la señal sincronizada y, cuando \texttt{enable} se encuentra activo y el maestro I2C no está ocupado, almacena temporalmente el parámetro y el valor seleccionados.
+
+La cantidad de escrituras depende del parámetro solicitado. El contraste y el brillo requieren una sola escritura SCCB/I2C. La ganancia y la exposición requieren dos escrituras: una para modificar el modo de control en \texttt{COM8} y otra para actualizar el registro asociado al valor seleccionado.
+
+La Figura~\ref{fig:fsm-runtime-config} muestra la secuencia de estados del módulo de configuración durante la operación. Después de iniciar una escritura, el bloque espera la respuesta del maestro I2C. Si se recibe una señal \texttt{i2c\_ack\_error}, se genera un pulso de error. En caso contrario, el módulo ejecuta una nueva escritura si todavía quedan registros pendientes o genera un pulso de finalización.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/runtime-config.png}
+    \caption{Máquina de estados del módulo de configuración de parámetros durante la operación.}
+    \label{fig:fsm-runtime-config}
+    {\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
+\end{figure}
+
+El Cuadro~\ref{tab:parametros-runtime-ov7670} resume la relación implementada entre \texttt{param\_sel}, los registros modificados y la función resultante.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Parámetros modificables durante la operación de la OV7670.}
+\label{tab:parametros-runtime-ov7670}
+\begin{tabularx}{\textwidth}{|p{1.8cm}|p{2.8cm}|p{4.2cm}|X|}
+\hline
+\textbf{Selección} & \textbf{Parámetro} & \textbf{Escrituras SCCB/I2C} & \textbf{Función implementada} \\
+\hline
+\texttt{00} & Contraste & \texttt{CONTRAS} (\texttt{0x56}) $\leftarrow$ \texttt{param\_value}. & Actualiza el nivel de contraste de la cámara. Un valor mayor incrementa el contraste aplicado por el procesamiento interno. \\
+\hline
+\texttt{01} & Ganancia ajustable & \texttt{COM8} (\texttt{0x13}) $\leftarrow$ \texttt{0x8B}; \texttt{GAIN} (\texttt{0x00}) $\leftarrow$ \texttt{param\_value}. & Deshabilita AGC mediante \texttt{COM8[2]} y permite escribir el byte inferior de ganancia. Los bits altos de ganancia almacenados en \texttt{VREF[7:6]} permanecen con el valor definido por la configuración inicial. \\
+\hline
+\texttt{10} & Exposición ajustable & \texttt{COM8} (\texttt{0x13}) $\leftarrow$ \texttt{0x8E}; \texttt{AECH} (\texttt{0x10}) $\leftarrow$ \texttt{param\_value}. & Deshabilita AEC mediante \texttt{COM8[0]} y actualiza el byte central del tiempo de exposición. Los bits superiores e inferiores de exposición permanecen definidos por los registros \texttt{AECHH} y \texttt{COM1}. \\
+\hline
+\texttt{11} & Brillo & \texttt{BRIGHT} (\texttt{0x55}) $\leftarrow$ \texttt{param\_value}. & Actualiza el nivel de brillo aplicado por el procesamiento interno de la cámara. El bit más significativo determina el signo del ajuste. \\
+\hline
+\end{tabularx}
+{\footnotesize Fuente: elaboración propia a partir del RTL implementado y del manual de la OV7670 \cite{OmniVisionOV7670_2005}.}
+\end{table}
+
+La configuración dinámica permite realizar ensayos controlados con diferentes condiciones de captura sin repetir el proceso completo de inicialización. Sin embargo, estas modificaciones no constituyen una calibración automática de la cámara. Su finalidad es variar parámetros de adquisición y registrar su efecto sobre la imagen de luminancia obtenida durante las pruebas experimentales.
+
+El manual de la OV7670 indica que el registro \texttt{CONTRAS} controla el contraste, \texttt{BRIGHT} controla el brillo, \texttt{GAIN} permite modificar la ganancia cuando AGC está deshabilitado y \texttt{COM8[0]} controla la habilitación de AEC \cite{OmniVisionOV7670_2005}. Por ello, los parámetros seleccionados representan variables directamente relacionadas con la intensidad y el contraste de los puntos brillantes que serán evaluados en etapas posteriores del prototipo.
+
+\subsection{Captura de la componente de luminancia}
+\label{subsec:captura_luminancia}
+
+El módulo \texttt{ov7670\_capture\_y\_stream} recibe las señales \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF} y \texttt{D[7:0]} generadas por la cámara. Toda la lógica de este bloque opera en el dominio de \texttt{PCLK}, debido a que los datos del bus deben interpretarse con la temporización proporcionada por el sensor.
+
+La máquina de estados espera primero una referencia vertical válida antes de aceptar una línea. Cuando \texttt{HREF} se encuentra activo, cada flanco ascendente de \texttt{PCLK} introduce un nuevo byte del flujo YUV422. La configuración utilizada entrega los bytes en orden YUYV, por lo que las fases 0 y 2 de cada grupo de cuatro bytes contienen luminancia. Solamente en dichas fases se actualiza \texttt{pixel\_y} y se genera un pulso en \texttt{pixel\_valid}.
+
+Los contadores internos \texttt{x\_count} y \texttt{y\_count} conservan la posición espacial de cada muestra. Al finalizar una línea se reinician la coordenada horizontal y la fase del byte; al finalizar el cuadro se genera \texttt{frame\_done}. Si se reciben muestras fuera de los límites configurados de $160\times120$ píxeles, el módulo activa \texttt{overflow}.
+
+El Algoritmo~\ref{alg:captura_luminancia} presenta el flujo funcional utilizado para extraer las muestras de luminancia.
+
+\begin{algorithm}[H]
+\caption{Extracción de luminancia desde el flujo YUV422.}
+\label{alg:captura_luminancia}
+\small
+\begin{tabbing}
+\hspace{0.6cm}\=\hspace{0.7cm}\=\hspace{11.5cm}\=\kill
+1. \> Esperar que la captura esté habilitada y que termine el intervalo de \texttt{VSYNC}. \\
+2. \> Mientras el cuadro se encuentre activo: \\
+   \> \> si \texttt{HREF=1}, leer un byte en el flanco ascendente de \texttt{PCLK}; \\
+   \> \> si la fase es 0 o 2, entregar el byte como $Y$ y activar \texttt{pixel\_valid}; \\
+   \> \> incrementar la coordenada horizontal y avanzar la fase YUYV; \\
+   \> \> al finalizar \texttt{HREF}, reiniciar $x$ e incrementar $y$. \\
+3. \> Al detectar el siguiente \texttt{VSYNC}, activar \texttt{frame\_done}. \\
+4. \> Si una coordenada supera los límites del cuadro, activar \texttt{overflow}.
+\end{tabbing}
+\end{algorithm}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/capture.png}
+    \caption{Diagrama de estados del módulo \texttt{ov7670\_capture\_y\_stream} para la captura de la componente de luminancia.}
+    \label{fig:fsm-captura-luminancia}
+    {\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
+\end{figure}
+
+
+
+\subsection{Control de captura y almacenamiento en BRAM}
+\label{subsec:control_captura_bram}
+
+El almacenamiento se divide entre \texttt{frame\_capture\_store} y \texttt{framebuffer\_y\_bram}. El primer módulo controla el inicio de una captura, convierte las coordenadas bidimensionales en una dirección lineal y genera las señales de escritura. El segundo implementa la memoria que conserva las muestras de luminancia.
+
+Para cada píxel válido, la dirección se calcula por filas mediante:
 
 \begin{equation}
-M = 153600 \text{ bits}
+a(x,y)=y\cdot FRAME\_WIDTH+x.
 \end{equation}
+
+Con $FRAME\_WIDTH=160$, $FRAME\_HEIGHT=120$ y 8 bits por muestra, un cuadro requiere:
 
 \begin{equation}
-M = 19200 \text{ bytes}
+M=160\times120\times8=153600\ \text{bits}=19200\ \text{bytes}.
 \end{equation}
 
-\begin{table}[htbp]
+La memoria posee puertos de escritura y lectura asociados a relojes diferentes. La escritura se realiza con \texttt{PCLK}, mientras que la lectura para diagnóstico utiliza el reloj principal de 100 MHz. Cuando termina el cuadro, \texttt{frame\_capture\_store} activa \texttt{frame\_ready} y cambia el estado de \texttt{frame\_ready\_toggle}. Este cambio permite comunicar el evento hacia el dominio del reloj principal sin depender de la duración de un pulso.
+
+El Algoritmo~\ref{alg:almacenamiento_cuadro} resume la operación conjunta de ambos módulos.
+
+\begin{algorithm}[H]
+\caption{Control y almacenamiento de un cuadro de luminancia.}
+\label{alg:almacenamiento_cuadro}
+\small
+\begin{tabbing}
+\hspace{0.6cm}\=\hspace{0.7cm}\=\hspace{11.5cm}\=\kill
+1. \> Esperar \texttt{arm\_capture} y pasar al estado de captura. \\
+2. \> Por cada pulso de \texttt{pixel\_valid}: \\
+   \> \> comprobar que $(x,y)$ pertenece al cuadro; \\
+   \> \> calcular $a=y\cdot160+x$; \\
+   \> \> escribir \texttt{pixel\_y} en la dirección $a$ de la BRAM. \\
+3. \> Al recibir \texttt{frame\_done}, activar \texttt{frame\_ready} y cambiar su toggle. \\
+4. \> Mantener el cuadro disponible hasta recibir el toggle de transmisión terminada. \\
+5. \> Si la coordenada o la dirección no es válida, activar \texttt{overflow}.
+\end{tabbing}
+\end{algorithm}
+
+La Figura~\ref{fig:integracion-captura-bram} muestra la integración entre el módulo \texttt{ov7670\_capture\_y\_stream}, el controlador \texttt{frame\_capture\_store}, la memoria \texttt{framebuffer\_y\_bram} y el módulo encargado de leer, descargar o procesar el cuadro almacenado. La figura diferencia el dominio de captura asociado a \texttt{PCLK} y el dominio de lectura asociado a \texttt{rd\_clk}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/integracion.png}
+    \caption{Integración entre el controlador de captura y la memoria framebuffer de luminancia.}
+    \label{fig:integracion-captura-bram}
+    {\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
+\end{figure}
+
+La Figura~\ref{fig:flujo-captura-bram} presenta el flujo operativo conjunto de captura y almacenamiento. Se observa la transición desde el estado \texttt{IDLE} hacia \texttt{CAPTURING} cuando se activa \texttt{arm\_capture}, la escritura de píxeles válidos en la memoria, la señalización de cuadro disponible y el retorno al estado inicial después de detectar un cambio en \texttt{dump\_done\_toggle} sincronizado al dominio \texttt{PCLK}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/flujo.png}
+    \caption{Flujo operativo de captura y almacenamiento de un cuadro de luminancia.}
+    \label{fig:flujo-captura-bram}
+    {\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
+\end{figure}
+\subsection{Formación y transmisión del cuadro mediante UART}
+\label{subsec:transmision_cuadro_uart}
+
+La ruta de diagnóstico está formada por \texttt{frame\_uart\_dump} y \texttt{uart\_tx}. Su finalidad es extraer el cuadro almacenado para comprobar externamente la adquisición. Esta ruta no forma parte del algoritmo de identificación estelar ni de la estimación de actitud; se mantiene como un instrumento de observación durante el desarrollo.
+
+Cuando \texttt{frame\_uart\_dump} detecta un cambio en \texttt{frame\_ready\_toggle}, envía una cabecera de 12 bytes, recorre las 19200 direcciones de la BRAM y finalmente transmite un checksum de 8 bits. El módulo \texttt{uart\_tx} convierte cada byte en una trama 8N1 compuesta por un bit de inicio, ocho bits de datos enviados desde el menos significativo y un bit de parada. En la implementación física se utiliza una tasa de 921600 baudios.
+
+El Cuadro~\ref{tab:estructura_paquete_uart} resume la estructura del paquete utilizado.
+
+\begin{table}[H]
 \centering
-\caption{Características del almacenamiento temporal de imagen.}
-\label{tab:memoria_imagen}
-\begin{tabularx}{\textwidth}{|p{5cm}|X|}
+\small
+\renewcommand{\arraystretch}{1.15}
+\caption{Estructura del paquete de diagnóstico transmitido por UART.}
+\label{tab:estructura_paquete_uart}
+\begin{tabularx}{\textwidth}{p{0.25\textwidth} p{0.18\textwidth} X}
 \hline
-\textbf{Parámetro} & \textbf{Valor} \\
+\textbf{Campo} & \textbf{Longitud} & \textbf{Contenido} \\
 \hline
-Resolución de imagen & $160 \times 120$ píxeles. \\
+Firma & 4 bytes & Caracteres \texttt{STY1}, utilizados para reconocer el inicio del paquete. \\
 \hline
-Profundidad por píxel & 8 bits. \\
+Ancho & 2 bytes & Valor 160 en orden de byte menos significativo primero. \\
 \hline
-Cantidad total de píxeles & 19200 píxeles. \\
+Alto & 2 bytes & Valor 120 en orden de byte menos significativo primero. \\
 \hline
-Capacidad requerida por cuadro & 19200 bytes. \\
+Longitud & 4 bytes & Cantidad de muestras de la carga útil: 19200. \\
 \hline
-Tipo de memoria utilizada & BRAM interna de la FPGA. \\
+Carga útil & 19200 bytes & Muestras de luminancia leídas secuencialmente desde la BRAM. \\
 \hline
-Módulo responsable & [Completar nombre real del módulo]. \\
+Checksum & 1 byte & Suma módulo 256 de los bytes de la carga útil. \\
 \hline
 \end{tabularx}
+{\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
 \end{table}
 
-\section{Transmisión UART}
-\label{sec:transmision_uart}
+El Algoritmo~\ref{alg:transmision_uart} muestra la secuencia de lectura y envío.
 
-Luego de almacenar un cuadro completo, los datos son transmitidos hacia una computadora
-mediante una interfaz UART. La transmisión permite reconstruir externamente la imagen
-capturada y comprobar la integridad del flujo de datos.
+\begin{algorithm}[H]
+\caption{Formación y transmisión del cuadro mediante UART.}
+\label{alg:transmision_uart}
+\small
+\begin{tabbing}
+\hspace{0.6cm}\=\hspace{0.7cm}\=\hspace{11.5cm}\=\kill
+1. \> Detectar un cambio en \texttt{frame\_ready\_toggle}. \\
+2. \> Enviar los 12 bytes de cabecera, esperando \texttt{uart\_done} después de cada byte. \\
+3. \> Para cada dirección entre 0 y 19199: \\
+   \> \> presentar la dirección a la BRAM y esperar el dato registrado; \\
+   \> \> transmitir la muestra y acumularla en el checksum. \\
+4. \> Transmitir el checksum y activar \texttt{dump\_done}. \\
+5. \> Cambiar \texttt{dump\_done\_toggle} y volver al estado inactivo.
+\end{tabbing}
+\end{algorithm}
 
-\begin{table}[htbp]
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama de estados o flujo de la ruta \texttt{frame\_uart\_dump}--\texttt{uart\_tx}, desde la detección de cuadro disponible hasta la confirmación de transmisión terminada.}}}
+\end{center}
+
+\subsection{Integración del subsistema de adquisición}
+\label{subsec:integracion_adquisicion}
+
+El módulo \texttt{star\_tracker\_top} conecta la generación de XCLK, la inicialización y configuración dinámica, la captura de luminancia, el almacenamiento y la ruta UART. También fija \texttt{cam\_pwdn} en el nivel que mantiene activa la cámara y libera \texttt{cam\_reset} cuando termina el reinicio general.
+
+Ambos controladores de configuración comparten el maestro SCCB/I2C. Durante el arranque, el maestro recibe las señales del bloque de inicialización. Después, cuando \texttt{runtime\_busy} se encuentra activo, el multiplexor entrega el control al bloque de configuración dinámica. Esta prioridad evita que ambos controladores soliciten una escritura de manera simultánea.
+
+La integración utiliza dos dominios de reloj. La configuración, la lectura de memoria y UART operan con 100 MHz, mientras que la captura y escritura de memoria utilizan \texttt{PCLK}. Las señales persistentes se sincronizan mediante dos registros consecutivos. Para los eventos de cuadro disponible y transmisión terminada se emplean toggles, de forma que cada dominio detecta un cambio de estado aunque el pulso original sea más corto que su periodo de reloj.
+
+Las salidas \texttt{busy}, \texttt{ok} y \texttt{fail} resumen el estado del subsistema. \texttt{busy} combina la actividad de configuración, captura y transmisión; \texttt{ok} requiere que la inicialización y el envío del cuadro hayan finalizado; y \texttt{fail} agrupa errores SCCB/I2C y condiciones de desbordamiento.
+
+La Figura~\ref{fig:integracion_top_simple} resume la conexión entre los bloques implementados. El color azul identifica la lógica que opera con \texttt{PCLK}; los bloques verdes corresponden al dominio principal de 100~MHz y la BRAM de doble puerto permite transferir el cuadro entre ambos dominios. La ruta UART aparece como una salida auxiliar de validación y no como una etapa del procesamiento estelar.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/integracion_top_simple.png}
+    \caption{Integración funcional del subsistema de adquisición y de la ruta auxiliar de validación.}
+    \label{fig:integracion_top_simple}
+    {\footnotesize Fuente: elaboración propia a partir del RTL implementado.}
+\end{figure}
+
+La Figura~\ref{fig:integracion_top_sccb} muestra el detalle RTL del arbitraje entre la configuración inicial y la configuración durante la operación. La Figura~\ref{fig:integracion_top_bram_uart} presenta la conexión de la memoria de cuadro con el bloque de lectura, el transmisor UART y los registros utilizados para comunicar eventos entre dominios de reloj.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/top_integracion_sccb.png}
+    \caption{Detalle RTL del arbitraje de solicitudes hacia el maestro SCCB/I2C.}
+    \label{fig:integracion_top_sccb}
+    {\footnotesize Fuente: elaboración propia a partir del esquema RTL generado por Vivado 2025.2.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/top_integracion_bram_uart.png}
+    \caption{Detalle RTL de la memoria de cuadro, la ruta UART y los registros de sincronización.}
+    \label{fig:integracion_top_bram_uart}
+    {\footnotesize Fuente: elaboración propia a partir del esquema RTL generado por Vivado 2025.2.}
+\end{figure}
+
+\clearpage
+
+\section{Implementación del procesamiento de imagen estelar}
+\label{sec:implementacion_procesamiento_estelar}
+
+\subsection{Preprocesamiento de la imagen}
+
+Esta subsección documentará la preparación del cuadro de luminancia antes de la detección. Deberán especificarse las operaciones aplicadas, el orden de procesamiento, el formato numérico y el efecto esperado sobre el fondo y el ruido de la imagen.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama del flujo de preprocesamiento y cuadro con las entradas, salidas y parámetros de cada operación implementada.}}}
+\end{center}
+
+\subsection{Detección de estrellas}
+
+En esta subsección se describirá el criterio empleado para distinguir píxeles o regiones candidatas a estrellas. La redacción deberá relacionar el umbral o criterio de selección con la representación de luminancia definida para el subsistema de adquisición.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama de flujo o de estados del detector de estrellas y esquema de la salida producida para cada región detectada.}}}
+\end{center}
+
+\subsection{Cálculo de centroides}
+
+Esta subsección presentará el procedimiento utilizado para obtener una coordenada representativa de cada región luminosa. Deberán indicarse el formato de las coordenadas, la precisión numérica y las condiciones bajo las cuales un centroide se considera válido.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama del bloque de cálculo de centroides y ejemplo gráfico de una región luminosa con su coordenada estimada.}}}
+\end{center}
+
+\section[Identificación estelar y estimación de actitud]{Implementación de la identificación estelar y estimación de actitud}
+\label{sec:implementacion_identificacion_actitud}
+
+\subsection{Representación del catálogo o referencias estelares}
+
+Aquí se definirá la información del catálogo que será conservada por el prototipo, su organización en memoria y el formato numérico de las referencias. La selección deberá guardar relación con la capacidad de almacenamiento y con el método de identificación elegido.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: esquema de organización del catálogo o de los patrones estelares en memoria.}}}
+\end{center}
+
+\subsection{Generación de patrones observados}
+
+Esta subsección explicará cómo las coordenadas de los centroides se transforman en descriptores geométricos comparables con las referencias almacenadas.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama de formación del patrón observado a partir de los centroides detectados.}}}
+\end{center}
+
+\subsection{Comparación e identificación de estrellas}
+
+En esta parte se documentará el procedimiento de búsqueda y comparación, las tolerancias empleadas y la condición mínima para aceptar una correspondencia estelar.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama del proceso de búsqueda y cuadro con los criterios de aceptación de correspondencias.}}}
+\end{center}
+
+\subsection{Obtención de vectores de observación y referencia}
+
+Esta subsección mostrará la conversión de las coordenadas identificadas en vectores del marco del sensor y su asociación con los vectores de referencia del catálogo.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: esquema de los marcos de referencia y de la construcción de los pares de vectores.}}}
+\end{center}
+
+\subsection{Estimación de actitud}
+
+Aquí se desarrollará el método utilizado para estimar la orientación a partir de las correspondencias aceptadas. Deberán indicarse la representación de salida, las condiciones de validez y las restricciones numéricas de la implementación.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama del procedimiento de estimación de actitud y formato de la salida obtenida.}}}
+\end{center}
+
+\section{Integración del prototipo completo}
+\label{sec:integracion_prototipo_completo}
+
+\subsection{Arquitectura del módulo superior}
+
+Esta subsección describirá el módulo superior definitivo una vez incorporadas las etapas de procesamiento, identificación y estimación de actitud. La descripción deberá mantener la correspondencia con los bloques definidos en la Sección~\ref{sec:arquitectura_funcional_prototipo}.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama RTL del módulo superior completo, con todos los subsistemas e interfaces externas identificados.}}}
+\end{center}
+
+\subsection{Control y sincronización de la cadena funcional}
+
+En esta parte se explicarán las señales que coordinan el avance de los datos entre subsistemas, los mecanismos de espera y error, y los cruces entre dominios de reloj que permanezcan en la integración final.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama de control y sincronización de la cadena integrada.}}}
+\end{center}
+
+\subsection{Flujo de datos de extremo a extremo}
+
+Esta subsección seguirá una observación desde la imagen capturada hasta la salida de actitud. Para cada etapa deberán indicarse el formato de datos recibido, la transformación realizada y el formato entregado al bloque siguiente.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama de flujo de datos de extremo a extremo con formatos y señales de validez.}}}
+\end{center}
+
+\subsection{Salidas del prototipo}
+
+Aquí se definirá la interfaz de salida del prototipo completo, incluyendo la actitud estimada, su señal de validez y los indicadores de diagnóstico necesarios para interpretar el resultado.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro con las salidas finales, su formato numérico y su condición de validez.}}}
+\end{center}
+
+\section{Verificación del diseño RTL}
+\label{sec:verificacion_diseno_rtl}
+
+La verificación RTL se organiza en tres niveles: módulos individuales, integraciones parciales y módulo superior. En este capítulo se describen los entornos de prueba y las condiciones comprobadas. Las formas de onda, mensajes de aserción y resultados obtenidos se presentan en el Capítulo 5 para evitar duplicar la misma evidencia.
+
+\subsection{Verificación unitaria de los módulos}
+
+Cada módulo se verifica mediante un testbench que aplica estímulos conocidos y comprueba sus salidas con sentencias \texttt{assert}. Las pruebas unitarias deben cubrir el funcionamiento nominal, las condiciones de finalización y, cuando corresponda, las respuestas frente a errores o entradas fuera de rango.
+
+```latex
+\begin{table}[H]
 \centering
-\caption{Parámetros de la comunicación UART.}
-\label{tab:parametros_uart}
-\begin{tabularx}{\textwidth}{|p{5cm}|X|}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\caption{Plan de verificación unitaria de los módulos principales del sistema implementado.}
+\label{tab:verificacion_unitaria_modulos}
+\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.19\textwidth} p{0.23\textwidth} p{0.22\textwidth} X}
 \hline
-\textbf{Parámetro} & \textbf{Valor} \\
+\textbf{Módulo RTL} & \textbf{Testbench} & \textbf{Estímulos aplicados} & \textbf{Condición de aprobación} & \textbf{Evidencia presentada en el Capítulo 5} \\
 \hline
-Velocidad de transmisión & [Completar] bps. \\
+
+\texttt{ov7670\_xclk\_gen} &
+\texttt{tb\_ov7670\_xclk\_gen} &
+Reloj de sistema de 100 MHz y señal de reinicio. &
+La señal \texttt{xclk} se genera con la frecuencia configurada y la señal \texttt{locked} se activa después de la estabilización del reloj. &
+Forma de onda de \texttt{xclk} y verificación temporal de la frecuencia generada. \\
 \hline
-Bits de datos & [Completar]. \\
+
+\texttt{i2c\_master} &
+\texttt{tb\_i2c\_master} &
+Solicitud de inicio, dirección de esclavo, bytes de transmisión y respuestas ACK o NACK simuladas. &
+Se generan las condiciones START y STOP, se transmiten correctamente los bytes y se activa \texttt{done} o \texttt{ack\_error} según la respuesta recibida. &
+Forma de onda de las señales \texttt{SCL}, \texttt{SDA}, \texttt{busy}, \texttt{done} y \texttt{ack\_error}. \\
 \hline
-Bits de parada & [Completar]. \\
+
+\texttt{ov7670\_init\_config} &
+\texttt{tb\_ov7670\_init\_config} &
+Pulso de inicio y respuestas simuladas de \texttt{i2c\_done} e \texttt{i2c\_ack\_error}. &
+Se recorren los registros de configuración en el orden esperado y se activa \texttt{done} al finalizar sin errores. &
+Secuencia de registros enviados y transición final hacia \texttt{done}. \\
 \hline
-Paridad & [Completar]. \\
+
+\texttt{ov7670\_runtime\_config} &
+\texttt{tb\_ov7670\_runtime\_config} &
+Habilitación, pulsos de \texttt{config\_btn}, selección de parámetro y valores de configuración. &
+El módulo genera la transacción I\textsuperscript{2}C asociada al parámetro seleccionado y reporta correctamente \texttt{done} o \texttt{error}. &
+Forma de onda de selección de parámetros, datos enviados y estado de finalización. \\
 \hline
-Cantidad de datos por cuadro & 19200 bytes, sin considerar cabecera o verificación. \\
+
+\texttt{ov7670\_capture\_y\_stream} &
+\texttt{tb\_ov7670\_capture\_y\_stream} &
+Secuencia simulada de \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF} y bytes en formato YUV422. &
+Se generan muestras válidas únicamente en las fases de luminancia Y, con coordenadas \texttt{x} e \texttt{y} correctas; se activa \texttt{frame\_done} al finalizar una trama. &
+Forma de onda de captura, generación de \texttt{pixel\_valid}, coordenadas y señal \texttt{frame\_done}. \\
 \hline
-Módulo UART utilizado & [Completar nombre real del módulo]. \\
+
+\texttt{frame\_capture\_store} &
+\texttt{tb\_frame\_capture\_store} &
+Pulso de armado de captura, flujo de píxeles válidos, coordenadas y señal de fin de trama. &
+Los píxeles se convierten en escrituras válidas hacia la memoria y se activa \texttt{frame\_ready} al completar el cuadro. &
+Forma de onda de \texttt{wr\_en}, \texttt{wr\_addr}, \texttt{wr\_data} y \texttt{frame\_ready}. \\
 \hline
+
+\texttt{framebuffer\_y\_bram} &
+\texttt{tb\_framebuffer\_y\_bram} &
+Escrituras y lecturas con direcciones conocidas en dominios de reloj separados. &
+Cada dato leído coincide con el dato previamente almacenado en la dirección correspondiente. &
+Comparación entre los datos escritos y leídos desde la memoria BRAM. \\
+\hline
+
+\texttt{frame\_uart\_dump} &
+\texttt{tb\_frame\_uart\_dump} &
+Cambio de \texttt{frame\_ready\_toggle}, datos de memoria simulados y respuestas de \texttt{uart\_done}. &
+Se solicita la transmisión secuencial de la cabecera, dimensiones, carga útil y checksum del cuadro. &
+Secuencia de bytes solicitados a la UART y control de direcciones de lectura. \\
+\hline
+
+\texttt{uart\_tx} &
+\texttt{tb\_uart\_tx} &
+Pulsos \texttt{tx\_start} y diferentes valores de \texttt{tx\_data}. &
+La línea serial transmite un bit de inicio, ocho bits de datos en orden LSB primero, un bit de parada y un pulso \texttt{done}. &
+Forma de onda de \texttt{tx\_line}, \texttt{busy}, \texttt{done} y verificación del byte transmitido. \\
+\hline
+
 \end{tabularx}
+
+\vspace{0.15cm}
+{\footnotesize Fuente: Elaboración propia a partir de los módulos RTL implementados.}
 \end{table}
+```
 
-\subsection{Estructura de trama}
 
-La transmisión puede incluir una cabecera, datos de imagen y un campo de verificación.
-La estructura real utilizada deberá registrarse en la Tabla~\ref{tab:estructura_trama_uart}.
+\subsection{Verificación de los subsistemas integrados}
 
-\begin{table}[htbp]
+La integración parcial comprueba que los bloques conectados compartan formatos, secuencias de control y temporización compatibles. En el subsistema de adquisición se consideran, como mínimo, la asociación entre inicialización y maestro SCCB/I2C, la cadena de captura y almacenamiento, y la lectura de memoria seguida por la transmisión UART.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro de integraciones parciales con módulos participantes, interfaz comprobada y criterio de aceptación.}}}
+\end{center}
+
+\subsection{Verificación de la cadena funcional completa}
+
+El testbench del módulo superior reproduce las interfaces externas necesarias para ejecutar una secuencia completa. Para la versión actual, el entorno debe modelar la cámara, la respuesta del esclavo SCCB/I2C y la recepción UART, además de incorporar aserciones y un límite temporal que detecte bloqueos. La evidencia deberá demostrar el orden de inicialización, captura, almacenamiento y transmisión sin sustituir la posterior prueba física.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama del testbench global con el dispositivo bajo prueba, el modelo de cámara, el esclavo SCCB/I2C, el receptor UART, las aserciones y el watchdog.}}}
+\end{center}
+
+\section{Implementación física en FPGA}
+\label{sec:implementacion_fisica_fpga}
+
+Esta etapa utiliza el diseño RTL verificado para obtener una estimación preliminar de recursos, seleccionar la plataforma de trabajo y realizar después la implementación física sobre el dispositivo elegido. La secuencia corresponde a la transición desde la implementación RTL hacia la integración física planteada en el modelo en V.
+
+\subsection{Síntesis preliminar del módulo superior}
+\label{subsec:sintesis_preliminar_modulo_superior}
+
+Vivado requiere especificar un dispositivo objetivo para ejecutar la síntesis del diseño RTL. Por ello, el módulo superior \texttt{star\_tracker\_top} se sintetizó inicialmente para el dispositivo \texttt{XC7A100T-CSG324-1}, correspondiente a la FPGA instalada en la plataforma Nexys A7-100T. Esta síntesis permite obtener una línea base de utilización de recursos y comprobar que la arquitectura descrita en VHDL puede ser transformada en una red lógica compatible con el dispositivo seleccionado.
+
+La versión evaluada integra la generación del reloj externo para la cámara, la configuración mediante SCCB/I2C, la captura de luminancia en resolución QQVGA, el almacenamiento temporal de un cuadro en memoria BRAM y la transmisión auxiliar mediante UART. Por tanto, el resultado de síntesis corresponde al subsistema de adquisición implementado hasta este punto y no representa todavía la utilización final de todas las etapas previstas para el prototipo star tracker.
+
+Durante la síntesis, Vivado 2025.2 generó la red lógica correspondiente al diseño y produjo el punto de control sintetizado y el reporte preliminar de utilización. Los mensajes emitidos por la herramienta se conservaron en el registro de ejecución para su revisión. La Figura~\ref{fig:sintesis_preliminar} presenta la evidencia de finalización de esta etapa.
+
+\begin{figure}[H]
 \centering
-\caption{Estructura de la trama UART.}
-\label{tab:estructura_trama_uart}
-\begin{tabularx}{\textwidth}{|p{4cm}|p{3cm}|X|}
-\hline
-\textbf{Campo} & \textbf{Tamaño} & \textbf{Descripción} \\
-\hline
-Cabecera & [Completar] & Identificación de inicio de trama. \\
-\hline
-Ancho de imagen & [Completar] & Número de píxeles horizontales. \\
-\hline
-Alto de imagen & [Completar] & Número de píxeles verticales. \\
-\hline
-Datos de luminancia & 19200 bytes & Valores de intensidad correspondientes al cuadro capturado. \\
-\hline
-Verificación o final de trama & [Completar] & Campo utilizado para detectar errores o finalizar la transmisión. \\
-\hline
-\end{tabularx}
-\end{table}
+\includegraphics[width=\textwidth]{figuras/sintesis.png}
+\caption{Registro de finalización de la síntesis del módulo \texttt{star\_tracker\_top} en Vivado 2025.2.}
+\label{fig:sintesis_preliminar}
 
-\section{Integración del sistema}
-\label{sec:integracion_sistema}
+{\footnotesize Fuente: elaboración propia a partir del registro de síntesis generado por Vivado 2025.2.}
 
-El módulo superior integra los bloques de generación de reloj, configuración de cámara,
-captura de imagen, almacenamiento temporal y transmisión UART.
+\end{figure}
 
-\begin{table}[htbp]
+El Cuadro~\ref{tab:utilizacion_preliminar_recursos} resume la utilización preliminar de recursos obtenida para el módulo \texttt{star\_tracker\_top}. Los valores corresponden a la versión que integra la adquisición de imagen, el almacenamiento en BRAM y la salida auxiliar UART.
+
+\begin{table}[H]
 \centering
-\caption{Módulos integrados en el sistema principal.}
-\label{tab:modulos_integrados}
-\begin{tabularx}{\textwidth}{|p{5cm}|X|}
-\hline
-\textbf{Módulo} & \textbf{Función dentro de la integración} \\
-\hline
-[Completar] & Generación de reloj XCLK. \\
-\hline
-[Completar] & Configuración SCCB/I2C de la cámara. \\
-\hline
-[Completar] & Captura de píxeles y extracción de luminancia. \\
-\hline
-[Completar] & Almacenamiento de datos en BRAM. \\
-\hline
-[Completar] & Control de lectura de memoria. \\
-\hline
-[Completar] & Transmisión UART. \\
-\hline
-[Completar] & Módulo superior del sistema. \\
-\hline
-\end{tabularx}
+\caption{Utilización preliminar de recursos del módulo \texttt{star\_tracker\_top}.}
+\label{tab:utilizacion_preliminar_recursos}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{tabular}{|p{4.4cm}|r|r|r|}
+    \hline
+    \textbf{Recurso} & \textbf{Utilizado} & \textbf{Disponible} & \textbf{Utilización} \\
+    \hline
+    LUT & 270 & 63400 & 0.43\% \\
+    \hline
+    Registros & 297 & 126800 & 0.23\% \\
+    \hline
+    Bloques BRAM & 8 & 135 & 5.93\% \\
+    \hline
+    Bloques DSP & 1 & 240 & 0.42\% \\
+    \hline
+    Puertos de entrada y salida & 45 & 210 & 21.43\% \\
+    \hline
+    Buffers globales de reloj & 4 & 32 & 12.50\% \\
+    \hline
+    MMCM & 1 & 6 & 16.67\% \\
+    \hline
+\end{tabular}
+
+\vspace{0.2cm}
+
+{\footnotesize Fuente: elaboración propia a partir del reporte de utilización generado por Vivado 2025.2.}
+
 \end{table}
 
-\section{Simulación y verificación funcional}
-\label{sec:simulacion_verificacion}
+El reporte de síntesis del diseño se encuentra disponible en el repositorio del proyecto, en la ruta \texttt{Top/reportes/sintesis.txt}. Este archivo contiene el resumen de recursos lógicos utilizados, la jerarquía sintetizada y los principales resultados generados por Vivado para la arquitectura implementada.
 
-La verificación funcional de los módulos RTL se realizó mediante testbenches y simulaciones.
-Estas pruebas permitieron comprobar el comportamiento esperado antes de realizar la
-implementación en hardware físico.
 
-\begin{table}[htbp]
-\centering
-\caption{Pruebas de simulación realizadas.}
-\label{tab:pruebas_simulacion}
-\begin{tabularx}{\textwidth}{|p{4cm}|p{5cm}|X|}
-\hline
-\textbf{Módulo evaluado} & \textbf{Condición aplicada} & \textbf{Resultado esperado} \\
-\hline
-[Completar] & [Completar estímulos aplicados] & [Completar resultado esperado] \\
-\hline
-[Completar] & [Completar estímulos aplicados] & [Completar resultado esperado] \\
-\hline
-[Completar] & [Completar estímulos aplicados] & [Completar resultado esperado] \\
-\hline
-\end{tabularx}
-\end{table}
+Como resultado de esta etapa se generaron un punto de control sintetizado y un reporte de utilización. Estos archivos permiten cuantificar el uso de LUT, registros, bloques BRAM, recursos de reloj, puertos de entrada y salida y demás elementos inferidos por la herramienta.
 
-\section{Síntesis e implementación en FPGA}
-\label{sec:sintesis_implementacion}
+La síntesis preliminar no demuestra por sí sola que la FPGA seleccionada sea la alternativa mínima requerida para la implementación completa. Su finalidad es proporcionar una referencia cuantitativa inicial y verificar que el subsistema actual puede ser implementado dentro de los recursos disponibles de la Nexys A7-100T. Esta información se utiliza posteriormente para justificar la selección de la plataforma de desarrollo.
 
-La síntesis, implementación y generación del bitstream se realizaron en Vivado. En esta etapa
-se revisó la utilización de recursos lógicos, memorias internas y resultados de temporización.
+\subsection{Selección de la plataforma Nexys A7-100T}
+\label{subsec:seleccion-plataforma-nexys-a7-100t}
 
-\begin{table}[htbp]
-\centering
-\caption{Utilización de recursos de la FPGA.}
-\label{tab:uso_recursos}
-\begin{tabularx}{\textwidth}{|p{4cm}|p{3cm}|p{3cm}|X|}
-\hline
-\textbf{Recurso} & \textbf{Utilizado} & \textbf{Disponible} & \textbf{Porcentaje de uso} \\
-\hline
-LUT & [Completar] & [Completar] & [Completar] \\
-\hline
-Flip-Flops & [Completar] & [Completar] & [Completar] \\
-\hline
-BRAM & [Completar] & [Completar] & [Completar] \\
-\hline
-DSP & [Completar] & [Completar] & [Completar] \\
-\hline
-Buffers de reloj & [Completar] & [Completar] & [Completar] \\
-\hline
-\end{tabularx}
-\end{table}
+A partir de los requerimientos de interfaz, los resultados preliminares de síntesis y la disponibilidad de hardware para las pruebas físicas, se seleccionó la plataforma Nexys A7-100T como placa de desarrollo de referencia. La disponibilidad de esta plataforma permitió realizar programación, depuración y ensayos experimentales de manera continua, sin incorporar el costo de adquisición de una placa adicional.
 
-\begin{table}[htbp]
-\centering
-\caption{Resultados de temporización del diseño.}
-\label{tab:resultados_timing}
-\begin{tabularx}{\textwidth}{|p{4cm}|p{3cm}|X|}
-\hline
-\textbf{Indicador} & \textbf{Valor} & \textbf{Interpretación} \\
-\hline
-WNS & [Completar] & Holgura de temporización de peor caso. \\
-\hline
-TNS & [Completar] & Suma total de holguras negativas. \\
-\hline
-WHS & [Completar] & Holgura de retención de peor caso. \\
-\hline
-THS & [Completar] & Suma de holguras negativas de retención. \\
-\hline
-Estado final & [Completar] & Cumple o no cumple las restricciones temporales. \\
-\hline
-\end{tabularx}
-\end{table}
+La Nexys A7-100T incorpora la FPGA \texttt{XC7A100T-CSG324-1}, un oscilador principal de $100$~MHz, conectores Pmod, un puente USB-UART, interruptores, pulsadores, LED, un visualizador de siete segmentos y una salida VGA \cite{DigilentNexysA7}. Los conectores Pmod permiten interconectar la interfaz paralela de la cámara OV7670, mientras que el reloj principal constituye la referencia para generar la señal \texttt{cam\_xclk}. Asimismo, la interfaz USB-UART integrada facilita la transferencia de cuadros capturados hacia una computadora durante las pruebas de diagnóstico y validación.
 
-% =========================================================
-% CAPÍTULO 5
-% =========================================================
+La plataforma también proporciona una cantidad suficiente de puertos de entrada y salida para conectar las señales \texttt{cam\_data[7:0]}, \texttt{cam\_pclk}, \texttt{cam\_vsync}, \texttt{cam\_href}, \texttt{cam\_xclk}, \texttt{cam\_scl}, \texttt{cam\_sda} y \texttt{uart\_tx}, además de las señales auxiliares utilizadas para control, reinicio, indicadores LED y ajuste de parámetros de cámara.
 
-\chapter{Resultados y discusión}
-\label{cap:resultados}
+Los resultados de síntesis obtenidos para el módulo \texttt{star\_tracker\_top} muestran que la implementación actual ocupa una fracción reducida de los recursos lógicos disponibles. El uso de LUT, registros, bloques BRAM y bloques DSP deja margen para incorporar progresivamente las etapas de preprocesamiento, detección de estrellas, cálculo de centroides, identificación estelar y estimación de actitud.
 
-Este capítulo presenta los resultados obtenidos durante las pruebas del prototipo.
-Los resultados descritos corresponden únicamente a las funciones implementadas y
-verificadas experimentalmente.
+La Nexys A7-100T se seleccionó como una plataforma adecuada y disponible para el desarrollo experimental del prototipo. Sin embargo, esta elección no implica que sea la alternativa mínima ni la de menor costo para una implementación final, ya que dicho análisis requerirá considerar la utilización de recursos una vez integradas todas las etapas funcionales previstas.
 
-\section{Resultados de configuración de cámara}
-\label{sec:resultados_configuracion}
+\subsection{Asignación de pines y conexionado del prototipo}
+\label{subsec:asignacion-pines-conexionado}
 
-En esta sección se describen los resultados obtenidos durante la configuración inicial
-de la cámara OV7670 y la verificación de comunicación mediante SCCB/I2C.
+Después de seleccionar la plataforma de desarrollo, se realizó la asignación de las señales lógicas del diseño hacia los pines físicos de la FPGA Nexys A7-100T. Esta etapa permitió establecer la conexión entre el módulo superior \texttt{star\_tracker\_top}, la cámara OV7670, los elementos de control de la placa y la interfaz de diagnóstico UART.
 
-\begin{table}[htbp]
-\centering
-\caption{Resultados de configuración de la cámara.}
-\label{tab:resultados_configuracion}
-\begin{tabularx}{\textwidth}{|p{4cm}|p{3cm}|X|}
-\hline
-\textbf{Ensayo} & \textbf{Resultado} & \textbf{Observación} \\
-\hline
-Inicialización de cámara & [Completar] & [Completar] \\
-\hline
-Configuración de resolución & [Completar] & [Completar] \\
-\hline
-Configuración de formato YUV422 & [Completar] & [Completar] \\
-\hline
-Generación de XCLK & [Completar] & [Completar] \\
-\hline
-\end{tabularx}
-\end{table}
+La cámara OV7670 se conectó mediante los conectores Pmod de la Nexys A7-100T. Las señales empleadas incluyen \texttt{SIOC}, \texttt{SIOD}, \texttt{XCLK}, \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF}, \texttt{D[7:0]}, \texttt{RESET} y \texttt{PWDN}. Estas señales permiten configurar la cámara mediante SCCB/I2C, suministrar el reloj externo de operación, recibir los datos de imagen y controlar el estado de funcionamiento del sensor.
 
-\section{Resultados de captura de imagen}
-\label{sec:resultados_captura}
+Las señales procedentes de la cámara se integran en el módulo superior mediante los puertos \texttt{cam\_data[7:0]}, \texttt{cam\_pclk}, \texttt{cam\_vsync} y \texttt{cam\_href}. La señal \texttt{cam\_xclk} corresponde al reloj externo generado por la FPGA y entregado a la cámara. Asimismo, las señales \texttt{cam\_scl} y \texttt{cam\_sda} permiten realizar la configuración de registros internos mediante la interfaz SCCB/I2C.
 
-En esta sección se presentan los resultados de adquisición de imágenes físicas desde
-la cámara OV7670. La verificación debe considerar dimensiones, continuidad de datos
-y comportamiento de las señales de sincronización.
+Los pulsadores e interruptores de la Nexys A7-100T se utilizaron para iniciar operaciones y modificar parámetros de adquisición de la cámara durante las pruebas. Los LED se emplearon como indicadores visuales de actividad, finalización y error del subsistema. Esta instrumentación permitió observar el estado general del sistema sin depender exclusivamente de la comunicación serial.
 
-\begin{table}[htbp]
-\centering
-\caption{Resultados de captura de cuadros.}
-\label{tab:resultados_captura}
-\begin{tabularx}{\textwidth}{|p{3cm}|p{3cm}|p{3cm}|X|}
-\hline
-\textbf{Ensayo} & \textbf{Resolución esperada} & \textbf{Resultado obtenido} & \textbf{Observación} \\
-\hline
-Ensayo 1 & $160 \times 120$ & [Completar] & [Completar] \\
-\hline
-Ensayo 2 & $160 \times 120$ & [Completar] & [Completar] \\
-\hline
-Ensayo 3 & $160 \times 120$ & [Completar] & [Completar] \\
-\hline
-\end{tabularx}
-\end{table}
+La salida \texttt{uart\_tx} se conectó al puente USB-UART integrado en la plataforma. Esta interfaz permitió transmitir los cuadros de luminancia almacenados en la memoria BRAM hacia una computadora externa, donde fueron recibidos y reconstruidos mediante una herramienta auxiliar de análisis.
 
-\section{Resultados de almacenamiento en BRAM}
-\label{sec:resultados_bram}
+El archivo \texttt{star\_tracker\_top\_nexys.xdc} registra la asignación de pines, el estándar eléctrico \texttt{LVCMOS33} y las restricciones temporales asociadas al reloj principal de \texttt{clk\_100mhz}, con frecuencia de $100$~MHz, así como al dominio de captura asociado a \texttt{cam\_pclk}. Estas restricciones permiten que Vivado relacione las señales declaradas en el diseño RTL con las conexiones físicas implementadas en la placa.
 
-Esta sección registra la verificación del almacenamiento temporal de cada cuadro dentro
-de la memoria BRAM.
+La documentación del montaje conserva la correspondencia entre el cabezal de la OV7670, los conectores Pmod y los pines definidos en el archivo XDC. Esta información resulta necesaria para repetir el montaje experimental, evitar errores de conexionado y mantener la trazabilidad entre la implementación física y el diseño RTL.
 
-\begin{table}[htbp]
-\centering
-\caption{Verificación del almacenamiento de cuadros.}
-\label{tab:resultados_bram}
-\begin{tabularx}{\textwidth}{|p{3cm}|p{3cm}|p{3cm}|X|}
-\hline
-\textbf{Ensayo} & \textbf{Datos esperados} & \textbf{Datos almacenados} & \textbf{Resultado} \\
-\hline
-Ensayo 1 & 19200 bytes & [Completar] & [Completar] \\
-\hline
-Ensayo 2 & 19200 bytes & [Completar] & [Completar] \\
-\hline
-Ensayo 3 & 19200 bytes & [Completar] & [Completar] \\
-\hline
-\end{tabularx}
-\end{table}
+El Cuadro~\ref{tab:asignacion_pines_star_tracker} presenta la asignación de los puertos definidos en el módulo superior \texttt{star\_tracker\_top} a los recursos físicos disponibles en la tarjeta Nexys A7-100T. Se especifican las señales asociadas al reloj, los elementos de control, los indicadores, la cámara OV7670 y la comunicación UART. Esta asignación mantiene la correspondencia entre la arquitectura RTL y el montaje empleado durante las pruebas físicas.
 
-\section{Resultados de transmisión UART}
-\label{sec:resultados_uart}
 
-La transmisión UART fue evaluada mediante la recepción de datos en la computadora
-y la reconstrucción de los cuadros transmitidos.
 
-\begin{table}[htbp]
-\centering
-\caption{Resultados de transmisión UART.}
-\label{tab:resultados_uart}
-\begin{tabularx}{\textwidth}{|p{3cm}|p{3cm}|p{3cm}|X|}
-\hline
-\textbf{Ensayo} & \textbf{Velocidad UART} & \textbf{Datos recibidos} & \textbf{Resultado} \\
-\hline
-Ensayo 1 & [Completar] bps & [Completar] & [Completar] \\
-\hline
-Ensayo 2 & [Completar] bps & [Completar] & [Completar] \\
-\hline
-Ensayo 3 & [Completar] bps & [Completar] & [Completar] \\
-\hline
-\end{tabularx}
-\end{table}
 
-\section{Resultados de reconstrucción externa}
-\label{sec:resultados_reconstruccion}
-
-Los datos enviados por UART fueron procesados en una computadora mediante una herramienta
-externa. Esta herramienta permitió ordenar los valores de luminancia y reconstruir una matriz
-de imagen de $160 \times 120$ píxeles.
-
-\begin{table}[htbp]
-\centering
-\caption{Resultados de reconstrucción de imágenes en computadora.}
-\label{tab:resultados_reconstruccion}
-\begin{tabularx}{\textwidth}{|p{3cm}|p{4cm}|X|}
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{p{2.6cm} p{1.4cm} p{4.6cm} p{5.4cm}}
+\caption{Asignación de puertos físicos del módulo \texttt{star\_tracker\_top} en la Nexys A7-100T.}
+\label{tab:asignacion_pines_star_tracker}\\
 \hline
-\textbf{Ensayo} & \textbf{Resultado de reconstrucción} & \textbf{Observación} \\
+\textbf{Puerto RTL} & \textbf{Dirección} & \textbf{Recurso físico y pin FPGA} & \textbf{Función dentro del sistema} \\
 \hline
-Ensayo 1 & [Completar] & [Completar] \\
+\endfirsthead
+
 \hline
-Ensayo 2 & [Completar] & [Completar] \\
+\multicolumn{4}{c}{\textbf{Cuadro \thetable{} -- Continuación}} \\
 \hline
-Ensayo 3 & [Completar] & [Completar] \\
+\textbf{Puerto RTL} & \textbf{Dirección} & \textbf{Recurso físico y pin FPGA} & \textbf{Función dentro del sistema} \\
 \hline
-\end{tabularx}
-\end{table}
+\endhead
 
-\section{Discusión de resultados}
-\label{sec:discusion_resultados}
-
-Los resultados obtenidos deben analizarse considerando el alcance real del prototipo.
-La implementación permite verificar la adquisición, almacenamiento y transmisión de imágenes
-en escala de grises desde la cámara hacia la computadora.
-
-Las funciones de detección de puntos brillantes, cálculo de centroides, identificación estelar
-y determinación de actitud deberán reportarse únicamente cuando hayan sido implementadas,
-evaluadas y validadas con evidencia experimental.
-
-\begin{table}[htbp]
-\centering
-\caption{Estado de avance de las funciones del sistema.}
-\label{tab:estado_avance}
-\begin{tabularx}{\textwidth}{|p{6cm}|p{3cm}|X|}
+\multicolumn{4}{l}{\textbf{Reloj y control de usuario}} \\
 \hline
-\textbf{Función} & \textbf{Estado} & \textbf{Evidencia o pendiente} \\
+\texttt{clk} & Entrada &
+Reloj de 100 MHz, pin \texttt{E3} &
+Reloj principal de la lógica implementada en la FPGA. \\
 \hline
-Configuración de cámara & [Completar] & [Completar] \\
+
+\texttt{rst} & Entrada &
+Botón de reinicio de la placa, pin \texttt{N17} &
+Reinicio del sistema. La polaridad efectiva depende de la lógica definida en el RTL. \\
 \hline
-Generación de XCLK & [Completar] & [Completar] \\
+
+\texttt{start\_btn} & Entrada &
+Botón central, pin \texttt{M18} &
+Inicia la operación principal de captura y transmisión de una trama. \\
 \hline
-Captura de luminancia & [Completar] & [Completar] \\
+
+\texttt{btn\_config} & Entrada &
+Botón superior, pin \texttt{P18} &
+Solicita la aplicación de la configuración dinámica seleccionada para la cámara. \\
 \hline
-Almacenamiento en BRAM & [Completar] & [Completar] \\
+
+\texttt{sw[15:0]} & Entrada &
+Interruptores \texttt{SW0}--\texttt{SW15}: \newline
+\texttt{sw[0]: J15}, \texttt{sw[1]: L16}, \texttt{sw[2]: M13}, \texttt{sw[3]: R15}, \texttt{sw[4]: R17}, \texttt{sw[5]: T18}, \texttt{sw[6]: U18}, \texttt{sw[7]: R13}, \texttt{sw[8]: T8}, \texttt{sw[9]: U8}, \texttt{sw[10]: R16}, \texttt{sw[11]: T13}, \texttt{sw[12]: H6}, \texttt{sw[13]: U12}, \texttt{sw[14]: U11}, \texttt{sw[15]: V10} &
+Bus de selección y valor para la configuración dinámica de registros de la OV7670. \\
 \hline
-Transmisión UART & [Completar] & [Completar] \\
+
+\multicolumn{4}{l}{\textbf{Indicadores visuales de depuración}} \\
 \hline
-Reconstrucción en computadora & [Completar] & [Completar] \\
+
+\texttt{led\_read\_data[7:0]} & Salida &
+LED0--LED7: \newline
+\texttt{H17}, \texttt{K15}, \texttt{J13}, \texttt{N14}, \texttt{R18}, \texttt{V17}, \texttt{U17}, \texttt{U16} &
+Visualización del byte leído desde la memoria de imagen durante la transmisión UART. \\
 \hline
-Umbralización & Pendiente / En desarrollo / Completado & [Completar] \\
+
+\texttt{busy} & Salida &
+LED8, pin \texttt{V16} &
+Indica que el sistema se encuentra ocupado realizando una operación. \\
 \hline
-Cálculo de centroides & Pendiente / En desarrollo / Completado & [Completar] \\
+
+\texttt{ok} & Salida &
+LED9, pin \texttt{T15} &
+Indica finalización correcta de la operación solicitada. \\
 \hline
-Identificación estelar & Pendiente / En desarrollo / Completado & [Completar] \\
+
+\texttt{fail} & Salida &
+LED10, pin \texttt{U14} &
+Indica una condición de error durante la configuración o la operación del sistema. \\
 \hline
-Estimación de actitud & Pendiente / En desarrollo / Completado & [Completar] \\
+
+\texttt{pixel\_valid} & Salida &
+LED11, pin \texttt{T16} &
+Se activa cuando la interfaz de captura entrega un píxel de luminancia válido. \\
 \hline
-\end{tabularx}
-\end{table}
 
-% =========================================================
-% CAPÍTULO 6
-% =========================================================
+\texttt{frame\_done} & Salida &
+LED12, pin \texttt{V15} &
+Indica la finalización de la captura de una trama de imagen. \\
+\hline
 
-\chapter{Conclusiones}
-\label{cap:conclusiones}
+\multicolumn{4}{l}{\textbf{Interfaz de la cámara OV7670}} \\
+\hline
 
-\begin{enumerate}
-    \item Se implementó una arquitectura en FPGA para la configuración y adquisición de
-    imágenes desde una cámara OV7670.
+\texttt{SCL} & Salida &
+PMOD JA1, pin \texttt{C17} &
+Línea de reloj de la interfaz SCCB/I\textsuperscript{2}C para configurar la cámara. \\
+\hline
 
-    \item Se empleó el formato YUV422 y se seleccionó la componente de luminancia $Y$
-    como información principal para el procesamiento inicial de la imagen.
+\texttt{SDA} & Entrada y salida &
+PMOD JB1, pin \texttt{D14}, con resistencia \textit{pull-up} interna &
+Línea bidireccional de datos de la interfaz SCCB/I\textsuperscript{2}C. \\
+\hline
 
-    \item Se implementó el almacenamiento temporal de cuadros en memoria interna de la FPGA,
-    permitiendo separar las etapas de captura y transmisión.
+\texttt{cam\_xclk} & Salida &
+PMOD JB3, pin \texttt{G16} &
+Reloj externo generado por la FPGA para la cámara OV7670. \\
+\hline
 
-    \item Se estableció una comunicación UART para transferir los datos capturados hacia una
-    computadora, donde se realizó su reconstrucción externa.
+\texttt{cam\_pclk} & Entrada &
+PMOD JA3, pin \texttt{E18} &
+Reloj de píxel entregado por la cámara para sincronizar la captura de datos. \\
+\hline
 
-    \item El prototipo implementado constituye una base para incorporar posteriormente etapas
-    de umbralización, detección de puntos brillantes, cálculo de centroides, identificación estelar
-    y determinación de actitud.
-\end{enumerate}
+\texttt{cam\_vsync} & Entrada &
+PMOD JA2, pin \texttt{D18} &
+Señal de sincronismo vertical que delimita las tramas de imagen. \\
+\hline
 
-\chapter{Recomendaciones}
-\label{cap:recomendaciones}
+\texttt{cam\_href} & Entrada &
+PMOD JB2, pin \texttt{F16} &
+Señal de referencia horizontal que delimita los píxeles válidos de cada línea. \\
+\hline
 
-\begin{enumerate}
-    \item Ajustar experimentalmente parámetros de exposición, ganancia, brillo y balance de
-    blancos de la cámara para mejorar la captura en escenarios de bajo contraste.
+\texttt{cam\_data[7:0]} & Entrada &
+\texttt{D7: JA4/G17}; \texttt{D6: JB4/H14}; \texttt{D5: JA7/D17}; \texttt{D4: JB7/E16}; \newline
+\texttt{D3: JA8/E17}; \texttt{D2: JB8/F13}; \texttt{D1: JA9/F18}; \texttt{D0: JB9/G13} &
+Bus paralelo de 8 bits que transporta los datos de imagen generados por la OV7670. \\
+\hline
 
-    \item Implementar una etapa de umbralización para separar puntos brillantes respecto al
-    fondo de la imagen.
+\texttt{cam\_pwdn} & Salida &
+PMOD JB10, pin \texttt{H16} &
+Control del modo de bajo consumo de la cámara. \\
+\hline
 
-    \item Implementar el cálculo de centroides para obtener posiciones subpíxel de los puntos
-    detectados.
+\texttt{cam\_reset} & Salida &
+PMOD JA10, pin \texttt{G18} &
+Señal de reinicio hardware de la cámara OV7670. \\
+\hline
 
-    \item Diseñar un entorno de validación con patrones estelares conocidos, pantallas o fuentes
-    luminosas controladas.
+\multicolumn{4}{l}{\textbf{Comunicación serie}} \\
+\hline
 
-    \item Incorporar un método de identificación estelar y estimación de actitud cuando la etapa
-    de detección de puntos brillantes haya sido validada.
-\end{enumerate}
+\texttt{uart\_tx} & Salida &
+Puente USB--UART, pin \texttt{D4} &
+Transmisión serial de la imagen capturada y de la información de diagnóstico hacia el computador. \\
+\hline
+
+\end{longtable}
+}
+\noindent{\footnotesize Fuente: elaboración propia a partir de las restricciones XDC, el RTL implementado y el manual de la Nexys A7-100T \cite{DigilentNexysA7}.\par}
+
+
+
+
+\subsection{Implementación y análisis de temporización}
+\label{subsec:implementacion-analisis-temporizacion}
+
+Después de completar la síntesis, el diseño del módulo superior \texttt{star\_tracker\_top} se sometió al proceso de implementación física en Vivado. Esta etapa transforma la red lógica sintetizada en una configuración específica para la FPGA, asignando los recursos internos necesarios y estableciendo las rutas físicas entre los bloques del diseño.
+
+El proceso de implementación comprende la optimización lógica posterior a la síntesis, la colocación de los recursos dentro de la FPGA y el enrutamiento de las conexiones internas. Durante estas etapas, Vivado asigna las LUT, registros, bloques BRAM, buffers globales de reloj y demás recursos inferidos por el diseño a posiciones físicas disponibles dentro del dispositivo \texttt{XC7A100T-CSG324-1}.
+
+El análisis de temporización se realizó sobre las rutas asociadas al reloj principal \texttt{clk\_100mhz}, cuya frecuencia es de $100$~MHz. Esta restricción permite que Vivado evalúe si las señales sincronizadas con dicho reloj cumplen los tiempos máximos requeridos para propagarse entre registros consecutivos.
+
+Además, el módulo \texttt{ov7670\_xclk\_gen} genera la señal \texttt{cam\_xclk}, utilizada como reloj externo de la cámara OV7670. Esta señal se obtiene a partir del reloj principal mediante un MMCM y se distribuye utilizando recursos dedicados de reloj de la FPGA.
+
+La captura de imagen utiliza la señal \texttt{cam\_pclk}, generada externamente por la cámara. Por este motivo, la lógica de captura se organiza como un dominio de reloj independiente respecto al dominio principal de $100$~MHz. La transferencia de eventos entre ambos dominios se realiza mediante señales sincronizadas y mecanismos basados en cambios de estado tipo \textit{toggle}, evitando depender de pulsos cuya duración podría ser menor que el periodo de reloj del dominio receptor.
+
+Los indicadores principales empleados para interpretar el análisis de temporización son el peor margen de establecimiento (WNS), el margen total de establecimiento (TNS), el peor margen de retención (WHS) y el margen total de retención (THS). Un valor no negativo de WNS indica que las rutas analizadas cumplen la restricción de establecimiento. De manera equivalente, un valor no negativo de WHS indica que no se presentan violaciones de retención en las rutas evaluadas \cite{AMD_UG906_2025}.
+
+La revisión de estos indicadores permite determinar si la arquitectura cumple las restricciones temporales definidas antes de generar el bitstream. Los valores numéricos deben registrarse junto con la evidencia de Vivado y con una observación sobre las rutas evaluadas. El dominio de \texttt{cam\_pclk} y las transferencias hacia \texttt{clk\_100mhz} requieren una revisión separada de los cruces entre dominios de reloj.
+
+El reporte de implementación del diseño se encuentra disponible en el repositorio del proyecto, en la ruta \texttt{Top/reportes/implementacion.txt}. Este archivo contiene los resultados posteriores a la colocación y ruteo del diseño, incluyendo la utilización final de recursos, las restricciones temporales y el estado de cumplimiento de la implementación.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura del resumen de temporización de Vivado y cuadro con WNS, TNS, WHS y THS. Añadir una observación específica sobre los cruces entre \texttt{cam\_pclk} y \texttt{clk\_100mhz}.}}}
+\end{center}
+
+
+\subsection{Generación del bitstream}
+\label{subsec:generacion-bitstream}
+
+La generación del bitstream confirma que la versión integrada del diseño puede programarse en la plataforma Nexys A7-100T. Después de completar las etapas de síntesis, implementación y verificación de restricciones, Vivado generó el archivo de configuración necesario para transferir la arquitectura implementada hacia la FPGA.
+
+El archivo bitstream representa la configuración física del dispositivo seleccionado para la versión evaluada del módulo superior \texttt{star\_tracker\_top}. Su generación indica que la lógica RTL, las restricciones de pines y los recursos internos asignados por Vivado son compatibles con la plataforma empleada.
+
+El bitstream generado se utilizó para programar la Nexys A7-100T mediante la interfaz JTAG. Una vez programada la FPGA, fue posible ejecutar la secuencia de inicialización de la OV7670, generar la señal \texttt{cam\_xclk}, recibir las señales de sincronización de la cámara, almacenar el cuadro de luminancia en BRAM y transmitir los datos mediante la salida \texttt{uart\_tx}.
+
+El archivo \texttt{star\_tracker\_top\_nexys.bit} debe conservarse asociado con la versión correspondiente del código RTL, el archivo de restricciones, los reportes de síntesis, los reportes de implementación y los resultados de temporización. Esta asociación permite mantener la trazabilidad entre el diseño descrito, la configuración programada en la FPGA y las evidencias obtenidas durante las pruebas físicas.
+
+La generación del bitstream no constituye por sí sola una validación funcional del prototipo. Sin embargo, establece que la arquitectura integrada puede ser materializada en la FPGA y permite continuar con las pruebas experimentales de adquisición de imagen, almacenamiento y transmisión UART.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura de Vivado que muestre la generación correcta del bitstream y la identificación del dispositivo programado.}}}
+\end{center}
+
+
+\section{Validación experimental del prototipo}
+\label{sec:validacion_experimental_prototipo}
+
+\subsection{Montaje experimental y escena estelar simulada}
+
+El montaje experimental debe registrar la conexión entre la Nexys A7-100T, la cámara OV7670 y la computadora utilizada para presentar o recibir información. También deberán indicarse la disposición de la cámara, la distancia respecto a la escena y las condiciones de iluminación mantenidas durante el ensayo.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: fotografía del montaje completo y fotografía de detalle del conexionado entre la cámara OV7670 y la Nexys A7-100T.}}}
+\end{center}
+
+\subsection{Procedimiento de validación}
+
+El procedimiento deberá describir el orden seguido para configurar la cámara, programar la FPGA, presentar la escena, iniciar la captura, recibir los datos y conservar la evidencia. Cada ensayo deberá asociarse con los parámetros de cámara, la versión del bitstream y la escena utilizada.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama del procedimiento experimental y cuadro de condiciones empleadas en cada ensayo.}}}
+\end{center}
+
+\subsection{Herramientas auxiliares de recepción y análisis}
+
+Para revisar la ruta de adquisición se emplean programas auxiliares en Python que reciben el paquete UART, verifican su estructura y reconstruyen la matriz de luminancia. Estas herramientas sirven únicamente para observar la información entregada por la FPGA; no forman parte del diseño sintetizable ni ejecutan las funciones de detección, identificación estelar o estimación de actitud.
+
+La generación inicial de estos programas contó con asistencia de inteligencia artificial. Antes de utilizarlos, su funcionamiento debe comprobarse con paquetes conocidos y sus resultados deben contrastarse con la cabecera, las dimensiones, la longitud y el checksum definidos en el Cuadro~\ref{tab:estructura_paquete_uart}. Esta declaración permite diferenciar la herramienta de apoyo del aporte implementado en RTL.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama simple del flujo PC--UART--archivo--imagen y cuadro con los scripts auxiliares, su función y la comprobación realizada.}}}
+\end{center}
+
+\subsection{Validación de la adquisición de imagen}
+
+La validación de la adquisición deberá comprobar que el cuadro recibido posee las dimensiones esperadas, conserva el orden espacial de los píxeles y presenta una imagen estable y utilizable para las etapas posteriores. Los resultados cuantitativos y la imagen obtenida se presentarán en el Capítulo 5.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: imagen física reconstruida desde UART, acompañada por los parámetros de captura utilizados y una referencia de la escena observada.}}}
+\end{center}
+
+\subsection{Validación de la detección e identificación estelar}
+
+Esta subsección describirá el ensayo utilizado para comparar las estrellas detectadas e identificadas con una escena de referencia conocida. Deberán establecerse la cantidad de estrellas esperadas, las correspondencias aceptadas y los criterios utilizados para clasificar errores de detección o identificación.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: comparación gráfica entre la escena de referencia y las estrellas detectadas e identificadas por el prototipo.}}}
+\end{center}
+
+\subsection{Validación de la estimación de actitud}
+
+La validación final comparará la actitud estimada con la orientación de referencia asociada a la escena. Además del valor obtenido, deberán registrarse la validez de la identificación, la cantidad de correspondencias utilizadas y el error angular definido en la metodología.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: esquema de la orientación de referencia y cuadro comparativo entre actitud esperada, actitud estimada y error angular.}}}
+\end{center}

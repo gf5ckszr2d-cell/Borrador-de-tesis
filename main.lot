@@ -1,0 +1,37 @@
+\babel@toc {spanish}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Comparación de referencias representativas del estado del arte}}{9}{table.1.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Clasificación metodológica de la investigación.}}{22}{table.caption.15}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Relación entre grupos de requerimientos, métodos de verificación y evidencias esperadas.}}{25}{table.caption.17}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Criterios para la selección y confirmación de la plataforma FPGA.}}{28}{table.caption.19}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Plan de verificación y validación del prototipo.}}{32}{table.caption.20}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Variables registradas durante los ensayos de validación experimental.}}{34}{table.caption.22}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Métricas de evaluación definidas para el prototipo.}}{35}{table.caption.23}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Artefactos y evidencias considerados para la trazabilidad del prototipo.}}{37}{table.caption.24}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Distribución de funciones entre los módulos del prototipo.}}{44}{table.caption.26}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Interfaces, formatos de datos y dominios de reloj del prototipo.}}{45}{table.caption.27}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Parámetros de generación y estabilización de la señal XCLK.}}{48}{table.caption.29}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Señales y funciones principales del módulo maestro SCCB/I2C.}}{50}{table.caption.31}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Configuración inicial almacenada en la memoria \texttt {CONFIG\_ROM}.}}{54}{table.4.5}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Parámetros modificables durante la operación de la OV7670.}}{58}{table.caption.37}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Estructura del paquete de diagnóstico transmitido por UART.}}{64}{table.caption.41}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Plan de verificación unitaria de los módulos principales del sistema implementado.}}{71}{table.caption.45}%
+\contentsline {table}{\numberline {4.9}{\ignorespaces Utilización preliminar de recursos del módulo \texttt {star\_tracker\_top}.}}{74}{table.caption.47}%
+\contentsline {table}{\numberline {4.10}{\ignorespaces Asignación de puertos físicos del módulo \texttt {star\_tracker\_top} en la Nexys A7-100T.}}{76}{table.4.10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Estado actual de los módulos implementados.}}{84}{table.caption.48}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Verificación funcional del módulo maestro SCCB/I2C.}}{85}{table.caption.49}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Verificación del controlador de inicialización de la OV7670.}}{86}{table.caption.50}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Parámetros de generación del reloj externo de la cámara.}}{87}{table.caption.51}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Verificación de captura de luminancia desde flujo YUV 4:2:2.}}{88}{table.caption.52}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces Parámetros del framebuffer de luminancia.}}{89}{table.caption.53}%
+\contentsline {table}{\numberline {5.7}{\ignorespaces Estructura del paquete binario transmitido por UART.}}{89}{table.caption.54}%
+\contentsline {table}{\numberline {5.8}{\ignorespaces Verificación funcional de la transmisión UART.}}{90}{table.caption.55}%
+\contentsline {table}{\numberline {5.9}{\ignorespaces Secuencia funcional de la integración parcial del sistema.}}{91}{table.caption.56}%
+\contentsline {table}{\numberline {5.10}{\ignorespaces Relación entre el flujo general del sistema y el avance actual.}}{92}{table.caption.57}%
+\contentsline {table}{\numberline {5.11}{\ignorespaces Avance preliminar respecto a los objetivos específicos.}}{93}{table.caption.58}%
+\contentsline {table}{\numberline {5.12}{\ignorespaces Limitaciones actuales del avance implementado.}}{94}{table.caption.59}%
+\addvspace {10\p@ }

@@ -1,0 +1,31 @@
+digraph integracion_top {
+  graph [layout=neato, bgcolor="white", pad="0.15", overlap=false, splines=polyline];
+  node [shape=box, style="rounded,filled", color="#34495E", fontname="Arial", fontsize=10, margin="0.10,0.07"];
+  edge [color="#4D5D6C", fontname="Arial", fontsize=8, arrowsize=0.7];
+
+  init [label="Configuracion\ninicial", fillcolor="#E2F0D9", pos="0.7,4.8!"];
+  runtime [label="Configuracion\ndinamica", fillcolor="#E2F0D9", pos="0.7,3.6!"];
+  arb [label="Arbitraje", shape=diamond, fillcolor="#E2F0D9", margin="0.04", pos="2.2,4.2!"];
+  i2c [label="Maestro\nSCCB/I2C", fillcolor="#E2F0D9", pos="3.7,4.8!"];
+  xclk [label="Generador XCLK\n(100 MHz)", fillcolor="#E2F0D9", pos="3.7,3.6!"];
+  cam [label="Camara\nOV7670", fillcolor="#FFF2CC", pos="5.2,4.2!"];
+  capture [label="Captura de Y\n(PCLK)", fillcolor="#DDEBF7", pos="6.8,4.2!"];
+  store [label="Control de captura\n(PCLK)", fillcolor="#DDEBF7", pos="8.5,4.2!"];
+  bram [label="BRAM de\ndoble puerto", fillcolor="#E2F0D9", pos="8.5,2.4!"];
+  dump [label="Lectura de cuadro\n(100 MHz)", fillcolor="#E2F0D9", pos="6.8,2.4!"];
+  uart [label="Transmisor UART\n(100 MHz)", fillcolor="#E2F0D9", pos="5.0,2.4!"];
+  pc [label="Computadora\n(validacion)", fillcolor="#FFF2CC", pos="3.2,2.4!"];
+
+  init -> arb;
+  runtime -> arb;
+  arb -> i2c;
+  i2c -> cam [label="SCL / SDA"];
+  xclk -> cam [label="XCLK"];
+  cam -> capture [label="datos y sincronismo"];
+  capture -> store [label="pixel Y"];
+  store -> bram [label="escritura"];
+  bram -> dump [label="lectura"];
+  dump -> uart;
+  uart -> pc [label="imagen"];
+  store -> dump [label="eventos sincronizados", style=dashed, color="#7F6000"];
+}

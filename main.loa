@@ -1,0 +1,4 @@
+\contentsline {algorithm}{\numberline {4.1}{\ignorespaces Inicialización de la OV7670 mediante la memoria de configuración.}}{52}{algorithm.4.1}%
+\contentsline {algorithm}{\numberline {4.2}{\ignorespaces Extracción de luminancia desde el flujo YUV422.}}{59}{algorithm.4.2}%
+\contentsline {algorithm}{\numberline {4.3}{\ignorespaces Control y almacenamiento de un cuadro de luminancia.}}{61}{algorithm.4.3}%
+\contentsline {algorithm}{\numberline {4.4}{\ignorespaces Formación y transmisión del cuadro mediante UART.}}{64}{algorithm.4.4}%

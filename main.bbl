@@ -48,6 +48,12 @@ Carmeli, G. and Ben-Moshe, B. (2023).
 \newblock {AI-Based Real-Time Star Tracker}.
 \newblock {\em Electronics}, 12(9):2084.
 
+\bibitem[{Digilent, Inc.}, sf]{DigilentNexysA7}
+{Digilent, Inc.} (s.f.).
+\newblock {\em {Nexys A7 FPGA Board Reference Manual}}.
+\newblock Digilent, Inc.
+\newblock Consultado el 22 de junio de 2026.
+
 \bibitem[Hernández-Sampieri and Mendoza~Torres,
   2018]{HernandezSampieriMendoza2018}
 Hernández-Sampieri, R. and Mendoza~Torres, C.~P. (2018).
@@ -111,5 +117,11 @@ Sengil, N. and Stambouli, O.~B. (2021).
 \newblock In {\em Proceedings of the 11th Ankara International Aerospace
   Conference}, Ankara, Turkey.
 \newblock Paper AIAC-2021-017.
+
+\bibitem[{Xilinx, Inc.}, 2018]{XilinxUG472_2018}
+{Xilinx, Inc.} (2018).
+\newblock {\em {7 Series FPGAs Clocking Resources User Guide}}.
+\newblock Xilinx, Inc.
+\newblock UG472, Version 1.14.
 
 \end{thebibliography}

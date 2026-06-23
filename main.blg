@@ -5,52 +5,51 @@ Reallocating 'name_of_file' (item size: 1) to 8 items.
 The style file: apalike.bst
 Reallocating 'name_of_file' (item size: 1) to 17 items.
 Database file #1: bibliografia.bib
-Warning--I didn't find a database entry for "SamaanTheil2012"
 Warning--to sort, need author or key in SEBoK_2026
 Warning--to sort, need author or key in AMD_UG901_2025
 Warning--to sort, need author or key in AMD_UG900_2025
 Warning--to sort, need author or key in AMD_UG903_2025
 Warning--to sort, need author or key in AMD_UG904_2025
 Warning--to sort, need author or key in AMD_UG906_2025
-You've used 18 entries,
+You've used 20 entries,
             1935 wiz_defined-function locations,
-            596 strings with 6783 characters,
-and the built_in function-call counts, 5519 in all, are:
-= -- 539
-> -- 173
-< -- 12
-+ -- 60
-- -- 56
-* -- 437
-:= -- 969
-add.period$ -- 64
-call.type$ -- 18
-change.case$ -- 110
-chr.to.int$ -- 14
-cite$ -- 30
-duplicate$ -- 245
-empty$ -- 420
-format.name$ -- 82
-if$ -- 1072
+            607 strings with 7011 characters,
+and the built_in function-call counts, 6067 in all, are:
+= -- 595
+> -- 187
+< -- 14
++ -- 64
+- -- 60
+* -- 471
+:= -- 1073
+add.period$ -- 72
+call.type$ -- 20
+change.case$ -- 120
+chr.to.int$ -- 16
+cite$ -- 32
+duplicate$ -- 271
+empty$ -- 460
+format.name$ -- 88
+if$ -- 1176
 int.to.chr$ -- 5
 int.to.str$ -- 0
 missing$ -- 10
-newline$ -- 103
-num.names$ -- 36
-pop$ -- 108
+newline$ -- 115
+num.names$ -- 42
+pop$ -- 118
 preamble$ -- 1
-purify$ -- 118
+purify$ -- 130
 quote$ -- 0
-skip$ -- 158
+skip$ -- 176
 stack$ -- 0
-substring$ -- 268
-swap$ -- 25
+substring$ -- 292
+swap$ -- 29
 text.length$ -- 2
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 104
+type$ -- 116
 warning$ -- 6
-while$ -- 29
+while$ -- 33
 width$ -- 0
-write$ -- 245
-(There were 7 warnings)
+write$ -- 273
+(There were 6 warnings)

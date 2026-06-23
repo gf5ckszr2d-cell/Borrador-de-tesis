@@ -3,25 +3,23 @@
 
 \section{Introducción del capítulo}
 
-Este capítulo describe el procedimiento metodológico utilizado para desarrollar, verificar y validar el prototipo embebido de \textit{star tracker} basado en FPGA.
-
-La metodología establece la secuencia seguida desde la definición de requerimientos hasta la validación experimental del sistema integrado. Asimismo, define cómo se implementan las etapas del prototipo, cómo se comprueba su funcionamiento y cómo se evalúan los resultados obtenidos frente a una referencia conocida.
+Este capítulo describe el procedimiento seguido para desarrollar, verificar y validar el prototipo embebido de \textit{star tracker} basado en FPGA. La secuencia parte de los requerimientos y concluye con la evaluación del sistema integrado frente a una referencia conocida.
 
 La descripción detallada de la arquitectura RTL, los módulos implementados, los diagramas internos y los resultados experimentales se presenta en capítulos posteriores.
 
-La metodología se organiza desde los requerimientos hasta la validación experimental, considerando simulación, integración progresiva, análisis de recursos en FPGA y pruebas físicas controladas.
-
 \section{Enfoque y tipo de investigación}
 
-La investigación es de tipo aplicada, debido a que emplea conocimientos de diseño digital, sistemas embebidos, procesamiento de imágenes y determinación de actitud para resolver un problema técnico definido.
+La investigación es aplicada porque emplea conocimientos de diseño digital, sistemas embebidos, procesamiento de imágenes y determinación de actitud para resolver un problema técnico definido.
 
-Asimismo, corresponde a un desarrollo tecnológico, ya que el resultado esperado es un prototipo funcional implementado sobre una plataforma FPGA.
+También corresponde a un desarrollo tecnológico: el resultado esperado es un prototipo funcional implementado sobre una plataforma FPGA.
 
-El trabajo posee carácter experimental, debido a que el funcionamiento del sistema se evalúa mediante simulaciones temporales, síntesis, implementación física y pruebas controladas con escenas estelares conocidas.
+Su carácter es experimental, pues el funcionamiento del sistema se evalúa mediante simulaciones temporales, síntesis, implementación física y pruebas controladas con escenas estelares conocidas.
 
-El enfoque es predominantemente cuantitativo, debido a que se analizan métricas relacionadas con la integridad de los datos adquiridos, el uso de recursos de la FPGA, la temporización, la detección de estrellas, el cálculo de centroides, la identificación estelar y la estimación funcional de actitud. Esta clasificación se adopta de acuerdo con la naturaleza aplicada, tecnológica y experimental del estudio \cite{HernandezSampieriMendoza2018}.
+El enfoque es predominantemente cuantitativo. Se analizan métricas relacionadas con la integridad de los datos adquiridos, el uso de recursos de la FPGA, la temporización, la detección de estrellas, el cálculo de centroides, la identificación estelar y la estimación funcional de actitud. Esta clasificación se adopta de acuerdo con la naturaleza aplicada, tecnológica y experimental del estudio \cite{HernandezSampieriMendoza2018}.
 
-\begin{table}[htbp]
+El Cuadro~\ref{tab:clasificacion_metodologica} resume la clasificación metodológica adoptada y su aplicación en la investigación.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -79,7 +77,9 @@ Los requerimientos funcionales describen las capacidades esperadas del sistema, 
 
 En esta tesis, los requerimientos detallados se presentan en el Capítulo 1. En esta sección se establece cómo dichos requerimientos se relacionan con las evidencias que se obtendrán durante las etapas de simulación, integración, implementación física y validación experimental. Esta relación permite mantener trazabilidad entre lo solicitado para el sistema, la forma en que se comprobará y el resultado esperado \cite{NASA_SEH_2016,SEBoK_2026}.
 
-\begin{table}[htbp]
+El Cuadro~\ref{tab:requerimientos_evidencias} relaciona cada grupo de requerimientos con el método previsto para comprobarlo y con la evidencia que debe producirse.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -113,6 +113,7 @@ Por ejemplo, la adquisición de imagen no se considerará validada solo por obte
 De manera similar, la implementación sobre FPGA se evaluará no solo por la generación del bitstream, sino también mediante el análisis de recursos utilizados, restricciones temporales, reglas de diseño y resultados de integración. Este procedimiento permite que los avances del prototipo se incorporen de forma controlada y con evidencia asociada \cite{NASA_SEH_2016,SEBoK_2026}.
 
 \section{Procedimiento de desarrollo del prototipo}
+\label{sec:procedimiento_desarrollo_metodologia}
 
 El desarrollo del prototipo se realiza de manera incremental. Cada etapa debe superar sus pruebas de verificación antes de integrarse con la siguiente. Esta estrategia permite detectar errores de forma temprana y evita que etapas posteriores dependan de información cuya validez aún no haya sido demostrada \cite{NASA_SEH_2016,SEBoK_2026}.
 
@@ -130,9 +131,15 @@ La Figura~\ref{fig:procedimiento_desarrollo} representa el orden general seguido
 
 En esta etapa se definen los requerimientos funcionales, técnicos y de validación del prototipo. También se establece una arquitectura funcional general que considera las etapas de adquisición de imagen, procesamiento inicial, detección de estrellas, cálculo de centroides, identificación estelar y estimación de actitud.
 
-La plataforma FPGA se selecciona inicialmente considerando la disponibilidad de interfaces digitales, memoria interna, recursos de reloj, capacidad de procesamiento y facilidad de prototipado. Posteriormente, la adecuación de la plataforma seleccionada se confirma mediante los resultados de síntesis e implementación del diseño integrado \cite{NASA_SEH_2016,SEBoK_2026}.
+La arquitectura se deriva asignando cada requerimiento a uno o más bloques funcionales. Para cada bloque se definen entradas, salidas, formato de datos, dominio de reloj, señales de control, condiciones de finalización y mecanismos de error. El resultado de esta etapa comprende el diagrama funcional, la lista de módulos y una descripción de sus interfaces. Estos artefactos permiten comprobar que la arquitectura cubra el flujo completo establecido en el primer objetivo específico.
 
-\begin{table}[htbp]
+La selección de la plataforma FPGA combina el dimensionamiento técnico con la disponibilidad para realizar pruebas físicas. Primero se identifican las necesidades de interfaces digitales, memoria, recursos de reloj, capacidad de procesamiento y diagnóstico. Después de implementar y verificar un primer módulo superior, se realiza una síntesis con un dispositivo de referencia para obtener una línea base de recursos. Esta estimación se contrasta con las capacidades y el acceso a las plataformas candidatas \cite{NASA_SEH_2016,SEBoK_2026}.
+
+La síntesis requiere definir previamente un dispositivo objetivo; por ello, el reporte preliminar no constituye una comparación independiente entre todas las FPGA posibles. Su función es estimar el consumo del diseño disponible y comprobar posteriormente la suficiencia y el margen de la plataforma elegida. Conforme se incorporen nuevas etapas, el análisis de recursos y temporización deberá actualizarse.
+
+El Cuadro~\ref{tab:criterios_plataforma_fpga} presenta los criterios empleados para la selección inicial y la forma en que se confirmará la capacidad de la plataforma.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -151,13 +158,13 @@ Recursos de reloj & Generación y distribución de relojes para sistema, cámara
 \hline
 Recursos lógicos & Implementación progresiva de bloques de adquisición y procesamiento. & Análisis de utilización de LUT, flip-flops y bloques DSP. \\
 \hline
-Prototipado físico & Disponibilidad de hardware para programación y pruebas experimentales. & Generación de bitstream y verificación física sobre la placa. \\
+Prototipado físico & Disponibilidad de hardware para programación y pruebas experimentales. & Selección entre las plataformas accesibles, generación de bitstream y verificación física sobre la placa. \\
 \hline
 \end{tabular}
 
 \end{table}
 
-La selección inicial no pretende afirmar que la FPGA utilizada sea necesariamente la alternativa mínima o definitiva. Su propósito es contar con una plataforma capaz de permitir el desarrollo y la evaluación del prototipo. La utilización de recursos y el cumplimiento temporal obtenidos en cada hito de integración permitirán determinar si la capacidad disponible resulta suficiente para las etapas implementadas.
+La plataforma seleccionada no se presenta necesariamente como la alternativa mínima o definitiva. Su propósito es permitir el desarrollo y la evaluación del prototipo con recursos suficientes y acceso físico continuo. La utilización de recursos y el cumplimiento temporal obtenidos en cada hito de integración permitirán determinar si la capacidad disponible continúa siendo adecuada para las etapas incorporadas.
 
 \subsection{Implementación RTL}
 
@@ -166,6 +173,16 @@ Las funciones necesarias para el prototipo se desarrollan mediante lógica RTL e
 Cada bloque debe definir claramente sus entradas, salidas, señales de control, condiciones de inicio, condiciones de finalización y mecanismos de detección de error cuando corresponda. La descripción RTL permite que el diseño sea procesado posteriormente por las herramientas de síntesis para obtener una implementación sobre FPGA \cite{AMD_UG901_2025}.
 
 La organización modular también permite incorporar nuevas funciones sin modificar innecesariamente las etapas que ya han sido verificadas. Este criterio es importante debido a que el sistema se desarrolla de forma progresiva, desde la adquisición de imagen hasta las etapas posteriores de identificación y estimación de actitud.
+
+\subsection{Desarrollo de las etapas de procesamiento estelar}
+
+Las etapas de procesamiento estelar se desarrollan después de comprobar la estabilidad e integridad de la imagen adquirida. El procedimiento comienza con la caracterización del fondo y del ruido presente en las escenas de prueba. A partir de estos datos se selecciona un método de segmentación y se evalúa su capacidad para conservar puntos luminosos y limitar falsas detecciones.
+
+Los candidatos detectados se agrupan para calcular un centroide por región. Las coordenadas obtenidas se comparan con posiciones conocidas, utilizando el error en píxeles como criterio de evaluación. Una vez verificada esta etapa, se generan características geométricas para describir la relación entre estrellas observadas.
+
+La gestión del catálogo o de los patrones de referencia se define considerando la memoria disponible, el número de comparaciones y la latencia esperada. Las alternativas se evalúan primero con escenas conocidas y luego se integran en la arquitectura embebida. La identificación debe producir correspondencias verificables y contemplar el rechazo de escenas sin coincidencia suficiente.
+
+Finalmente, las correspondencias identificadas se utilizan para estimar la actitud. La salida se expresa mediante una representación numérica definida y se compara con la orientación de referencia mediante un error angular. Esta secuencia establece un método de desarrollo y aceptación para las actividades incluidas en el tercer objetivo específico.
 
 \subsection{Verificación unitaria mediante testbench}
 
@@ -207,7 +224,7 @@ La validación experimental se realiza utilizando escenas estelares sintéticas 
 
 Los resultados obtenidos se comparan con los datos de referencia, considerando la calidad de la imagen adquirida, las estrellas detectadas, los centroides calculados, las identificaciones obtenidas y el error de actitud estimado.
 
-El uso de escenas controladas permite repetir las pruebas bajo condiciones conocidas y evita depender exclusivamente de observaciones directas del cielo nocturno. Además, este enfoque permite incluir en la evaluación la cámara, la óptica, el montaje y la adquisición de imagen física \cite{SengilStambouli2021,SamaanTheil2012}.
+El uso de escenas controladas permite repetir las pruebas bajo condiciones conocidas y evita depender exclusivamente de observaciones directas del cielo nocturno. Además, este enfoque permite incluir en la evaluación la cámara, la óptica, el montaje y la adquisición de imagen física \cite{SengilStambouli2021,SamaanTheil2011}.
 
 
 \section{Estrategia de verificación y validación}
@@ -216,7 +233,9 @@ La estrategia de verificación y validación se organiza según el nivel de inte
 
 La diferencia entre ambas actividades es importante. La verificación permite comprobar que cada bloque o subsistema funciona de acuerdo con lo planteado en su diseño. La validación permite determinar si el prototipo integrado cumple el propósito experimental para el cual fue desarrollado.
 
-\begin{table}[htbp]
+El Cuadro~\ref{tab:plan_verificacion_validacion} organiza las actividades de verificación y validación según el nivel de integración del prototipo.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -241,31 +260,29 @@ Validación experimental & Respuesta del prototipo frente a una escena estelar c
 
 \end{table}
 
-La verificación unitaria permite localizar errores antes de integrar varias funciones dentro de un mismo subsistema. Posteriormente, la integración progresiva permite comprobar que los bloques intercambien información de manera correcta y que las señales de control mantengan una secuencia consistente.
-
-Después de superar las simulaciones, los diseños integrados se someten a síntesis e implementación. Esta etapa permite revisar la utilización de LUT, flip-flops, bloques BRAM, bloques DSP, recursos de reloj y puertos de entrada y salida. También permite evaluar las restricciones temporales, las reglas de diseño y los cruces entre dominios de reloj \cite{AMD_UG901_2025,AMD_UG903_2025,AMD_UG904_2025,AMD_UG906_2025}.
-
-La verificación física permite comprobar que el comportamiento observado durante simulación se reproduzca sobre la plataforma real. Finalmente, la validación experimental compara la respuesta del sistema con una referencia conocida, por lo que permite evaluar el desempeño funcional del prototipo como sistema integrado.
+El plan resume la correspondencia entre las actividades descritas en la Sección~\ref{sec:procedimiento_desarrollo_metodologia} y las evidencias que se conservarán. Los reportes de síntesis, implementación y temporización se interpretarán de acuerdo con la documentación de Vivado \cite{AMD_UG901_2025,AMD_UG903_2025,AMD_UG904_2025,AMD_UG906_2025}.
 
 \section{Diseño del entorno de validación experimental}
 
 La validación experimental se realizará mediante una escena estelar sintética generada en una computadora y presentada físicamente mediante una pantalla u otro medio de visualización equivalente. La cámara observará dicha escena, mientras que la FPGA ejecutará las etapas implementadas de adquisición y procesamiento.
 
-Este tipo de configuración permite trabajar con patrones conocidos y repetir los ensayos bajo condiciones controladas. A diferencia de una simulación completamente digital, el uso de una cámara física permite incluir efectos relacionados con la óptica, el enfoque, la iluminación ambiental, la distancia de observación y la adquisición real de imagen \cite{SengilStambouli2021,SamaanTheil2012}.
+Este tipo de configuración permite trabajar con patrones conocidos y repetir los ensayos bajo condiciones controladas. A diferencia de una simulación completamente digital, el uso de una cámara física permite incluir efectos relacionados con la óptica, el enfoque, la iluminación ambiental, la distancia de observación y la adquisición real de imagen \cite{SengilStambouli2021,SamaanTheil2011}.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.82\textwidth]{figuras/entorno_validacion}
 \caption{Entorno experimental propuesto para la validación funcional del prototipo.}
 \label{fig:entorno_validacion}
-{\footnotesize Fuente: Elaboración propia a partir de \cite{SengilStambouli2021,SamaanTheil2012}.}
+{\footnotesize Fuente: Elaboración propia a partir de \cite{SengilStambouli2021,SamaanTheil2011}.}
 \end{figure}
 
 La Figura~\ref{fig:entorno_validacion} muestra la configuración general del ensayo. La computadora utilizada para generar la escena conserva la geometría de las estrellas y la actitud de referencia asociada. La pantalla presenta la escena ante la cámara, mientras que la FPGA procesa la información adquirida. Finalmente, los datos de diagnóstico y los resultados obtenidos se registran en una computadora para su análisis posterior.
 
 Cada ensayo debe ejecutarse bajo condiciones registradas. Esto permite repetir una prueba, comparar resultados entre configuraciones distintas y determinar si una variación observada proviene del algoritmo, de la cámara o del montaje experimental.
 
-\begin{table}[htbp]
+El Cuadro~\ref{tab:variables_ensayo} especifica las variables y condiciones que deben registrarse durante cada ensayo experimental.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -276,23 +293,17 @@ Cada ensayo debe ejecutarse bajo condiciones registradas. Esto permite repetir u
 \hline
 \textbf{Elemento} & \textbf{Registro requerido} & \textbf{Finalidad} \\
 \hline
-Escena de prueba & Identificador de la escena y distribución de estrellas presentada. \\
-& Permitir repetir el ensayo con el mismo patrón visual. \\
+Escena de prueba & Identificador de la escena y distribución de estrellas presentada. & Permitir repetir el ensayo con el mismo patrón visual. \\
 \hline
-Actitud de referencia & Orientación asociada a la escena generada. \\
-& Comparar posteriormente la salida estimada con un valor conocido. \\
+Actitud de referencia & Orientación asociada a la escena generada. & Comparar posteriormente la salida estimada con un valor conocido. \\
 \hline
-Configuración de cámara & Exposición, ganancia, enfoque y demás parámetros ajustables. \\
-& Relacionar la calidad de imagen con la configuración utilizada. \\
+Configuración de cámara & Exposición, ganancia, enfoque y demás parámetros ajustables. & Relacionar la calidad de imagen con la configuración utilizada. \\
 \hline
-Geometría del montaje & Distancia entre cámara y pantalla, alineamiento y posición relativa. \\
-& Mantener condiciones comparables entre ensayos. \\
+Geometría del montaje & Distancia entre cámara y pantalla, alineamiento y posición relativa. & Mantener condiciones comparables entre ensayos. \\
 \hline
-Iluminación ambiental & Condiciones de iluminación presentes durante la captura. \\
-& Identificar posibles fuentes de ruido o falsas detecciones. \\
+Iluminación ambiental & Condiciones de iluminación presentes durante la captura. & Identificar posibles fuentes de ruido o falsas detecciones. \\
 \hline
-Implementación utilizada & Versión del diseño, bitstream programado y fecha de ejecución. \\
-& Mantener trazabilidad entre los resultados y la versión evaluada. \\
+Implementación utilizada & Versión del diseño, bitstream programado y fecha de ejecución. & Mantener trazabilidad entre los resultados y la versión evaluada. \\
 \hline
 \end{tabular}
 
@@ -308,7 +319,9 @@ Las métricas de evaluación permiten determinar si el prototipo cumple las cond
 
 En el estado actual del proyecto se evaluarán principalmente las métricas relacionadas con adquisición, comunicación, utilización de recursos y temporización. Las métricas relacionadas con detección de estrellas, centroides, identificación y actitud se aplicarán conforme dichas etapas sean incorporadas al sistema.
 
-\begin{table}[htbp]
+El Cuadro~\ref{tab:metricas_evaluacion} reúne las métricas, su interpretación y la fuente de datos utilizada para calcularlas.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -330,6 +343,8 @@ Implementación FPGA & Utilización de recursos & Cantidad y porcentaje de LUT, 
 Implementación FPGA & Cumplimiento temporal & Valores de WNS, TNS, WHS y THS obtenidos durante la implementación. & Reporte de temporización de Vivado. \\
 \hline
 Implementación FPGA & Latencia de procesamiento & Tiempo o cantidad de ciclos requeridos para completar una etapa o procesar un cuadro. & Simulación y contadores internos. \\
+\hline
+Dimensionamiento y costo & Costo de la implementación de referencia & Suma del costo de los componentes utilizados y comparación con plataformas compatibles según los recursos requeridos. & Lista de componentes, reportes de utilización y precios registrados. \\
 \hline
 Detección estelar & Verdaderos positivos, falsos positivos y falsos negativos & Comparación entre los candidatos detectados y los puntos definidos en la escena de referencia. & Escena sintética y resultados obtenidos. \\
 \hline
@@ -357,7 +372,9 @@ La trazabilidad permite relacionar los requerimientos del prototipo con las acti
 
 En esta investigación, la trazabilidad se mantiene mediante el registro de los archivos RTL, testbenches, scripts de simulación, restricciones de pines, scripts de síntesis, reportes de implementación y evidencias obtenidas durante las pruebas físicas. Esta práctica permite identificar qué versión del diseño fue utilizada en cada ensayo y qué condiciones fueron empleadas durante la evaluación \cite{NASA_SEH_2016,SEBoK_2026}.
 
-\begin{table}[htbp]
+El Cuadro~\ref{tab:trazabilidad_reproducibilidad} identifica los artefactos que deben conservarse y la finalidad de cada evidencia.
+
+\begin{table}[H]
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -368,23 +385,17 @@ En esta investigación, la trazabilidad se mantiene mediante el registro de los 
 \hline
 \textbf{Artefacto} & \textbf{Información registrada} & \textbf{Finalidad} \\
 \hline
-Código RTL & Versión del archivo, módulo asociado, fecha de modificación y descripción del cambio. \\
-& Permitir identificar la lógica utilizada en cada etapa de integración. \\
+Código RTL & Versión del archivo, módulo asociado, fecha de modificación y descripción del cambio. & Permitir identificar la lógica utilizada en cada etapa de integración. \\
 \hline
-Testbenches y scripts de simulación & Señales de entrada, condiciones de prueba, resultados de aserciones y archivos de ondas. \\
-& Repetir la verificación funcional de cada bloque o subsistema. \\
+Testbenches y scripts de simulación & Señales de entrada, condiciones de prueba, resultados de aserciones y archivos de ondas. & Repetir la verificación funcional de cada bloque o subsistema. \\
 \hline
-Restricciones y scripts de síntesis & Archivo de restricciones, dispositivo objetivo, configuración de síntesis e implementación. \\
-& Reproducir la generación del proyecto y los resultados de implementación. \\
+Restricciones y scripts de síntesis & Archivo de restricciones, dispositivo objetivo, configuración de síntesis e implementación. & Reproducir la generación del proyecto y los resultados de implementación. \\
 \hline
-Reportes de Vivado & Utilización de recursos, temporización, reglas de diseño, análisis de relojes y bitstream generado. \\
-& Evaluar la viabilidad del diseño sobre la FPGA seleccionada. \\
+Reportes de Vivado & Utilización de recursos, temporización, reglas de diseño, análisis de relojes y bitstream generado. & Evaluar la viabilidad del diseño sobre la FPGA seleccionada. \\
 \hline
-Pruebas físicas & Fotografía del montaje, configuración de cámara, parámetros de adquisición, datos recibidos e imágenes reconstruidas. \\
-& Repetir las condiciones experimentales y comparar resultados entre ensayos. \\
+Pruebas físicas & Fotografía del montaje, configuración de cámara, parámetros de adquisición, datos recibidos e imágenes reconstruidas. & Repetir las condiciones experimentales y comparar resultados entre ensayos. \\
 \hline
-Scripts de análisis externo & Versión del script, datos de entrada, parámetros utilizados y resultados generados. \\
-& Reconstruir imágenes, visualizar datos y realizar comparaciones numéricas fuera de la FPGA. \\
+Scripts de análisis externo & Versión del script, datos de entrada, parámetros utilizados y resultados generados. & Reconstruir imágenes, visualizar datos y realizar comparaciones numéricas fuera de la FPGA. \\
 \hline
 \end{tabular}
 

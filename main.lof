@@ -1,0 +1,24 @@
+\babel@toc {spanish}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Modelo funcional de entradas y salidas del prototipo \textit {Star Tracker}.}}{11}{figure.caption.12}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Modelo en V adaptado al desarrollo del prototipo.}}{23}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Secuencia metodológica para el desarrollo y validación del prototipo.}}{27}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Entorno experimental propuesto para la validación funcional del prototipo.}}{33}{figure.caption.21}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Arquitectura funcional general del prototipo \textit {star tracker}.}}{42}{figure.caption.25}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Secuencia general de funcionamiento del prototipo.}}{46}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Esquema de generación y distribución de la señal XCLK mediante un MMCM interno de la FPGA.}}{48}{figure.caption.30}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Máquina de estados del módulo \texttt {i2c\_master}.}}{51}{figure.caption.32}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Máquina de estados del módulo de inicialización de la cámara OV7670.}}{53}{figure.caption.34}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Máquina de estados del módulo de configuración de parámetros durante la operación.}}{57}{figure.caption.36}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Diagrama de estados del módulo \texttt {ov7670\_capture\_y\_stream} para la captura de la componente de luminancia.}}{60}{figure.caption.38}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Integración entre el controlador de captura y la memoria framebuffer de luminancia.}}{62}{figure.caption.39}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Flujo operativo de captura y almacenamiento de un cuadro de luminancia.}}{63}{figure.caption.40}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Integración funcional del subsistema de adquisición y de la ruta auxiliar de validación.}}{65}{figure.caption.42}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Detalle RTL del arbitraje de solicitudes hacia el maestro SCCB/I2C.}}{66}{figure.caption.43}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Detalle RTL de la memoria de cuadro, la ruta UART y los registros de sincronización.}}{66}{figure.caption.44}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Registro de finalización de la síntesis del módulo \texttt {star\_tracker\_top} en Vivado 2025.2.}}{73}{figure.caption.46}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

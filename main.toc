@@ -1,0 +1,116 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Abstract}{1}{section*.9}%
+\contentsline {chapter}{Resumen}{3}{section*.11}%
+\contentsline {chapter}{\numberline {1}Introducción}{5}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Contexto e Identificación de la Problemática}{5}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Estado del arte}{6}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Soluciones comerciales de referencia}{6}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Propuestas académicas y de bajo costo}{7}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Arquitecturas basadas en FPGA y co-diseño hardware/software}{7}{subsection.1.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Validación mediante simulación de escenas estelares}{8}{subsection.1.2.4}%
+\contentsline {subsection}{\numberline {1.2.5}Síntesis crítica y brecha identificada}{9}{subsection.1.2.5}%
+\contentsline {section}{\numberline {1.3}Definición del Problema}{10}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Identificación y Análisis de Variables}{10}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Definición de Requerimientos y Especificaciones}{11}{subsection.1.3.2}%
+\contentsline {subsubsection}{Requerimientos funcionales}{12}{section*.13}%
+\contentsline {subsubsection}{Especificaciones funcionales preliminares}{12}{section*.14}%
+\contentsline {section}{\numberline {1.4}Objetivos}{13}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Objetivo general}{13}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Objetivos específicos}{13}{subsection.1.4.2}%
+\contentsline {section}{\numberline {1.5}Justificación de la Investigación}{13}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Organización del presente documento}{14}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Marco teórico}{15}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Sistemas de Determinación y Control de Actitud (ADCS)}{15}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Star Tracker}{15}{section.2.2}%
+\contentsline {section}{\numberline {2.3}FPGA en Sistemas Embebidos Aeroespaciales}{16}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Sensores CMOS para Captura de Imágenes}{17}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Protocolo I2C/SCCB}{17}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Procesamiento Digital de Imágenes}{18}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Identificación Estelar}{19}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Sistemas Embebidos de Bajo Costo}{19}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Validación Funcional en Entornos Controlados}{20}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Relación con el Desarrollo de la Investigación}{20}{section.2.10}%
+\contentsline {chapter}{\numberline {3}Metodología}{21}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introducción del capítulo}{21}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Enfoque y tipo de investigación}{21}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Modelo metodológico de desarrollo}{22}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Requerimientos y criterios de aceptación}{24}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Procedimiento de desarrollo del prototipo}{25}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Definición y dimensionamiento inicial}{26}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Implementación RTL}{28}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Desarrollo de las etapas de procesamiento estelar}{29}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}Verificación unitaria mediante testbench}{29}{subsection.3.5.4}%
+\contentsline {subsection}{\numberline {3.5.5}Integración progresiva}{30}{subsection.3.5.5}%
+\contentsline {subsection}{\numberline {3.5.6}Síntesis, implementación y generación de bitstream}{30}{subsection.3.5.6}%
+\contentsline {subsection}{\numberline {3.5.7}Verificación física}{30}{subsection.3.5.7}%
+\contentsline {subsection}{\numberline {3.5.8}Validación experimental}{31}{subsection.3.5.8}%
+\contentsline {section}{\numberline {3.6}Estrategia de verificación y validación}{31}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Diseño del entorno de validación experimental}{32}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Métricas de evaluación}{34}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Trazabilidad y reproducibilidad}{36}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Alcances y limitaciones metodológicas}{38}{section.3.10}%
+\contentsline {chapter}{\numberline {4}Implementación y validación del prototipo}{41}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Arquitectura funcional del prototipo}{41}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Arquitectura general del sistema}{42}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Distribución de funciones entre módulos}{43}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Interfaces, formatos de datos y dominios de reloj}{43}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Secuencia general de funcionamiento}{43}{subsection.4.1.4}%
+\contentsline {section}{\numberline {4.2}Implementación del subsistema de adquisición de imagen}{47}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Generación y estabilización de XCLK}{47}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Comunicación SCCB/I2C}{49}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Inicialización y configuración de la cámara OV7670}{52}{subsection.4.2.3}%
+\contentsline {subsubsection}{Inicialización mediante memoria ROM}{52}{section*.33}%
+\contentsline {subsubsection}{Configuración durante la operación}{56}{section*.35}%
+\contentsline {subsection}{\numberline {4.2.4}Captura de la componente de luminancia}{59}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}Control de captura y almacenamiento en BRAM}{60}{subsection.4.2.5}%
+\contentsline {subsection}{\numberline {4.2.6}Formación y transmisión del cuadro mediante UART}{63}{subsection.4.2.6}%
+\contentsline {subsection}{\numberline {4.2.7}Integración del subsistema de adquisición}{64}{subsection.4.2.7}%
+\contentsline {section}{\numberline {4.3}Implementación del procesamiento de imagen estelar}{67}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Preprocesamiento de la imagen}{67}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Detección de estrellas}{67}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Cálculo de centroides}{67}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Identificación estelar y estimación de actitud}{67}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Representación del catálogo o referencias estelares}{67}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Generación de patrones observados}{68}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Comparación e identificación de estrellas}{68}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Obtención de vectores de observación y referencia}{68}{subsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.4.5}Estimación de actitud}{68}{subsection.4.4.5}%
+\contentsline {section}{\numberline {4.5}Integración del prototipo completo}{69}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Arquitectura del módulo superior}{69}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Control y sincronización de la cadena funcional}{69}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Flujo de datos de extremo a extremo}{69}{subsection.4.5.3}%
+\contentsline {subsection}{\numberline {4.5.4}Salidas del prototipo}{69}{subsection.4.5.4}%
+\contentsline {section}{\numberline {4.6}Verificación del diseño RTL}{70}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Verificación unitaria de los módulos}{70}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Verificación de los subsistemas integrados}{72}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}Verificación de la cadena funcional completa}{72}{subsection.4.6.3}%
+\contentsline {section}{\numberline {4.7}Implementación física en FPGA}{72}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Síntesis preliminar del módulo superior}{72}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Selección de la plataforma Nexys A7-100T}{74}{subsection.4.7.2}%
+\contentsline {subsection}{\numberline {4.7.3}Asignación de pines y conexionado del prototipo}{75}{subsection.4.7.3}%
+\contentsline {subsection}{\numberline {4.7.4}Implementación y análisis de temporización}{77}{subsection.4.7.4}%
+\contentsline {subsection}{\numberline {4.7.5}Generación del bitstream}{79}{subsection.4.7.5}%
+\contentsline {section}{\numberline {4.8}Validación experimental del prototipo}{80}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}Montaje experimental y escena estelar simulada}{80}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}Procedimiento de validación}{80}{subsection.4.8.2}%
+\contentsline {subsection}{\numberline {4.8.3}Herramientas auxiliares de recepción y análisis}{80}{subsection.4.8.3}%
+\contentsline {subsection}{\numberline {4.8.4}Validación de la adquisición de imagen}{81}{subsection.4.8.4}%
+\contentsline {subsection}{\numberline {4.8.5}Validación de la detección e identificación estelar}{81}{subsection.4.8.5}%
+\contentsline {subsection}{\numberline {4.8.6}Validación de la estimación de actitud}{81}{subsection.4.8.6}%
+\contentsline {chapter}{\numberline {5}Resultados}{83}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Estado actual de implementación}{83}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Resultados de verificación del módulo SCCB/I2C}{85}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Resultados de inicialización de la cámara OV7670}{86}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Resultados de generación del reloj externo de cámara}{86}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Resultados de captura de luminancia}{87}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Resultados de almacenamiento en memoria}{88}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Resultados de transmisión UART}{89}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Resultados de integración parcial del sistema}{90}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Relación de los resultados con el flujo general de la tesis}{91}{section.5.9}%
+\contentsline {section}{\numberline {5.10}Análisis preliminar de avance por objetivos específicos}{91}{section.5.10}%
+\contentsline {section}{\numberline {5.11}Limitaciones actuales}{92}{section.5.11}%
+\contentsline {section}{\numberline {5.12}Síntesis del capítulo}{93}{section.5.12}%
+\contentsline {chapter}{\numberline {6}Conclusiones y trabajos futuros}{95}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Conclusiones}{95}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Trabajos futuros}{97}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Cierre del avance}{98}{section.6.3}%
