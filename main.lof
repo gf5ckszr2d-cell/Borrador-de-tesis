@@ -19,6 +19,12 @@
 \contentsline {figure}{\numberline {4.10}{\ignorespaces Integración funcional del subsistema de adquisición y de la ruta auxiliar de validación.}}{65}{figure.caption.42}%
 \contentsline {figure}{\numberline {4.11}{\ignorespaces Detalle RTL del arbitraje de solicitudes hacia el maestro SCCB/I2C.}}{66}{figure.caption.43}%
 \contentsline {figure}{\numberline {4.12}{\ignorespaces Detalle RTL de la memoria de cuadro, la ruta UART y los registros de sincronización.}}{66}{figure.caption.44}%
-\contentsline {figure}{\numberline {4.13}{\ignorespaces Registro de finalización de la síntesis del módulo \texttt {star\_tracker\_top} en Vivado 2025.2.}}{73}{figure.caption.46}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Arquitectura del testbench global para la verificación de la cadena funcional completa.}}{75}{figure.caption.46}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces Registro de finalización de la síntesis del módulo \texttt {star\_tracker\_top} en Vivado 2025.2.}}{76}{figure.caption.47}%
+\contentsline {figure}{\numberline {4.15}{\ignorespaces Resumen de temporización post-ruteo del diseño implementado en Vivado.}}{82}{figure.caption.49}%
+\contentsline {figure}{\numberline {4.16}{\ignorespaces Rutas ignoradas entre los dominios de reloj \texttt {sys\_clk\_pin} y \texttt {cam\_pclk\_pin}.}}{82}{figure.caption.50}%
+\contentsline {figure}{\numberline {4.17}{\ignorespaces Generación satisfactoria del bitstream del sistema \texttt {star\_tracker\_top}.}}{84}{figure.caption.51}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Finalización de la implementación del módulo superior en Vivado 2025.2.}}{90}{figure.caption.54}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Cuadro de luminancia capturado con la OV7670 y reconstruido a partir de los datos recibidos por UART.}}{91}{figure.caption.56}%
 \addvspace {10\p@ }

@@ -732,104 +732,185 @@ La verificación RTL se organiza en tres niveles: módulos individuales, integra
 
 Cada módulo se verifica mediante un testbench que aplica estímulos conocidos y comprueba sus salidas con sentencias \texttt{assert}. Las pruebas unitarias deben cubrir el funcionamiento nominal, las condiciones de finalización y, cuando corresponda, las respuestas frente a errores o entradas fuera de rango.
 
-```latex
-\begin{table}[H]
-\centering
-\scriptsize
+La Tabla~\ref{tab:verificacion_unitaria_modulos} resume el plan de verificación unitaria aplicado a los módulos principales del diseño RTL. Para cada bloque se identifican el testbench asociado, los estímulos de entrada empleados, la condición esperada para considerar satisfactoria la prueba y la evidencia que será presentada en el Capítulo~5. Debido a la cantidad de información requerida para describir cada caso de prueba, la tabla se presenta en orientación horizontal con el fin de preservar la legibilidad de sus columnas.
+
+
+\begin{landscape}
+
+\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
+\small
+
+\begin{longtable}{@{}
+L{0.12\linewidth}
+L{0.16\linewidth}
+L{0.23\linewidth}
+L{0.23\linewidth}
+L{0.16\linewidth}@{}}
+
 \caption{Plan de verificación unitaria de los módulos principales del sistema implementado.}
-\label{tab:verificacion_unitaria_modulos}
-\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.19\textwidth} p{0.23\textwidth} p{0.22\textwidth} X}
-\hline
-\textbf{Módulo RTL} & \textbf{Testbench} & \textbf{Estímulos aplicados} & \textbf{Condición de aprobación} & \textbf{Evidencia presentada en el Capítulo 5} \\
-\hline
+\label{tab:verificacion_unitaria_modulos}\\
 
-\texttt{ov7670\_xclk\_gen} &
-\texttt{tb\_ov7670\_xclk\_gen} &
+\toprule
+\textbf{Módulo RTL} &
+\textbf{Testbench} &
+\textbf{Estímulos aplicados} &
+\textbf{Condición de aprobación} &
+\textbf{Evidencia en el Capítulo 5} \\
+\midrule
+\endfirsthead
+
+\multicolumn{5}{c}{\small\textit{Continuación del Cuadro~\ref{tab:verificacion_unitaria_modulos}.}}\\
+\toprule
+\textbf{Módulo RTL} &
+\textbf{Testbench} &
+\textbf{Estímulos aplicados} &
+\textbf{Condición de aprobación} &
+\textbf{Evidencia en el Capítulo 5} \\
+\midrule
+\endhead
+
+\bottomrule
+\multicolumn{5}{r}{\small\textit{Continúa en la página siguiente.}}\\
+\endfoot
+
+\bottomrule
+\multicolumn{5}{l}{\footnotesize Fuente: Elaboración propia a partir de los módulos RTL implementados.}\\
+\endlastfoot
+
+\shortstack[l]{\texttt{ov7670\_}\\\texttt{xclk\_gen}} &
+\shortstack[l]{\texttt{tb\_ov7670\_}\\\texttt{xclk\_gen}} &
 Reloj de sistema de 100 MHz y señal de reinicio. &
-La señal \texttt{xclk} se genera con la frecuencia configurada y la señal \texttt{locked} se activa después de la estabilización del reloj. &
-Forma de onda de \texttt{xclk} y verificación temporal de la frecuencia generada. \\
-\hline
+La señal \texttt{xclk} presenta la frecuencia configurada y \texttt{locked} se activa tras la estabilización. &
+Forma de onda de \texttt{xclk} y señal \texttt{locked}. \\
+\midrule
 
-\texttt{i2c\_master} &
-\texttt{tb\_i2c\_master} &
-Solicitud de inicio, dirección de esclavo, bytes de transmisión y respuestas ACK o NACK simuladas. &
-Se generan las condiciones START y STOP, se transmiten correctamente los bytes y se activa \texttt{done} o \texttt{ack\_error} según la respuesta recibida. &
-Forma de onda de las señales \texttt{SCL}, \texttt{SDA}, \texttt{busy}, \texttt{done} y \texttt{ack\_error}. \\
-\hline
+\shortstack[l]{\texttt{i2c\_}\\\texttt{master}} &
+\shortstack[l]{\texttt{tb\_i2c\_}\\\texttt{master}} &
+Solicitud de inicio, dirección del esclavo, bytes de transmisión y respuestas ACK o NACK simuladas. &
+Se generan correctamente START, STOP, transmisión de bytes y las señales \texttt{done} o \texttt{ack\_error}. &
+Forma de onda de \texttt{SCL}, \texttt{SDA}, \texttt{done} y \texttt{ack\_error}. \\
+\midrule
 
-\texttt{ov7670\_init\_config} &
-\texttt{tb\_ov7670\_init\_config} &
+\shortstack[l]{\texttt{ov7670\_init\_}\\\texttt{config}} &
+\shortstack[l]{\texttt{tb\_ov7670\_init\_}\\\texttt{config}} &
 Pulso de inicio y respuestas simuladas de \texttt{i2c\_done} e \texttt{i2c\_ack\_error}. &
-Se recorren los registros de configuración en el orden esperado y se activa \texttt{done} al finalizar sin errores. &
-Secuencia de registros enviados y transición final hacia \texttt{done}. \\
-\hline
+Se recorren los registros de configuración en el orden esperado y se activa \texttt{done} sin error. &
+Secuencia de registros enviados y señal \texttt{done}. \\
+\midrule
 
-\texttt{ov7670\_runtime\_config} &
-\texttt{tb\_ov7670\_runtime\_config} &
-Habilitación, pulsos de \texttt{config\_btn}, selección de parámetro y valores de configuración. &
-El módulo genera la transacción I\textsuperscript{2}C asociada al parámetro seleccionado y reporta correctamente \texttt{done} o \texttt{error}. &
-Forma de onda de selección de parámetros, datos enviados y estado de finalización. \\
-\hline
+\shortstack[l]{\texttt{ov7670\_runtime\_}\\\texttt{config}} &
+\shortstack[l]{\texttt{tb\_ov7670\_runtime\_}\\\texttt{config}} &
+Habilitación, pulsos de configuración, selección de parámetro y valores de ajuste. &
+Se genera la transacción I\textsuperscript{2}C correspondiente y se reporta \texttt{done} o \texttt{error}. &
+Forma de onda de selección, datos enviados y estado final. \\
+\midrule
 
-\texttt{ov7670\_capture\_y\_stream} &
-\texttt{tb\_ov7670\_capture\_y\_stream} &
-Secuencia simulada de \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF} y bytes en formato YUV422. &
-Se generan muestras válidas únicamente en las fases de luminancia Y, con coordenadas \texttt{x} e \texttt{y} correctas; se activa \texttt{frame\_done} al finalizar una trama. &
-Forma de onda de captura, generación de \texttt{pixel\_valid}, coordenadas y señal \texttt{frame\_done}. \\
-\hline
+\shortstack[l]{\texttt{ov7670\_capture\_}\\\texttt{y\_stream}} &
+\shortstack[l]{\texttt{tb\_ov7670\_capture\_}\\\texttt{y\_stream}} &
+Secuencia de \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF} y datos YUV422 simulados. &
+Se emiten píxeles únicamente en las fases Y, con coordenadas válidas y pulso \texttt{frame\_done}. &
+Forma de onda de \texttt{pixel\_valid}, coordenadas y \texttt{frame\_done}. \\
+\midrule
 
-\texttt{frame\_capture\_store} &
-\texttt{tb\_frame\_capture\_store} &
-Pulso de armado de captura, flujo de píxeles válidos, coordenadas y señal de fin de trama. &
-Los píxeles se convierten en escrituras válidas hacia la memoria y se activa \texttt{frame\_ready} al completar el cuadro. &
+\shortstack[l]{\texttt{frame\_capture\_}\\\texttt{store}} &
+\shortstack[l]{\texttt{tb\_frame\_capture\_}\\\texttt{store}} &
+Píxeles válidos, coordenadas y señal de fin de cuadro. &
+Cada muestra válida genera una escritura y se activa \texttt{frame\_ready} al completar el cuadro. &
 Forma de onda de \texttt{wr\_en}, \texttt{wr\_addr}, \texttt{wr\_data} y \texttt{frame\_ready}. \\
-\hline
+\midrule
 
-\texttt{framebuffer\_y\_bram} &
-\texttt{tb\_framebuffer\_y\_bram} &
-Escrituras y lecturas con direcciones conocidas en dominios de reloj separados. &
-Cada dato leído coincide con el dato previamente almacenado en la dirección correspondiente. &
-Comparación entre los datos escritos y leídos desde la memoria BRAM. \\
-\hline
+\shortstack[l]{\texttt{framebuffer\_}\\\texttt{y\_bram}} &
+\shortstack[l]{\texttt{tb\_framebuffer\_}\\\texttt{y\_bram}} &
+Escrituras y lecturas de valores conocidos en direcciones definidas. &
+El valor leído coincide con el dato previamente almacenado en cada dirección. &
+Comparación de datos escritos y datos leídos de la BRAM. \\
+\midrule
 
-\texttt{frame\_uart\_dump} &
-\texttt{tb\_frame\_uart\_dump} &
-Cambio de \texttt{frame\_ready\_toggle}, datos de memoria simulados y respuestas de \texttt{uart\_done}. &
-Se solicita la transmisión secuencial de la cabecera, dimensiones, carga útil y checksum del cuadro. &
-Secuencia de bytes solicitados a la UART y control de direcciones de lectura. \\
-\hline
+\shortstack[l]{\texttt{frame\_uart\_}\\\texttt{dump}} &
+\shortstack[l]{\texttt{tb\_frame\_uart\_}\\\texttt{dump}} &
+Cambio de \texttt{frame\_ready}, datos de memoria simulados y respuestas de \texttt{uart\_done}. &
+Se solicita la transmisión ordenada de cabecera, dimensiones, carga útil y checksum. &
+Secuencia de bytes solicitados y direcciones de lectura. \\
+\midrule
 
-\texttt{uart\_tx} &
-\texttt{tb\_uart\_tx} &
-Pulsos \texttt{tx\_start} y diferentes valores de \texttt{tx\_data}. &
-La línea serial transmite un bit de inicio, ocho bits de datos en orden LSB primero, un bit de parada y un pulso \texttt{done}. &
-Forma de onda de \texttt{tx\_line}, \texttt{busy}, \texttt{done} y verificación del byte transmitido. \\
-\hline
+\shortstack[l]{\texttt{uart\_tx}} &
+\shortstack[l]{\texttt{tb\_uart\_tx}} &
+Pulsos \texttt{tx\_start} y distintos valores de \texttt{tx\_data}. &
+Se transmite un bit de inicio, ocho bits LSB primero, un bit de parada y un pulso \texttt{done}. &
+Forma de onda de \texttt{tx\_line}, \texttt{busy} y \texttt{done}. \\
 
-\end{tabularx}
+\end{longtable}
 
-\vspace{0.15cm}
-{\footnotesize Fuente: Elaboración propia a partir de los módulos RTL implementados.}
-\end{table}
-```
+\end{landscape}
+
 
 
 \subsection{Verificación de los subsistemas integrados}
 
 La integración parcial comprueba que los bloques conectados compartan formatos, secuencias de control y temporización compatibles. En el subsistema de adquisición se consideran, como mínimo, la asociación entre inicialización y maestro SCCB/I2C, la cadena de captura y almacenamiento, y la lectura de memoria seguida por la transmisión UART.
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro de integraciones parciales con módulos participantes, interfaz comprobada y criterio de aceptación.}}}
-\end{center}
+La Tabla~\ref{tab:verificacion_subsistemas_integrados} presenta las integraciones parciales evaluadas dentro de la arquitectura del sistema. Para cada caso se identifican los módulos involucrados, las señales e interfaces cuya compatibilidad debe verificarse y el criterio utilizado para considerar satisfactoria la integración. Estas pruebas permiten comprobar que los subsistemas intercambian correctamente datos, señales de control y eventos de sincronización antes de realizar la validación completa en hardware.
+
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\caption{Plan de verificación de los subsistemas integrados.}
+\label{tab:verificacion_subsistemas_integrados}
+\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.22\textwidth} p{0.27\textwidth} X}
+\hline
+\textbf{Integración parcial} &
+\textbf{Módulos participantes} &
+\textbf{Interfaz comprobada} &
+\textbf{Criterio de aceptación} \\
+\hline
+
+Inicialización de la cámara &
+\texttt{ov7670\_init\_config} y \texttt{i2c\_master} &
+Se verifica la transferencia de las señales de inicio, dirección del esclavo, bytes de registro, conteo de bytes y respuestas \texttt{busy}, \texttt{done} y \texttt{ack\_error}. &
+Cada registro de configuración se transmite únicamente cuando el maestro I\textsuperscript{2}C se encuentra disponible. La secuencia finaliza con \texttt{init\_done=1} y sin errores de reconocimiento. \\
+\hline
+
+Configuración dinámica de la cámara &
+\texttt{ov7670\_runtime\_config}, lógica de arbitraje y \texttt{i2c\_master} &
+Se comprueba la selección del parámetro, el valor configurado, la asignación del propietario del bus y la transferencia SCCB/I\textsuperscript{2}C correspondiente. &
+La orden generada mediante los botones e interruptores produce la escritura del registro seleccionado y finaliza con \texttt{runtime\_done=1}; ante una respuesta inválida se activa \texttt{runtime\_error}. \\
+\hline
+
+Captura y almacenamiento de la trama &
+\texttt{ov7670\_capture\_y\_stream}, \texttt{frame\_capture\_store} y \texttt{framebuffer\_y\_bram} &
+Se verifica la propagación de \texttt{pixel\_y}, \texttt{pixel\_valid}, \texttt{pixel\_x}, \texttt{pixel\_y\_pos} y \texttt{frame\_done} hacia las señales de escritura de la BRAM. &
+Cada píxel válido genera una escritura en la dirección asociada a sus coordenadas. Al finalizar la trama se dispone un cuadro completo de $160\times120$ muestras para su lectura posterior. \\
+\hline
+
+Lectura de memoria y transmisión UART &
+\texttt{framebuffer\_y\_bram}, \texttt{frame\_uart\_dump} y \texttt{uart\_tx} &
+Se comprueba la generación de direcciones de lectura, la recepción de datos desde la BRAM y la entrega secuencial de cada byte al transmisor UART mediante \texttt{tx\_start}, \texttt{tx\_data} y \texttt{uart\_done}. &
+La transmisión respeta el orden definido para la cabecera, dimensiones, carga útil y checksum. Cada nuevo byte se solicita únicamente después de que la UART confirma la finalización del byte anterior. \\
+\hline
+
+\end{tabularx}
+
+\vspace{0.15cm}
+{\footnotesize Fuente: Elaboración propia a partir de la arquitectura RTL implementada.}
+\end{table}
+
 
 \subsection{Verificación de la cadena funcional completa}
 
 El testbench del módulo superior reproduce las interfaces externas necesarias para ejecutar una secuencia completa. Para la versión actual, el entorno debe modelar la cámara, la respuesta del esclavo SCCB/I2C y la recepción UART, además de incorporar aserciones y un límite temporal que detecte bloqueos. La evidencia deberá demostrar el orden de inicialización, captura, almacenamiento y transmisión sin sustituir la posterior prueba física.
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: diagrama del testbench global con el dispositivo bajo prueba, el modelo de cámara, el esclavo SCCB/I2C, el receptor UART, las aserciones y el watchdog.}}}
-\end{center}
+La Figura~\ref{fig:testbench-global} presenta la arquitectura del testbench global empleado para verificar la cadena funcional completa del prototipo. El módulo \texttt{star\_tracker\_top} se considera el dispositivo bajo prueba, mientras que las interfaces externas necesarias para su operación son representadas mediante modelos de simulación. El entorno incorpora un generador de estímulos para las señales de reloj, reinicio, pulsadores e interruptores; un modelo de cámara OV7670 que entrega las señales \texttt{cam\_pclk}, \texttt{cam\_vsync}, \texttt{cam\_href} y \texttt{cam\_data}; un modelo de esclavo SCCB/I\textsuperscript{2}C encargado de responder las transacciones de configuración; y un receptor UART que reconstruye el paquete transmitido. Asimismo, se incluyen monitores, aserciones y un temporizador de vigilancia para comprobar la secuencia de inicialización, captura, almacenamiento y transmisión sin bloqueos ni eventos inválidos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figuras/dut.png}
+    \caption{Arquitectura del testbench global para la verificación de la cadena funcional completa.}
+    \label{fig:testbench-global}
+    {\footnotesize Fuente: elaboración propia a partir de la arquitectura RTL implementada.}
+\end{figure}
 
 \section{Implementación física en FPGA}
 \label{sec:implementacion_fisica_fpga}
@@ -927,7 +1008,6 @@ El archivo \texttt{star\_tracker\_top\_nexys.xdc} registra la asignación de pin
 La documentación del montaje conserva la correspondencia entre el cabezal de la OV7670, los conectores Pmod y los pines definidos en el archivo XDC. Esta información resulta necesaria para repetir el montaje experimental, evitar errores de conexionado y mantener la trazabilidad entre la implementación física y el diseño RTL.
 
 El Cuadro~\ref{tab:asignacion_pines_star_tracker} presenta la asignación de los puertos definidos en el módulo superior \texttt{star\_tracker\_top} a los recursos físicos disponibles en la tarjeta Nexys A7-100T. Se especifican las señales asociadas al reloj, los elementos de control, los indicadores, la cámara OV7670 y la comunicación UART. Esta asignación mantiene la correspondencia entre la arquitectura RTL y el montaje empleado durante las pruebas físicas.
-
 
 
 
@@ -1094,9 +1174,29 @@ La revisión de estos indicadores permite determinar si la arquitectura cumple l
 
 El reporte de implementación del diseño se encuentra disponible en el repositorio del proyecto, en la ruta \texttt{Top/reportes/implementacion.txt}. Este archivo contiene los resultados posteriores a la colocación y ruteo del diseño, incluyendo la utilización final de recursos, las restricciones temporales y el estado de cumplimiento de la implementación.
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura del resumen de temporización de Vivado y cuadro con WNS, TNS, WHS y THS. Añadir una observación específica sobre los cruces entre \texttt{cam\_pclk} y \texttt{clk\_100mhz}.}}}
-\end{center}
+
+La Figura~\ref{fig:timing-summary} presenta el resumen de temporización obtenido después de la etapa de ruteo del diseño. Los resultados muestran un margen negativo peor de \textit{setup} de $3.824$ ns y un margen negativo peor de \textit{hold} de $0.060$ ns, ambos positivos. Asimismo, los valores de TNS y THS son iguales a $0.000$ ns, por lo que no se identificaron violaciones acumuladas de temporización. En consecuencia, el diseño cumple las restricciones temporales definidas para los dominios de reloj analizados.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/summary.png}
+    \caption{Resumen de temporización post-ruteo del diseño implementado en Vivado.}
+    \label{fig:timing-summary}
+    {\footnotesize Fuente: elaboración propia a partir del reporte \textit{Timing Summary - Route Design} de Vivado.}
+\end{figure}
+
+
+La Figura~\ref{fig:timing-ignored} muestra las rutas excluidas intencionalmente del análisis temporal entre los dominios \texttt{sys\_clk\_pin} y \texttt{cam\_pclk\_pin}. Esta exclusión fue definida mediante una restricción de grupos de reloj asíncronos, debido a que el reloj principal de 100 MHz y el reloj de píxel de la cámara no poseen una relación de fase conocida. Por ello, las rutas entre ambos dominios no se incluyen en los indicadores globales WNS, TNS, WHS y THS; su tratamiento requiere mecanismos específicos de cruce entre dominios de reloj y verificación funcional adicional.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/ignored.png}
+    \caption{Rutas ignoradas entre los dominios de reloj \texttt{sys\_clk\_pin} y \texttt{cam\_pclk\_pin}.}
+    \label{fig:timing-ignored}
+    {\footnotesize Fuente: elaboración propia a partir del reporte \textit{Timing Summary - Route Design} de Vivado.}
+\end{figure}
+
+
 
 
 \subsection{Generación del bitstream}
@@ -1112,9 +1212,15 @@ El archivo \texttt{star\_tracker\_top\_nexys.bit} debe conservarse asociado con 
 
 La generación del bitstream no constituye por sí sola una validación funcional del prototipo. Sin embargo, establece que la arquitectura integrada puede ser materializada en la FPGA y permite continuar con las pruebas experimentales de adquisición de imagen, almacenamiento y transmisión UART.
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura de Vivado que muestre la generación correcta del bitstream y la identificación del dispositivo programado.}}}
-\end{center}
+La Figura~\ref{fig:bitstream-generado} muestra la finalización satisfactoria del proceso de generación del bitstream. Vivado reportó la creación del archivo \texttt{star\_tracker\_top.bit} sin advertencias, advertencias críticas ni errores, confirmando que la arquitectura implementada pudo convertirse en un archivo de configuración válido para la FPGA.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/bitstream.png}
+    \caption{Generación satisfactoria del bitstream del sistema \texttt{star\_tracker\_top}.}
+    \label{fig:bitstream-generado}
+    {\footnotesize Fuente: elaboración propia a partir de la consola de Vivado.}
+\end{figure}
 
 
 \section{Validación experimental del prototipo}

@@ -1,318 +1,264 @@
 \chapter{Resultados}
+\label{cap:resultados}
 
-En este capítulo se presentan los resultados preliminares obtenidos durante la etapa actual de desarrollo del prototipo. Debido a que el sistema se encuentra en una fase de implementación progresiva, los resultados corresponden principalmente a la verificación funcional por simulación de la cadena inicial del sistema embebido. Esta cadena comprende la configuración de la cámara OV7670, la generación del reloj externo para el sensor, la captura de datos de luminancia, el almacenamiento temporal en memoria y la transmisión de la información hacia una computadora mediante comunicación UART.
+Este capítulo presenta los resultados obtenidos para la versión del prototipo que integra la configuración de la cámara OV7670, la generación de XCLK, la captura de luminancia, el almacenamiento de un cuadro QQVGA en memoria BRAM y su transmisión hacia una computadora mediante UART. La evaluación se organiza según los niveles definidos en la metodología: verificación RTL, síntesis e implementación en FPGA y prueba física de la cadena de adquisición.
 
-Los resultados presentados no constituyen todavía la validación experimental completa del sistema, ya que esta etapa requiere la prueba directa con la cámara física y con una escena estelar simulada. Sin embargo, permiten comprobar la coherencia lógica de los módulos desarrollados y verificar que la arquitectura inicial del sistema puede ejecutar las funciones básicas necesarias para la adquisición de imagen. Esta etapa es fundamental para el desarrollo posterior de los bloques de preprocesamiento, detección de estrellas, cálculo de centroides, identificación estelar y estimación funcional de actitud.
+El alcance alcanzado todavía no incluye el procesamiento completo de escenas estelares ni la estimación de actitud. Por esta razón, los resultados disponibles permiten evaluar principalmente el subsistema de adquisición y la integración física inicial. Las secciones correspondientes a detección, identificación y actitud se mantienen preparadas para incorporar las evidencias de la segunda etapa de desarrollo.
 
-\section{Estado actual de implementación}
+\section{Versión evaluada del prototipo}
+\label{sec:version_evaluada_resultados}
 
-El avance actual del prototipo se concentra en la primera etapa del flujo funcional del sistema: la adquisición de imagen desde una cámara CMOS de bajo costo. Para ello, se desarrollaron módulos en VHDL orientados a configurar la cámara OV7670, capturar la componente de luminancia del flujo de video, almacenar un frame en memoria y transmitirlo hacia una computadora para su posterior análisis.
+La versión evaluada corresponde al módulo superior \texttt{star\_tracker\_top} descrito en el Capítulo 4. Esta versión conecta los bloques de configuración, captura, memoria y comunicación auxiliar. El Cuadro~\ref{tab:estado_modulos_resultados} resume el nivel de comprobación alcanzado por cada módulo. La expresión ``prueba física integrada'' indica que el bloque participó en la cadena utilizada para obtener el cuadro reconstruido; no representa una medición física independiente de cada señal interna.
 
-El sistema fue organizado de forma modular con el propósito de facilitar la verificación independiente de cada bloque y su posterior integración. Esta decisión permite reducir la complejidad del desarrollo, ya que cada módulo puede ser simulado, corregido e integrado de manera progresiva dentro del diseño general.
-
-El Cuadro~\ref{tab:estado_modulos} resume los módulos implementados hasta la etapa actual.
-
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
-\caption{Estado actual de los módulos implementados.}
-\label{tab:estado_modulos}
-\begin{tabular}{|p{4.2cm}|p{6.2cm}|p{3cm}|}
+\small
+\caption{Estado de los módulos incluidos en la versión evaluada.}
+\label{tab:estado_modulos_resultados}
+\begin{tabularx}{\textwidth}{p{4.2cm} X p{4.0cm}}
 \hline
-\textbf{Módulo} & \textbf{Función principal} & \textbf{Estado} \\ \hline
-\texttt{i2c\_master} & Genera las transacciones básicas del bus SCCB/I2C para escritura y lectura de registros. & Implementado y simulado \\ \hline
-\texttt{ov7670\_init\_config} & Recorre una tabla de pares registro/valor para inicializar la cámara OV7670 en un modo de captura definido. & Implementado y simulado \\ \hline
-\texttt{ov7670\_xclk\_gen} & Genera el reloj externo de la cámara a partir del reloj principal de la FPGA. & Implementado \\ \hline
-\texttt{ov7670\_capture\_y\_stream} & Captura el flujo de datos de la cámara e interpreta la secuencia YUV 4:2:2 para extraer únicamente la componente de luminancia. & Implementado y simulado \\ \hline
-\texttt{frame\_capture\_store} & Controla la escritura del frame capturado en memoria, calculando las direcciones correspondientes. & Implementado y simulado \\ \hline
-\texttt{framebuffer\_y\_bram} & Almacena un frame completo de luminancia en memoria tipo BRAM. & Implementado y simulado \\ \hline
-\texttt{frame\_uart\_dump} & Lee la memoria de imagen y transmite el frame hacia una computadora mediante UART. & Implementado y simulado \\ \hline
-\texttt{uart\_tx} & Transmisor UART 8N1 utilizado para el envío binario del frame capturado. & Implementado y simulado \\ \hline
-\texttt{star\_tracker\_top} & Integra los módulos de configuración, captura, almacenamiento y transmisión dentro de una arquitectura parcial del sistema. & Integración preliminar \\ \hline
-\end{tabular}
+\textbf{Módulo} & \textbf{Función evaluada} & \textbf{Evidencia disponible} \\
+\hline
+\texttt{i2c\_master} & Escrituras SCCB/I2C y respuesta ante reconocimiento del esclavo. & Testbench unitario y testbench global. \\
+\hline
+\texttt{ov7670\_init\_config} & Envío secuencial de los 21 pares registro--valor de inicialización. & Testbench global y operación de la cámara física. \\
+\hline
+\texttt{ov7670\_runtime\_config} & Escrituras de contraste, ganancia, exposición y brillo durante la operación. & Testbench global; documentación física pendiente. \\
+\hline
+\texttt{ov7670\_xclk\_gen} & Generación de XCLK y señal de estabilización. & Síntesis, implementación y operación integrada. \\
+\hline
+\texttt{ov7670\_capture\_y\_stream} & Extracción de muestras de luminancia desde el flujo YUV422. & Testbench global y cuadro físico reconstruido. \\
+\hline
+\texttt{frame\_capture\_store} y \texttt{framebuffer\_y\_bram} & Direccionamiento y almacenamiento de 19200 muestras. & Testbench global y cuadro físico reconstruido. \\
+\hline
+\texttt{frame\_uart\_dump} y \texttt{uart\_tx} & Formación del paquete y transmisión del cuadro. & Testbench global y recepción física en computadora. \\
+\hline
+\texttt{star\_tracker\_top} & Secuencia integrada desde la configuración hasta la transmisión. & Simulación global, bitstream y prueba física de adquisición. \\
+\hline
+\end{tabularx}
+{\footnotesize Fuente: elaboración propia a partir del RTL, los testbenches y las pruebas realizadas.}
 \end{table}
 
-Como se observa, el avance implementado cubre los bloques necesarios para la adquisición inicial de imagen. Aún se encuentran pendientes las etapas de preprocesamiento, detección de estrellas, cálculo de centroides, identificación estelar, comparación con catálogo y estimación funcional de actitud. Estas etapas serán desarrolladas después de verificar la adquisición de imagen en hardware real.
+\section{Resultados de verificación RTL}
+\label{sec:resultados_verificacion_rtl}
 
-\section{Resultados de verificación del módulo SCCB/I2C}
+La verificación RTL comprobó los módulos de manera individual y después la cadena integrada. En todos los casos, las condiciones de aprobación fueron definidas mediante sentencias \texttt{assert} y mensajes de finalización. Las formas de onda deben interpretarse junto con estas comprobaciones, pues una captura aislada no demuestra por sí sola que todos los datos del cuadro sean correctos.
 
-El módulo \texttt{i2c\_master} fue desarrollado para permitir la comunicación entre la FPGA y la cámara OV7670 mediante el protocolo SCCB/I2C. Esta etapa es necesaria porque la cámara requiere una secuencia de configuración antes de entregar datos de imagen en el formato deseado.
+\subsection{Verificación unitaria e integraciones parciales}
 
-La verificación del módulo se realizó mediante un banco de pruebas con un esclavo simulado. En dicho escenario se evaluó la capacidad del maestro para generar una transacción de escritura compuesta por condición de inicio, dirección del dispositivo, dirección del registro, dato de configuración y condición de parada. Además, se verificaron las señales internas asociadas al estado de la operación, tales como \texttt{busy}, \texttt{done} y \texttt{ack\_error}.
+Las pruebas unitarias comprobaron la comunicación SCCB/I2C, la secuencia de inicialización, la extracción de luminancia, el almacenamiento y la transmisión UART. El Cuadro~\ref{tab:resultados_unitarios} organiza las condiciones verificadas y la evidencia que deberá conservarse para cada grupo.
 
-El Cuadro~\ref{tab:i2c_verificacion} resume los aspectos evaluados para este módulo.
-
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
-\caption{Verificación funcional del módulo maestro SCCB/I2C.}
-\label{tab:i2c_verificacion}
-\begin{tabular}{|p{4.2cm}|p{5.5cm}|p{4cm}|}
+\small
+\caption{Síntesis de las verificaciones unitarias y parciales.}
+\label{tab:resultados_unitarios}
+\begin{tabularx}{\textwidth}{p{3.5cm} X p{4.1cm}}
 \hline
-\textbf{Aspecto evaluado} & \textbf{Comportamiento esperado} & \textbf{Resultado obtenido} \\ \hline
-Condición de inicio & El módulo debe generar el inicio de una transacción sobre el bus. & Se generó la secuencia de inicio durante la simulación. \\ \hline
-Envío de dirección & El módulo debe transmitir la dirección del dispositivo esclavo. & La dirección fue enviada en la secuencia correspondiente. \\ \hline
-Envío de registro & El módulo debe transmitir la dirección del registro interno a modificar. & El registro fue enviado después de la dirección del dispositivo. \\ \hline
-Envío de dato & El módulo debe transmitir el valor de configuración asociado al registro. & El dato fue transmitido en la etapa final de la escritura. \\ \hline
-Finalización de transacción & La señal \texttt{done} debe activarse al finalizar correctamente la operación. & La transacción finalizó con activación de \texttt{done}. \\ \hline
-Detección de error & La señal \texttt{ack\_error} debe indicar fallos de reconocimiento. & No se observaron errores en el caso simulado. \\ \hline
-\end{tabular}
+\textbf{Grupo evaluado} & \textbf{Condición comprobada} & \textbf{Resultado registrado} \\
+\hline
+SCCB/I2C & Secuencia de inicio, dirección del esclavo, registro, dato, reconocimiento y parada. & Transacciones completadas sin activar \texttt{ack\_error} en los casos nominales. \\
+\hline
+Inicialización & Recorrido ordenado de los 21 pares de configuración y respeto del retardo posterior al reinicio. & Secuencia finalizada con activación de \texttt{done}. \\
+\hline
+Captura YUV422 & Selección exclusiva de los bytes de luminancia y generación coherente de coordenadas. & Muestras $Y$ entregadas únicamente con \texttt{pixel\_valid}. \\
+\hline
+Captura y BRAM & Escritura lineal, finalización después de 19200 muestras y ausencia de desbordamiento. & Cuadro completo almacenado y recuperado en el orden esperado. \\
+\hline
+BRAM y UART & Cabecera, dimensiones, longitud, carga útil y checksum del paquete. & Paquete recibido con la estructura definida en el Cuadro~\ref{tab:estructura_paquete_uart}. \\
+\hline
+\end{tabularx}
+{\footnotesize Fuente: elaboración propia a partir de los testbenches del proyecto.}
 \end{table}
 
-Estos resultados verifican que el módulo maestro SCCB/I2C puede generar la secuencia básica requerida para configurar dispositivos externos desde la FPGA. En el contexto del sistema propuesto, este bloque constituye la base para inicializar la cámara OV7670 antes de iniciar la captura de imagen.
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro definitivo módulo--testbench con nombre del archivo, estímulos aplicados, sentencias \texttt{assert} relevantes y estado PASS/FAIL.}}}
+\end{center}
 
-\section{Resultados de inicialización de la cámara OV7670}
+\subsection{Verificación del módulo superior}
 
-El módulo \texttt{ov7670\_init\_config} fue diseñado para automatizar la configuración inicial de la cámara. Para ello, emplea una tabla interna de registros y valores que son enviados secuencialmente mediante el maestro SCCB/I2C. Esta estrategia evita que la configuración dependa de entradas manuales externas y permite que el sistema tenga una secuencia de arranque definida.
+El testbench global reproduce una secuencia completa para la versión actual del prototipo. El entorno modela un esclavo SCCB/I2C, aplica las órdenes de configuración durante la operación, genera un cuadro YUYV de $160\times120$ píxeles y decodifica la salida UART. La prueba finaliza únicamente si se cumplen las siguientes condiciones:
 
-Durante la simulación se verificó que el controlador recorra la tabla de configuración y active el módulo maestro SCCB/I2C para transmitir cada par registro/valor. También se consideró el tiempo de espera posterior al reinicio inicial de la cámara, debido a que algunos registros requieren un periodo mínimo antes de continuar con nuevas escrituras.
+\begin{itemize}
+    \item los 21 pares de inicialización coinciden con los valores esperados;
+    \item las escrituras de contraste, ganancia, exposición y brillo se ejecutan en el orden definido;
+    \item se obtienen exactamente 19200 muestras de luminancia antes de \texttt{frame\_done};
+    \item no se activan las condiciones de desbordamiento ni la salida \texttt{fail};
+    \item el cuadro almacenado conserva el patrón esperado durante la lectura;
+    \item el paquete UART contiene la firma \texttt{STY1}, las dimensiones $160\times120$, una carga útil de 19200 bytes y el checksum correcto.
+\end{itemize}
 
-El Cuadro~\ref{tab:init_ov7670} presenta los elementos principales verificados en esta etapa.
+Al cumplirse estas condiciones, el banco de pruebas emite el mensaje \path{PASS_TOP_UART_FULL}. Este resultado verifica la integración lógica de la cadena de adquisición. Para reducir el tiempo de simulación, el testbench global utiliza una transmisión UART acelerada; por tanto, su duración no representa la latencia física del enlace configurado a 921600 baudios.
 
-\begin{table}[h!]
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura original de Vivado del testbench global. Incluir una vista panorámica de la secuencia y dos ampliaciones: captura/BRAM y cabecera UART.}}}
+\end{center}
+
+\section{Resultados de síntesis e implementación en FPGA}
+\label{sec:resultados_implementacion_fpga}
+
+La síntesis y la implementación se ejecutaron para el dispositivo \texttt{XC7A100T-CSG324-1} de la Nexys A7-100T. La herramienta generó la red lógica, realizó la colocación y el enrutamiento y produjo el punto de control implementado. La Figura~\ref{fig:resultado_implementacion_vivado} muestra el cierre de la etapa de implementación.
+
+\begin{figure}[H]
 \centering
-\caption{Verificación del controlador de inicialización de la OV7670.}
-\label{tab:init_ov7670}
-\begin{tabular}{|p{4.3cm}|p{5.7cm}|p{3.8cm}|}
+\includegraphics[width=\textwidth]{figuras/implementacion_terminada.png}
+\caption{Finalización de la implementación del módulo superior en Vivado 2025.2.}
+\label{fig:resultado_implementacion_vivado}
+{\footnotesize Fuente: elaboración propia a partir del registro generado por Vivado 2025.2.}
+\end{figure}
+
+\subsection{Utilización de recursos}
+
+El Cuadro~\ref{tab:recursos_resultados} presenta la utilización obtenida para la versión evaluada. La memoria de cuadro representa el consumo más visible entre los recursos lógicos internos, con ocho bloques BRAM. La cantidad de LUT y registros permanece por debajo del uno por ciento del dispositivo. Estos valores demuestran que el subsistema actual cabe con margen en la plataforma, pero no permiten anticipar por sí solos el consumo de la cadena completa de identificación y actitud.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Utilización de recursos de la versión evaluada.}
+\label{tab:recursos_resultados}
+\begin{tabular}{lrrr}
 \hline
-\textbf{Elemento verificado} & \textbf{Descripción} & \textbf{Resultado} \\ \hline
-Reset inicial & Se considera una etapa inicial para restablecer registros internos de la cámara. & Verificado en simulación \\ \hline
-Espera posterior al reset & El controlador introduce un tiempo de espera antes de continuar con la configuración. & Verificado en simulación \\ \hline
-Recorrido de tabla ROM & El módulo recorre pares de registro y valor definidos en memoria interna. & Verificado en simulación \\ \hline
-Activación del maestro SCCB/I2C & Cada configuración genera una transacción de escritura hacia la cámara. & Verificado en simulación \\ \hline
-Finalización de inicialización & Se activa una señal de finalización al concluir la secuencia de registros. & Verificado en simulación \\ \hline
+\textbf{Recurso} & \textbf{Utilizado} & \textbf{Disponible} & \textbf{Utilización} \\
+\hline
+LUT & 270 & 63400 & 0.43\% \\
+Registros & 297 & 126800 & 0.23\% \\
+Bloques BRAM & 8 & 135 & 5.93\% \\
+Bloques DSP & 1 & 240 & 0.42\% \\
+Puertos de entrada y salida & 45 & 210 & 21.43\% \\
+Buffers globales de reloj & 4 & 32 & 12.50\% \\
+MMCM & 1 & 6 & 16.67\% \\
+\hline
 \end{tabular}
+\par\vspace{0.12cm}
+{\footnotesize Fuente: elaboración propia a partir del reporte de utilización de Vivado 2025.2.}
 \end{table}
 
-Este resultado demuestra que la inicialización de la cámara puede ser controlada desde la FPGA mediante una lógica secuencial. Aunque la verificación fue realizada con una cámara simulada, el comportamiento obtenido permite establecer una base funcional para la posterior prueba con hardware real.
+\subsection{Temporización y generación del bitstream}
 
-\section{Resultados de generación del reloj externo de cámara}
+La generación del bitstream confirma que la versión evaluada pudo materializarse y programarse en la Nexys A7-100T. El cumplimiento temporal debe sustentarse por separado mediante los valores WNS, TNS, WHS y THS definidos en el Cuadro~\ref{tab:metricas_evaluacion}. En el estado actual del documento todavía no se dispone de un resumen numérico incorporado que permita afirmar el cierre temporal de todos los dominios.
 
-La cámara OV7670 requiere una señal de reloj externa para operar correctamente. En el diseño implementado, esta señal se genera a partir del reloj principal de la placa FPGA mediante un bloque de generación de reloj. El propósito de este módulo es entregar a la cámara una señal \texttt{XCLK} estable y compatible con el modo de operación seleccionado.
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura del Timing Summary posterior al ruteo y cuadro con WNS, TNS, WHS y THS. Añadir la revisión de los cruces entre \texttt{cam\_pclk} y \texttt{clk\_100mhz}.}}}
+\end{center}
 
-El Cuadro~\ref{tab:xclk} presenta los parámetros considerados para esta etapa.
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: evidencia de generación del bitstream y programación de la FPGA mediante Hardware Manager.}}}
+\end{center}
 
-\begin{table}[h!]
+\section{Resultados de adquisición con la cámara física}
+\label{sec:resultados_adquisicion_fisica}
+
+La FPGA fue programada con la versión integrada y se conectó la cámara OV7670. Durante la prueba, el sistema ejecutó la inicialización, capturó un cuadro de luminancia, lo almacenó en BRAM y lo transmitió hacia una computadora mediante UART. La recepción produjo una matriz de $160\times120$ muestras, mostrada en la Figura~\ref{fig:captura_fisica_luminancia_resultado}.
+
+\begin{figure}[H]
 \centering
-\caption{Parámetros de generación del reloj externo de la cámara.}
-\label{tab:xclk}
-\begin{tabular}{|p{5cm}|p{4cm}|p{4cm}|}
+\includegraphics[width=0.55\textwidth]{figuras/captura_fisica_luminancia.png}
+\caption{Cuadro de luminancia capturado con la OV7670 y reconstruido a partir de los datos recibidos por UART.}
+\label{fig:captura_fisica_luminancia_resultado}
+{\footnotesize Fuente: elaboración propia a partir de la prueba física del prototipo.}
+\end{figure}
+
+La imagen permite reconocer la escena y conserva la distribución espacial esperada, sin desplazamientos evidentes entre filas o columnas. Esto aporta evidencia funcional de la cadena completa de adquisición, almacenamiento y transmisión. La prueba supera el alcance de una simulación, pues intervienen la cámara, el conexionado, la FPGA, la memoria y el enlace UART.
+
+La captura también muestra limitaciones que deben registrarse. La mayor parte de la escena presenta niveles bajos de luminancia y existe una región intensa en la esquina superior derecha. Por ello, esta imagen es válida para comprobar la adquisición, pero no basta para afirmar que la configuración sea adecuada para una escena estelar. Esa conclusión requiere ensayos con puntos luminosos controlados y parámetros de cámara registrados.
+
+\subsection{Integridad y estabilidad del cuadro}
+
+La resolución reconstruida coincide con las dimensiones configuradas y el contenido recibido forma una imagen reconocible. Para demostrar formalmente que la salida es estable e íntegra, se deben repetir capturas bajo una misma configuración y comparar la cantidad de muestras, el checksum, la presencia de desbordamientos y la variación entre cuadros consecutivos.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro de ensayos físicos con fecha, parámetros de contraste/ganancia/exposición/brillo, bytes recibidos, checksum, overflow y observación de estabilidad.}}}
+\end{center}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: fotografía del montaje físico completo y una comparación de al menos tres cuadros obtenidos con la misma configuración.}}}
+\end{center}
+
+\subsection{Herramienta auxiliar de reconstrucción}
+
+El programa ejecutado en la computadora interpreta la firma, las dimensiones y la longitud del paquete, ordena los 19200 bytes de luminancia y presenta la matriz resultante. Su intervención termina en la reconstrucción y visualización del cuadro; no realiza captura, almacenamiento en BRAM, detección estelar ni estimación de actitud. Esta separación permite atribuir el resultado de adquisición al diseño implementado en la FPGA.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura de la recepción del paquete en la computadora con firma STY1, dimensiones, longitud, checksum recibido y estado de validación.}}}
+\end{center}
+
+\section{Resultados del procesamiento de imagen estelar}
+\label{sec:resultados_procesamiento_estelar}
+
+Esta sección reunirá los resultados de preprocesamiento, detección de estrellas y cálculo de centroides. Las pruebas deberán utilizar escenas con posiciones conocidas para comparar las salidas del prototipo con una referencia.
+
+\subsection{Preprocesamiento}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: comparación antes/después del preprocesamiento, parámetros utilizados y efecto sobre el fondo de la imagen.}}}
+\end{center}
+
+\subsection{Detección de estrellas}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: escena de referencia con detecciones superpuestas y cuadro de verdaderos positivos, falsos positivos y falsos negativos.}}}
+\end{center}
+
+\subsection{Cálculo de centroides}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: coordenadas esperadas y calculadas, error por centroide y resumen estadístico del error en píxeles.}}}
+\end{center}
+
+\section{Resultados de identificación estelar y estimación de actitud}
+\label{sec:resultados_identificacion_actitud}
+
+La identificación deberá evaluarse mediante patrones o estrellas de referencia conocidas. Una correspondencia aceptada deberá conservar el identificador de la estrella y los vectores empleados por el estimador de actitud.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro de escenas evaluadas, estrellas esperadas, estrellas identificadas y tasa de identificación correcta.}}}
+\end{center}
+
+La estimación de actitud deberá compararse con la orientación asociada a la escena de referencia. El resultado principal será el error angular, acompañado por la cantidad de correspondencias utilizadas y el tiempo requerido para producir la solución.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro con actitud de referencia, actitud estimada, error angular, correspondencias utilizadas y tiempo de procesamiento.}}}
+\end{center}
+
+\section{Relación de resultados con los objetivos específicos}
+\label{sec:resultados_objetivos}
+
+El Cuadro~\ref{tab:cumplimiento_objetivos_resultados} relaciona los resultados disponibles con los cuatro objetivos específicos. Se utiliza una valoración cualitativa porque el cumplimiento de un objetivo depende de evidencias técnicas y no de un porcentaje aislado.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Estado de cumplimiento de los objetivos específicos.}
+\label{tab:cumplimiento_objetivos_resultados}
+\begin{tabularx}{\textwidth}{p{1.7cm} p{2.5cm} X p{2.8cm}}
 \hline
-\textbf{Parámetro} & \textbf{Valor considerado} & \textbf{Descripción} \\ \hline
-Reloj de entrada & 100 MHz & Reloj principal de la placa FPGA. \\ \hline
-Reloj de salida & 24 MHz & Reloj externo entregado a la OV7670. \\ \hline
-Señal generada & \texttt{cam\_xclk} & Señal de reloj conectada al pin XCLK de la cámara. \\ \hline
-Método de generación & MMCM & Bloque de reloj utilizado para obtener la frecuencia requerida. \\ \hline
-\end{tabular}
+\textbf{Objetivo} & \textbf{Estado} & \textbf{Evidencia disponible} & \textbf{Pendiente principal} \\
+\hline
+O1 & Desarrollado para la arquitectura propuesta. & Arquitectura funcional, interfaces, formatos y módulos definidos en el Capítulo 4. & Actualizar la arquitectura cuando se integren las etapas restantes. \\
+\hline
+O2 & Cumplimiento parcial avanzado. & Simulación global, implementación en FPGA y cuadro físico reconstruido. & Cuantificar estabilidad e integridad mediante ensayos repetidos. \\
+\hline
+O3 & Pendiente de implementación. & Flujo funcional y métricas definidos. & Implementar preprocesamiento, centroides, catálogo, identificación y actitud. \\
+\hline
+O4 & Cumplimiento parcial. & Prueba física inicial de adquisición y utilización preliminar de recursos. & Escena estelar controlada, identificación, error de actitud y temporización final. \\
+\hline
+\end{tabularx}
+\par\vspace{0.12cm}
+{\footnotesize Fuente: elaboración propia.}
 \end{table}
 
-La generación de \texttt{XCLK} es una condición previa para que la cámara pueda entregar las señales de sincronización y datos de video. Por ello, este módulo forma parte de la infraestructura básica de adquisición de imagen.
+\section{Limitaciones de los resultados actuales}
+\label{sec:limitaciones_resultados}
 
-\section{Resultados de captura de luminancia}
+Los resultados actuales están limitados a la primera parte de la cadena funcional. La prueba física demuestra que es posible obtener un cuadro desde la OV7670 y recuperarlo en una computadora, pero todavía no demuestra identificación estelar ni determinación de actitud. Tampoco se dispone aún de una evaluación formal con una escena estelar conocida.
 
-El módulo \texttt{ov7670\_capture\_y\_stream} fue implementado para capturar el flujo de datos entregado por la cámara. En el modo considerado, la cámara entrega datos en formato YUV 4:2:2, donde los bytes de luminancia y crominancia se presentan de forma alternada. Debido a que el sistema de identificación estelar requiere principalmente información de intensidad, el módulo descarta los componentes cromáticos y conserva únicamente los bytes correspondientes a luminancia.
+La imagen física incluida corresponde a una escena ordinaria y presenta iluminación no uniforme. Por ello, no permite calcular métricas de detección estelar. Además, la estabilidad de la adquisición debe respaldarse con capturas repetidas y con el registro de los parámetros configurados. Finalmente, faltan los valores de temporización posteriores al ruteo y una revisión documentada de los cruces entre dominios de reloj.
 
-La simulación del módulo consideró señales equivalentes a las generadas por la cámara: \texttt{PCLK}, \texttt{VSYNC}, \texttt{HREF} y \texttt{D[7:0]}. En el banco de pruebas se generó una secuencia de bytes con el patrón esperado del formato YUV 4:2:2. El módulo debía reconocer las posiciones correspondientes a luminancia y activar una señal de validez únicamente cuando el byte capturado perteneciera a la componente Y.
-
-El Cuadro~\ref{tab:captura_y} resume la verificación realizada.
-
-\begin{table}[h!]
-\centering
-\caption{Verificación de captura de luminancia desde flujo YUV 4:2:2.}
-\label{tab:captura_y}
-\begin{tabular}{|p{4.3cm}|p{5.7cm}|p{3.8cm}|}
-\hline
-\textbf{Elemento evaluado} & \textbf{Comportamiento esperado} & \textbf{Resultado} \\ \hline
-Sincronización con \texttt{PCLK} & La captura debe realizarse en el dominio del reloj de píxel. & Verificado \\ \hline
-Uso de \texttt{VSYNC} & La señal debe permitir identificar el inicio o fin de un frame. & Verificado \\ \hline
-Uso de \texttt{HREF} & La captura debe habilitarse únicamente durante líneas válidas. & Verificado \\ \hline
-Interpretación del flujo YUV & El módulo debe distinguir los bytes de luminancia dentro del patrón YUV 4:2:2. & Verificado \\ \hline
-Generación de \texttt{pixel\_valid} & La señal debe activarse solo cuando existe un byte Y válido. & Verificado \\ \hline
-Salida de luminancia & El módulo debe entregar únicamente los valores de intensidad Y. & Verificado \\ \hline
-\end{tabular}
-\end{table}
-
-Este resultado es relevante porque reduce el flujo de datos que debe procesarse en etapas posteriores. En lugar de almacenar la imagen completa en formato de color, el sistema conserva solamente una representación de intensidad, suficiente para iniciar tareas de preprocesamiento orientadas a detección de puntos brillantes o estrellas candidatas.
-
-\section{Resultados de almacenamiento en memoria}
-
-Una vez extraídos los bytes de luminancia, el sistema requiere almacenarlos temporalmente para su posterior transmisión o procesamiento. Para ello se implementó un framebuffer basado en BRAM, organizado para guardar un frame de resolución QQVGA en formato de luminancia.
-
-El sistema considera una resolución de 160 por 120 píxeles, por lo que el número total de muestras de luminancia por frame es:
-
-\begin{equation}
-N_{pixeles} = 160 \times 120 = 19200
-\end{equation}
-
-Dado que cada muestra de luminancia se almacena como un byte, el tamaño mínimo del framebuffer requerido es de 19200 bytes.
-
-El Cuadro~\ref{tab:framebuffer} presenta los parámetros principales del almacenamiento implementado.
-
-\begin{table}[h!]
-\centering
-\caption{Parámetros del framebuffer de luminancia.}
-\label{tab:framebuffer}
-\begin{tabular}{|p{5cm}|p{4cm}|p{4.5cm}|}
-\hline
-\textbf{Parámetro} & \textbf{Valor} & \textbf{Descripción} \\ \hline
-Resolución considerada & 160 $\times$ 120 & Resolución QQVGA del frame capturado. \\ \hline
-Formato almacenado & Luminancia Y & Se almacena solo la componente de intensidad. \\ \hline
-Profundidad de memoria & 19200 bytes & Un byte por píxel de luminancia. \\ \hline
-Organización & Secuencial & Escritura en orden de recorrido de imagen. \\ \hline
-Tipo de memoria & BRAM & Memoria interna inferida en la FPGA. \\ \hline
-\end{tabular}
-\end{table}
-
-La verificación del framebuffer se realizó mediante escritura y lectura simuladas. En esta prueba se comprobó que los datos generados por la etapa de captura puedan ser almacenados en direcciones consecutivas y luego recuperados desde el dominio de lectura correspondiente. Este comportamiento es necesario para separar la etapa de adquisición de la etapa de transmisión o procesamiento posterior.
-
-\section{Resultados de transmisión UART}
-
-Para poder visualizar o analizar los datos capturados fuera de la FPGA, se implementó una etapa de transmisión UART. El módulo \texttt{frame\_uart\_dump} lee el contenido almacenado en el framebuffer y lo envía hacia una computadora utilizando el transmisor \texttt{uart\_tx}. Este mecanismo permite extraer el frame capturado y reconstruirlo posteriormente mediante software auxiliar.
-
-La transmisión se diseñó con una estructura binaria que incluye una cabecera de identificación, dimensiones de imagen, longitud de datos, carga útil y un checksum simple. Esta organización facilita que la computadora pueda reconocer el inicio del frame y verificar de manera básica la coherencia del paquete recibido.
-
-El Cuadro~\ref{tab:uart_packet} muestra la estructura considerada para el envío del frame.
-
-\begin{table}[h!]
-\centering
-\caption{Estructura del paquete binario transmitido por UART.}
-\label{tab:uart_packet}
-\begin{tabular}{|p{4.5cm}|p{3cm}|p{5.5cm}|}
-\hline
-\textbf{Campo} & \textbf{Tamaño} & \textbf{Descripción} \\ \hline
-Cabecera & 4 bytes & Identificador utilizado para reconocer el inicio del frame. \\ \hline
-Ancho & 2 bytes & Valor correspondiente al ancho de la imagen capturada. \\ \hline
-Alto & 2 bytes & Valor correspondiente al alto de la imagen capturada. \\ \hline
-Longitud de datos & 4 bytes & Número total de bytes de luminancia transmitidos. \\ \hline
-Carga útil & 19200 bytes & Datos de luminancia correspondientes al frame. \\ \hline
-Checksum & 1 byte & Verificación básica de la suma de datos transmitidos. \\ \hline
-\end{tabular}
-\end{table}
-
-El Cuadro~\ref{tab:uart_verificacion} resume los resultados de verificación de esta etapa.
-
-\begin{table}[h!]
-\centering
-\caption{Verificación funcional de la transmisión UART.}
-\label{tab:uart_verificacion}
-\begin{tabular}{|p{4.5cm}|p{5.5cm}|p{3.5cm}|}
-\hline
-\textbf{Aspecto evaluado} & \textbf{Comportamiento esperado} & \textbf{Resultado} \\ \hline
-Lectura secuencial de memoria & El módulo debe recorrer las direcciones del framebuffer. & Verificado \\ \hline
-Transmisión de cabecera & El paquete debe iniciar con un identificador reconocible. & Verificado \\ \hline
-Transmisión de dimensiones & Deben enviarse ancho y alto de la imagen. & Verificado \\ \hline
-Transmisión de carga útil & Deben enviarse los bytes de luminancia almacenados. & Verificado \\ \hline
-Cálculo de checksum & Debe generarse una verificación básica del paquete. & Verificado \\ \hline
-Finalización del envío & El sistema debe indicar el término del volcado de datos. & Verificado \\ \hline
-\end{tabular}
-\end{table}
-
-Estos resultados confirman que la arquitectura cuenta con un mecanismo de salida para extraer información desde la FPGA. Esta etapa será importante durante las pruebas con cámara real, debido a que permitirá reconstruir en la computadora la imagen capturada y verificar visualmente la calidad del frame.
-
-\section{Resultados de integración parcial del sistema}
-
-Después de verificar los módulos individuales, se realizó una integración preliminar mediante el módulo superior \texttt{star\_tracker\_top}. Este bloque conecta la generación de reloj, la inicialización de la cámara, el maestro SCCB/I2C, la captura de luminancia, el framebuffer y la transmisión UART.
-
-La integración parcial permite comprobar que los módulos no solo funcionan de forma aislada, sino que pueden organizarse dentro de un flujo de operación común. En esta etapa, el sistema sigue una secuencia general compuesta por reinicio, inicialización, captura, almacenamiento y transmisión.
-
-El Cuadro~\ref{tab:flujo_integrado} resume el flujo funcional verificado.
-
-\begin{table}[h!]
-\centering
-\caption{Secuencia funcional de la integración parcial del sistema.}
-\label{tab:flujo_integrado}
-\begin{tabular}{|p{3.5cm}|p{7cm}|p{3cm}|}
-\hline
-\textbf{Etapa} & \textbf{Descripción} & \textbf{Estado} \\ \hline
-Reinicio del sistema & Se inicializan señales internas y estados de control. & Verificado \\ \hline
-Configuración de cámara & Se ejecuta la secuencia de registros mediante SCCB/I2C. & Verificado en simulación \\ \hline
-Generación de reloj externo & Se entrega la señal \texttt{XCLK} hacia la cámara. & Implementado \\ \hline
-Captura de luminancia & Se procesan señales de sincronización y bytes de imagen para obtener Y. & Verificado en simulación \\ \hline
-Almacenamiento de frame & Se escriben los valores de luminancia en memoria BRAM. & Verificado en simulación \\ \hline
-Volcado UART & Se transmite el frame almacenado hacia una computadora. & Verificado en simulación \\ \hline
-\end{tabular}
-\end{table}
-
-La integración parcial constituye un avance importante dentro del desarrollo del prototipo, ya que establece la base sobre la cual podrán añadirse las etapas posteriores de preprocesamiento de imagen e identificación estelar. En particular, la disponibilidad de un frame de luminancia almacenado en memoria permite que futuros módulos trabajen directamente sobre información de intensidad, lo cual es coherente con la detección de puntos brillantes o estrellas candidatas.
-
-\section{Relación de los resultados con el flujo general de la tesis}
-
-El objetivo final de la tesis es implementar un prototipo de sistema embebido en FPGA para determinación de actitud mediante identificación estelar. Para alcanzar dicho objetivo, el sistema completo debe integrar varias etapas: adquisición de imagen, preprocesamiento, detección de estrellas, cálculo de centroides, generación de patrones, identificación estelar y estimación funcional de actitud.
-
-Los resultados obtenidos hasta esta etapa corresponden a la primera parte del flujo: adquisición, almacenamiento y transmisión de imagen. Aunque todavía no se ha implementado el procesamiento estelar completo, los módulos desarrollados permiten establecer una base funcional necesaria para las siguientes etapas. Sin una captura confiable de imagen, las etapas posteriores no podrían ser verificadas adecuadamente.
-
-El Cuadro~\ref{tab:flujo_tesis_avance} muestra la relación entre el flujo completo propuesto y el avance actual.
-
-\begin{table}[h!]
-\centering
-\caption{Relación entre el flujo general del sistema y el avance actual.}
-\label{tab:flujo_tesis_avance}
-\begin{tabular}{|p{5cm}|p{4cm}|p{4.5cm}|}
-\hline
-\textbf{Etapa del sistema completo} & \textbf{Estado actual} & \textbf{Observación} \\ \hline
-Configuración de cámara & Implementada & Verificada mediante simulación. \\ \hline
-Adquisición de imagen & Implementada parcialmente & Pendiente de validación con cámara física. \\ \hline
-Almacenamiento de frame & Implementado & Verificado mediante simulación. \\ \hline
-Transmisión hacia PC & Implementada & Verificada mediante simulación. \\ \hline
-Preprocesamiento de imagen & Pendiente & Etapa posterior a la validación de captura. \\ \hline
-Detección de estrellas & Pendiente & Requiere imagen capturada o datos simulados de escena estelar. \\ \hline
-Cálculo de centroides & Pendiente & Depende de la detección de regiones brillantes. \\ \hline
-Identificación estelar & Pendiente & Depende del cálculo de patrones y catálogo de referencia. \\ \hline
-Estimación funcional de actitud & Pendiente & Etapa final del flujo propuesto. \\ \hline
-\end{tabular}
-\end{table}
-
-Esta relación permite ubicar los resultados preliminares dentro del desarrollo general de la investigación. La etapa actual no representa el sistema completo, pero sí constituye una base técnica necesaria para avanzar hacia el procesamiento de imagen estelar.
-
-\section{Análisis preliminar de avance por objetivos específicos}
-
-Para evaluar el avance del proyecto, se relacionaron los resultados obtenidos con los objetivos específicos definidos en la tesis. Esta evaluación permite identificar qué partes del sistema presentan mayor desarrollo y cuáles permanecen pendientes.
-
-El Cuadro~\ref{tab:avance_objetivos} presenta una estimación preliminar del avance alcanzado.
-
-\begin{table}[h!]
-\centering
-\caption{Avance preliminar respecto a los objetivos específicos.}
-\label{tab:avance_objetivos}
-\begin{tabular}{|p{7cm}|p{2.5cm}|p{4.5cm}|}
-\hline
-\textbf{Objetivo específico} & \textbf{Avance estimado} & \textbf{Sustento} \\ \hline
-Diseñar la arquitectura funcional del sistema embebido en FPGA. & 60\% & Se cuenta con una arquitectura modular inicial y con una cadena funcional para configuración, captura, almacenamiento y transmisión. \\ \hline
-Implementar en lógica programable los bloques principales del sistema. & 35\% & Se implementaron los bloques de adquisición inicial: SCCB/I2C, XCLK, captura de luminancia, BRAM y UART. Aún faltan preprocesamiento, detección, centroides, identificación y actitud. \\ \hline
-Desarrollar un esquema de gestión del catálogo estelar compatible con FPGA. & 5\% & La etapa se encuentra identificada dentro del flujo general, pero aún no ha sido implementada. \\ \hline
-Evaluar el funcionamiento del sistema mediante pruebas en entorno controlado. & 10\% & Se realizaron verificaciones por simulación. La validación experimental con cámara física y escena estelar simulada está pendiente. \\ \hline
-\end{tabular}
-\end{table}
-
-A partir de esta estimación, el avance global actual puede considerarse preliminar y concentrado principalmente en la adquisición de imagen. Si bien el porcentaje global aún no representa la mitad del sistema completo, los resultados obtenidos permiten establecer una base técnica sobre la cual se desarrollarán las etapas siguientes.
-
-\section{Limitaciones actuales}
-
-Los resultados obtenidos presentan algunas limitaciones propias del estado actual del proyecto. En primer lugar, la verificación se ha realizado principalmente mediante simulación, por lo que todavía no se puede afirmar que la cámara física haya sido inicializada y capturada correctamente en la placa FPGA. En segundo lugar, la etapa de procesamiento de imagen todavía no ha sido incorporada al flujo de hardware. Por ello, la detección de estrellas y el cálculo de centroides se mantienen como actividades posteriores.
-
-Asimismo, el sistema aún no realiza identificación estelar ni estimación funcional de actitud. Estas etapas dependen directamente de la disponibilidad de una imagen correctamente capturada o de un conjunto de datos de prueba equivalente. Por esta razón, la prioridad inmediata será validar la cadena de adquisición con la cámara real y, posteriormente, integrar una primera etapa de preprocesamiento de luminancia.
-
-El Cuadro~\ref{tab:limitaciones} resume las principales limitaciones identificadas.
-
-\begin{table}[h!]
-\centering
-\caption{Limitaciones actuales del avance implementado.}
-\label{tab:limitaciones}
-\begin{tabular}{|p{5cm}|p{8cm}|}
-\hline
-\textbf{Limitación} & \textbf{Descripción} \\ \hline
-Validación con cámara física pendiente & La cadena de captura aún debe verificarse directamente con la OV7670 conectada a la FPGA. \\ \hline
-Procesamiento de imagen pendiente & Todavía no se ha implementado una etapa de filtrado, umbralización o detección de puntos brillantes. \\ \hline
-Centroides no implementados & El sistema aún no calcula coordenadas de estrellas candidatas. \\ \hline
-Catálogo estelar pendiente & Aún no se ha desarrollado la estructura de almacenamiento o búsqueda de patrones estelares. \\ \hline
-Estimación de actitud pendiente & La salida final de orientación todavía no forma parte de la implementación actual. \\ \hline
-\end{tabular}
-\end{table}
-
-Estas limitaciones no invalidan los resultados obtenidos, sino que delimitan el alcance del avance actual. La verificación preliminar confirma la coherencia de la etapa inicial del sistema y permite definir las siguientes tareas de implementación.
+Estas limitaciones delimitan la interpretación del avance: la arquitectura de adquisición ha sido verificada mediante simulación y puesta en funcionamiento físico, mientras que la validación del propósito completo del prototipo permanece pendiente.
 
 \section{Síntesis del capítulo}
 
-En este capítulo se presentaron los resultados preliminares correspondientes a la etapa actual de implementación del prototipo. Se verificaron los módulos asociados a la configuración de la cámara, generación de reloj, captura de luminancia, almacenamiento en BRAM y transmisión UART. Estos resultados demuestran que la arquitectura inicial del sistema se encuentra organizada de forma modular y que la cadena de adquisición de imagen puede ser evaluada progresivamente antes de su integración con los bloques de procesamiento estelar.
+La versión evaluada completó la configuración de la cámara, la captura de un cuadro de luminancia QQVGA, su almacenamiento en BRAM y su transmisión mediante UART. El testbench global comprobó 19200 muestras en orden, ausencia de desbordamiento y coherencia de la cabecera, dimensiones, carga útil y checksum. La implementación utilizó una fracción reducida de los recursos de la Nexys A7-100T y pudo programarse en la FPGA.
 
-Aunque el sistema todavía no realiza identificación estelar ni estimación funcional de actitud, el avance obtenido constituye una base necesaria para las siguientes fases del proyecto. La prioridad inmediata será validar el funcionamiento con la cámara OV7670 en hardware real y, posteriormente, incorporar una primera etapa de preprocesamiento de imagen orientada a la detección de puntos brillantes.
-
-
+La prueba física produjo una imagen reconocible reconstruida a partir de los datos transmitidos, lo que constituye el resultado principal del avance actual. El siguiente grupo de resultados deberá demostrar la adecuación de la imagen para una escena estelar, la detección de puntos luminosos, el cálculo de centroides, la identificación y el error de actitud frente a una referencia conocida.
