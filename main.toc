@@ -1,6 +1,6 @@
 \babel@toc {spanish}{}\relax 
-\contentsline {chapter}{Abstract}{1}{section*.9}%
-\contentsline {chapter}{Resumen}{3}{section*.11}%
+\contentsline {chapter}{Abstract}{2}{section*.9}%
+\contentsline {chapter}{Resumen}{4}{section*.11}%
 \contentsline {chapter}{\numberline {1}Introducción}{5}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Contexto e Identificación de la Problemática}{5}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Estado del arte}{6}{section.1.2}%
@@ -104,8 +104,8 @@
 \contentsline {section}{\numberline {5.7}Síntesis del capítulo}{103}{section.5.7}%
 \contentsline {chapter}{\numberline {6}Conclusiones y trabajos futuros}{105}{chapter.6}%
 \contentsline {section}{\numberline {6.1}Conclusiones}{105}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Trabajos futuros}{107}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Cierre del avance}{108}{section.6.3}%
+\contentsline {section}{\numberline {6.2}Trabajos futuros}{106}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Cierre del avance}{107}{section.6.3}%
 \contentsline {chapter}{\numberline {7}Anexos}{109}{chapter.7}%
 \contentsline {section}{\numberline {7.1}Configuración inicial almacenada en la memoria \texttt {CONFIG\_ROM}}{109}{section.7.1}%
 \contentsline {section}{\numberline {7.2}Asignación detallada de pines del prototipo}{112}{section.7.2}%

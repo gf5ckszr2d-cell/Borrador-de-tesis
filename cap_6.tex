@@ -1,69 +1,62 @@
 \chapter{Conclusiones y trabajos futuros}
 
-En este capítulo se presentan las conclusiones preliminares obtenidas a partir del avance actual de la tesis, así como las actividades pendientes para completar el desarrollo del prototipo propuesto. Las conclusiones se formulan considerando que el sistema aún se encuentra en etapa de implementación progresiva y que los resultados obtenidos corresponden principalmente a verificación funcional por simulación.
+En este capítulo se presentan las conclusiones obtenidas a partir del avance actual de la tesis y las actividades necesarias para completar el prototipo propuesto. Las conclusiones se formulan considerando que la arquitectura general del \textit{star tracker} ya fue definida, mientras que la implementación RTL validada corresponde al subsistema de adquisición de imagen.
 
 \section{Conclusiones}
 
 \begin{enumerate}
-    \item Se definió una arquitectura funcional modular para el prototipo de sistema embebido en FPGA orientado a la determinación de actitud mediante identificación estelar. La arquitectura propuesta organiza el sistema en etapas de adquisición de imagen, almacenamiento, preprocesamiento, detección de estrellas, generación de patrones, identificación estelar y estimación funcional de actitud.
+    \item Se definió una arquitectura funcional modular para un prototipo embebido en FPGA orientado a la determinación de actitud mediante identificación estelar. La arquitectura organiza el flujo en adquisición de imagen, almacenamiento, preprocesamiento, detección de estrellas, cálculo de centroides, identificación estelar y estimación funcional de actitud.
 
-    \item Se implementó la cadena inicial de adquisición de imagen, compuesta por los módulos de configuración de cámara mediante SCCB/I2C, generación del reloj externo para la OV7670, captura de luminancia, almacenamiento en memoria BRAM y transmisión de datos mediante UART. Esta etapa constituye la base necesaria para el posterior desarrollo del procesamiento de imagen estelar.
+    \item Se implementó el subsistema de adquisición de imagen correspondiente a la primera parte de la cadena funcional. Esta versión integra la generación de XCLK, la configuración SCCB/I2C de la cámara OV7670, la captura de luminancia, el almacenamiento de un cuadro QQVGA en BRAM y la transmisión auxiliar mediante UART.
 
-    \item La verificación funcional por simulación permitió comprobar el comportamiento lógico de los módulos principales asociados a la adquisición de imagen. Los bancos de prueba desarrollados permitieron evaluar de manera individual el maestro SCCB/I2C, el controlador de inicialización de la cámara, el capturador de luminancia, el framebuffer y el transmisor UART.
+    \item La configuración inicial de la OV7670 se realizó mediante una secuencia fija de registros almacenada en el diseño RTL. Esta configuración permitió trabajar con una salida YUV 4:2:2, extraer la componente de luminancia $Y$ y representar cada cuadro como 19200 muestras de 8 bits.
 
-    \item La extracción de la componente de luminancia Y a partir del formato YUV 4:2:2 permite reducir la cantidad de información procesada por el sistema, conservando la información de intensidad necesaria para las etapas posteriores de detección de puntos luminosos. Esta decisión es coherente con el objetivo de implementar un sistema de bajo costo y con uso eficiente de recursos dentro de la FPGA.
+    \item La verificación RTL permitió comprobar el comportamiento de los grupos funcionales principales: generación de reloj externo, configuración de cámara, captura de luminancia, almacenamiento en BRAM y transmisión del cuadro. El testbench global verificó la firma \texttt{STY1}, las dimensiones $160\times120$, la longitud de 19200 bytes, el contenido esperado y el checksum.
 
-    \item El uso de memoria BRAM para almacenar un frame de luminancia permite separar funcionalmente la etapa de captura de imagen de las etapas posteriores de transmisión y procesamiento. Para la resolución considerada de $160 \times 120$ píxeles, el sistema requiere almacenar $19200$ bytes por frame, lo cual resulta adecuado para una primera implementación del prototipo.
+    \item La implementación en la Nexys A7-100T demostró que el subsistema de adquisición puede materializarse en la FPGA seleccionada con un uso reducido de recursos. La generación satisfactoria del bitstream permitió pasar de la verificación por simulación a la prueba con hardware real.
 
-    \item La transmisión UART constituye un mecanismo útil para extraer los datos capturados desde la FPGA hacia una computadora. Esta etapa permitirá reconstruir la imagen obtenida por la cámara y verificar experimentalmente la adquisición antes de integrar los módulos de preprocesamiento e identificación estelar.
+    \item La prueba física con la cámara OV7670 permitió capturar un cuadro de luminancia, almacenarlo en BRAM, transmitirlo por UART y reconstruirlo en una computadora. Este resultado valida funcionalmente la cadena de adquisición desarrollada y confirma que la información entregada por el sensor puede observarse externamente.
 
-    \item El avance actual permite afirmar que la primera parte del flujo funcional del sistema se encuentra estructurada e implementada a nivel lógico. Sin embargo, aún no se cuenta con validación experimental mediante cámara física, por lo que los resultados actuales deben interpretarse como una etapa preliminar de verificación y no como validación final del prototipo.
+    \item La UART se utilizó como mecanismo auxiliar de diagnóstico y validación. Su función en esta etapa fue permitir la extracción del cuadro almacenado para verificar la adquisición, sin reemplazar la salida funcional final esperada del \textit{star tracker}.
 
-    \item Las etapas de preprocesamiento, detección de estrellas, cálculo de centroides, gestión de patrones estelares, identificación y estimación funcional de actitud permanecen como fases pendientes de implementación. Estas etapas dependen directamente de la correcta validación de la adquisición de imagen, por lo que su desarrollo debe realizarse después de comprobar el funcionamiento de la cámara en hardware real.
+    \item El avance alcanzado no demuestra todavía la determinación de actitud. Las etapas de preprocesamiento, detección de estrellas, cálculo de centroides, gestión de catálogo o patrones, identificación estelar y estimación funcional de actitud permanecen pendientes de implementación y validación.
 
-    \item La metodología basada en un modelo en V adaptado permite relacionar los objetivos, módulos implementados y pruebas realizadas. Esta organización resulta adecuada para el desarrollo del prototipo, debido a que cada bloque puede verificarse de forma individual antes de ser integrado al sistema completo.
-
-    \item El avance desarrollado hasta esta etapa demuestra la viabilidad inicial de implementar una arquitectura embebida en FPGA para adquisición y procesamiento preliminar de imágenes orientadas a identificación estelar. No obstante, la viabilidad completa del sistema dependerá de la integración de las etapas restantes y de su evaluación funcional en un entorno experimental controlado.
+    \item La metodología de integración progresiva resultó adecuada para el desarrollo del prototipo, ya que permitió verificar primero unidades funcionales y luego una cadena integrada de adquisición. Este enfoque reduce el riesgo de integrar módulos posteriores sin una base de imagen funcional.
 \end{enumerate}
 
 \section{Trabajos futuros}
 
 \begin{enumerate}
-    \item Validar experimentalmente la configuración de la cámara OV7670 mediante la FPGA, comprobando que la secuencia de registros enviada por SCCB/I2C permita obtener una salida de video estable.
+    \item Realizar ensayos repetidos de adquisición con escenas controladas, registrando parámetros de cámara, checksum, estabilidad del cuadro, variación entre capturas y condiciones de iluminación.
 
-    \item Realizar la captura de un frame real de luminancia desde la cámara, almacenarlo en memoria BRAM y transmitirlo hacia una computadora para su reconstrucción y análisis.
+    \item Calibrar de forma sistemática los parámetros modificables de la OV7670, especialmente exposición, ganancia, contraste y brillo, para determinar configuraciones adecuadas frente a puntos luminosos de baja intensidad.
 
-    \item Implementar una primera etapa de preprocesamiento de imagen basada en umbralización de luminancia, con el objetivo de separar puntos luminosos del fondo de la imagen.
+    \item Construir o acondicionar una escena estelar sintética mediante una pantalla, LEDs u otro medio controlado, con posiciones conocidas que permitan comparar la imagen capturada contra una referencia.
 
-    \item Desarrollar un filtro básico para reducir falsas detecciones producidas por ruido, píxeles aislados o variaciones de iluminación dentro de la escena experimental.
+    \item Implementar una etapa de preprocesamiento basada en luminancia, orientada a mejorar la separación entre fondo y puntos brillantes antes de la detección de estrellas candidatas.
 
-    \item Implementar el módulo de detección de estrellas candidatas, identificando regiones luminosas dentro del frame capturado y generando una lista inicial de puntos detectados.
+    \item Desarrollar un método de umbralización y filtrado que reduzca falsas detecciones producidas por ruido, iluminación no uniforme, píxeles aislados o variaciones propias del sensor.
 
-    \item Desarrollar el cálculo de centroides para obtener coordenadas representativas de cada región luminosa detectada. Esta etapa será necesaria para generar patrones geométricos a partir de las estrellas candidatas.
+    \item Implementar el módulo de detección de estrellas candidatas a partir del cuadro almacenado, generando una lista de regiones luminosas compatibles con el procesamiento posterior.
 
-    \item Diseñar una estructura reducida de catálogo o patrones estelares compatible con las restricciones de memoria y procesamiento de la FPGA. Esta estructura deberá permitir la comparación entre patrones observados y patrones de referencia.
+    \item Desarrollar el cálculo de centroides para estimar la posición representativa de cada región luminosa detectada y evaluar el error respecto a las posiciones de referencia de la escena sintética.
 
-    \item Implementar un algoritmo de comparación de patrones que permita realizar la identificación estelar dentro del alcance funcional del prototipo.
+    \item Diseñar una estructura reducida de catálogo o patrones estelares compatible con las restricciones de memoria y recursos de la FPGA, priorizando una validación funcional en entorno experimental controlado.
 
-    \item Definir la salida de estimación funcional de actitud a partir del patrón identificado, considerando las limitaciones del entorno experimental controlado.
+    \item Implementar el algoritmo de comparación de patrones e identificación estelar, y definir criterios para aceptar o rechazar correspondencias según la geometría observada.
 
-    \item Evaluar el uso de recursos de la FPGA, incluyendo LUT, FF, BRAM y DSP, así como la frecuencia máxima de operación y la latencia de procesamiento de los módulos implementados.
+    \item Integrar la estimación funcional de actitud a partir de las correspondencias identificadas, definiendo una representación de salida y una métrica de error frente a una referencia conocida.
 
-    \item Construir o acondicionar una escena estelar simulada físicamente mediante LEDs, pantalla u otro medio controlado, con el fin de validar el comportamiento del sistema frente a patrones conocidos.
+    \item Actualizar los reportes de utilización, temporización y latencia cuando se incorporen los módulos de procesamiento, identificación y actitud, debido a que los resultados actuales corresponden solo al subsistema de adquisición.
 
-    \item Comparar el desempeño obtenido con referencias de la literatura, considerando métricas como tiempo de procesamiento, uso de recursos, capacidad de detección y funcionalidad del sistema, sin plantear la comparación como una competencia directa con sistemas comerciales o propuestas de alto rendimiento.
-
-    \item Integrar progresivamente las etapas de adquisición, preprocesamiento, detección, identificación y estimación funcional de actitud dentro de una arquitectura superior del prototipo.
-
-    \item Documentar los resultados experimentales finales, incluyendo capturas reconstruidas, tablas de recursos, tiempos de procesamiento, errores de detección y análisis de funcionamiento del sistema completo.
+    \item Completar la validación experimental del prototipo integrado, incluyendo métricas de detección, error de centroides, tasa de identificación, error de actitud y comportamiento bajo distintas condiciones de prueba.
 \end{enumerate}
 
 \section{Cierre del avance}
 
-A partir de los resultados obtenidos, se concluye que el proyecto cuenta con una base técnica inicial para continuar con el desarrollo del prototipo. La cadena de adquisición de imagen ha sido diseñada e implementada a nivel lógico, y su verificación por simulación permite avanzar hacia la prueba con hardware real. 
+El avance actual establece una base funcional para el prototipo propuesto. La adquisición de imagen dejó de ser solo una etapa definida en arquitectura y fue implementada, simulada, sintetizada, programada en FPGA y comprobada mediante una captura física reconstruida en computadora.
 
-La siguiente etapa crítica será comprobar la captura física de imagen mediante la OV7670. Una vez validada esta parte, será posible incorporar el preprocesamiento y la detección de puntos luminosos, lo cual permitirá acercar el sistema al objetivo final de identificación estelar y estimación funcional de actitud.
-
+A partir de este punto, el siguiente hito técnico consiste en demostrar que la imagen capturada es útil para escenas con puntos luminosos controlados. Sobre esa base deberán incorporarse el preprocesamiento, la detección de estrellas, el cálculo de centroides, la identificación estelar y la estimación funcional de actitud. De esta manera, el trabajo futuro se concentra en completar la cadena que conecta la imagen adquirida con la salida de actitud planteada en el objetivo general.
 \chapter{Anexos} 
 \label{chap:anexos} 
 
