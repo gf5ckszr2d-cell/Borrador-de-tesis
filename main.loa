@@ -1,4 +1,10 @@
-\contentsline {algorithm}{\numberline {4.1}{\ignorespaces Inicialización de la OV7670 mediante la memoria de configuración.}}{52}{algorithm.4.1}%
-\contentsline {algorithm}{\numberline {4.2}{\ignorespaces Extracción de luminancia desde el flujo YUV422.}}{59}{algorithm.4.2}%
-\contentsline {algorithm}{\numberline {4.3}{\ignorespaces Control y almacenamiento de un cuadro de luminancia.}}{61}{algorithm.4.3}%
-\contentsline {algorithm}{\numberline {4.4}{\ignorespaces Formación y transmisión del cuadro mediante UART.}}{64}{algorithm.4.4}%
+\contentsline {algorithm}{\numberline {4.1}{\ignorespaces Generación y habilitación de la señal XCLK.}}{50}{algorithm.4.1}%
+\contentsline {algorithm}{\numberline {4.2}{\ignorespaces Ejecución de una transacción mediante \texttt {i2c\_master}.}}{52}{algorithm.4.2}%
+\contentsline {algorithm}{\numberline {4.3}{\ignorespaces Inicialización de la OV7670 mediante la memoria de configuración.}}{57}{algorithm.4.3}%
+\contentsline {algorithm}{\numberline {4.4}{\ignorespaces Modificación de parámetros de la OV7670 durante la operación.}}{59}{algorithm.4.4}%
+\contentsline {algorithm}{\numberline {4.5}{\ignorespaces Extracción de luminancia desde el flujo YUV422.}}{60}{algorithm.4.5}%
+\contentsline {algorithm}{\numberline {4.6}{\ignorespaces Control de captura mediante \texttt {frame\_capture\_store}.}}{62}{algorithm.4.6}%
+\contentsline {algorithm}{\numberline {4.7}{\ignorespaces Acceso de doble puerto a \texttt {framebuffer\_y\_bram}.}}{63}{algorithm.4.7}%
+\contentsline {algorithm}{\numberline {4.8}{\ignorespaces Formación y transmisión del cuadro mediante UART.}}{65}{algorithm.4.8}%
+\contentsline {algorithm}{\numberline {4.9}{\ignorespaces Transmisión UART 8N1 de un byte.}}{66}{algorithm.4.9}%
+\contentsline {algorithm}{\numberline {4.10}{\ignorespaces Coordinación del subsistema mediante \texttt {star\_tracker\_top}.}}{71}{algorithm.4.10}%

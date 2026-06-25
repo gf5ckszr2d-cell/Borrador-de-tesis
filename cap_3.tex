@@ -172,7 +172,9 @@ Las funciones necesarias para el prototipo se desarrollan mediante lógica RTL e
 
 Cada bloque debe definir claramente sus entradas, salidas, señales de control, condiciones de inicio, condiciones de finalización y mecanismos de detección de error cuando corresponda. La descripción RTL permite que el diseño sea procesado posteriormente por las herramientas de síntesis para obtener una implementación sobre FPGA \cite{AMD_UG901_2025}.
 
-La organización modular también permite incorporar nuevas funciones sin modificar innecesariamente las etapas que ya han sido verificadas. Este criterio es importante debido a que el sistema se desarrolla de forma progresiva, desde la adquisición de imagen hasta las etapas posteriores de identificación y estimación de actitud.
+La documentación de cada entidad RTL se compone de tres elementos. Primero, una explicación guiada describe su propósito, interfaces, estados o recursos internos y relación con los demás bloques. Segundo, un diagrama representa su comportamiento o su estructura, según corresponda a una máquina de estados, una ruta de datos, una memoria o un recurso de reloj. Tercero, un algoritmo expresado mediante pseudocódigo resume la secuencia implementada sin reproducir línea por línea el código VHDL. Cuando varias entidades forman una unidad funcional estrechamente acoplada, pueden compartir un diagrama de integración, siempre que la intervención de cada una quede identificada.
+
+La separación en entidades no implica que cada archivo constituya por sí solo una función completa del prototipo. Algunos bloques se dividen para aislar responsabilidades, observar señales internas y reducir el espacio de búsqueda durante la depuración. Por ejemplo, la extracción de luminancia, el control de captura y la memoria de cuadro se describen mediante entidades diferentes, pero en conjunto forman la unidad funcional de captura y almacenamiento.
 
 \subsection{Desarrollo de las etapas de procesamiento estelar}
 
@@ -184,17 +186,17 @@ La gestión del catálogo o de los patrones de referencia se define considerando
 
 Finalmente, las correspondencias identificadas se utilizan para estimar la actitud. La salida se expresa mediante una representación numérica definida y se compara con la orientación de referencia mediante un error angular. Esta secuencia establece un método de desarrollo y aceptación para las actividades incluidas en el tercer objetivo específico.
 
-\subsection{Verificación unitaria mediante testbench}
+\subsection{Verificación por unidades funcionales mediante testbench}
 
-Cada bloque RTL crítico se verifica mediante un testbench. El testbench constituye un entorno de prueba virtual que genera relojes, señales de reinicio, estímulos de entrada y condiciones controladas de operación.
+La unidad de verificación se define de acuerdo con la función evaluada y no únicamente con la cantidad de archivos VHDL. Una unidad puede corresponder a una entidad aislada, cuando posee entradas, salidas y criterios de aceptación propios, o a un grupo de entidades estrechamente acopladas, cuando su comportamiento útil depende de la interacción entre ellas. El testbench constituye un entorno de prueba virtual que genera relojes, señales de reinicio, estímulos de entrada y condiciones controladas de operación.
 
 Los testbenches no forman parte del hardware sintetizado. Su función es representar el entorno externo del módulo, aplicar datos conocidos y comprobar automáticamente que las salidas obtenidas sean consistentes con el comportamiento esperado.
 
-La verificación unitaria utiliza sentencias \texttt{assert}, registros de simulación y formas de onda para comprobar secuencias de control, sincronización, transferencia de datos, manejo de errores y señales de finalización. Este procedimiento permite observar el comportamiento temporal de la lógica antes de implementar el diseño sobre la plataforma física \cite{AMD_UG900_2025}.
+La verificación utiliza sentencias \texttt{assert}, registros de simulación y formas de onda para comprobar secuencias de control, sincronización, transferencia de datos, manejo de errores y señales de finalización. La agrupación no elimina la observación individual de los bloques: las señales internas relevantes se conservan en la simulación para localizar la entidad responsable cuando una condición no se cumple. Este procedimiento permite comprobar el comportamiento temporal de la lógica antes de implementar el diseño sobre la plataforma física \cite{AMD_UG900_2025}.
 
 \subsection{Integración progresiva}
 
-Después de superar la verificación unitaria, los bloques se conectan progresivamente para formar subsistemas funcionales. Durante esta etapa se comprueba la compatibilidad entre interfaces, la transferencia correcta de datos, la propagación de señales de control y la secuencia general de operación.
+Después de comprobar una entidad o un grupo funcional, los bloques se conectan progresivamente para formar unidades de mayor alcance. Durante esta etapa se comprueba la compatibilidad entre interfaces, la transferencia correcta de datos, la propagación de señales de control y la secuencia general de operación.
 
 Cada hito de integración se evalúa mediante simulación antes de ser transferido a la plataforma física. La integración se considera aceptada cuando las entradas generadas por una etapa son recibidas correctamente por la siguiente, sin pérdida de información ni activación no esperada de señales de error.
 
@@ -229,7 +231,7 @@ El uso de escenas controladas permite repetir las pruebas bajo condiciones conoc
 
 \section{Estrategia de verificación y validación}
 
-La estrategia de verificación y validación se organiza según el nivel de integración alcanzado por el prototipo. La verificación comienza con el análisis de bloques RTL individuales y continúa con la integración de subsistemas, la implementación en FPGA y las pruebas físicas. La validación experimental constituye la etapa final, ya que permite comparar la respuesta del prototipo con una referencia conocida dentro del entorno definido para la tesis \cite{NASA_SEH_2016,SEBoK_2026}.
+La estrategia de verificación y validación se organiza según el nivel de integración alcanzado por el prototipo. La verificación comienza con entidades aisladas o grupos funcionales de alcance reducido y continúa con la integración de subsistemas, la implementación en FPGA y las pruebas físicas. La validación experimental constituye la etapa final, ya que permite comparar la respuesta del prototipo con una referencia conocida dentro del entorno definido para la tesis \cite{NASA_SEH_2016,SEBoK_2026}.
 
 La diferencia entre ambas actividades es importante. La verificación permite comprobar que cada bloque o subsistema funciona de acuerdo con lo planteado en su diseño. La validación permite determinar si el prototipo integrado cumple el propósito experimental para el cual fue desarrollado.
 
@@ -246,7 +248,7 @@ El Cuadro~\ref{tab:plan_verificacion_validacion} organiza las actividades de ver
 \hline
 \textbf{Nivel} & \textbf{Aspecto evaluado} & \textbf{Método aplicado} & \textbf{Evidencia esperada} \\
 \hline
-Verificación unitaria & Funcionamiento individual de cada bloque RTL. & Testbench, estímulos controlados, sentencias \texttt{assert} y formas de onda. & Salidas esperadas, ausencia de errores y cumplimiento de secuencias temporales. \\
+Verificación por unidad funcional & Funcionamiento de una entidad o de un grupo de entidades estrechamente acopladas. & Testbench, estímulos controlados, sentencias \texttt{assert} y formas de onda internas. & Salidas esperadas, ausencia de errores, interfaces coherentes y localización de fallos por entidad. \\
 \hline
 Verificación de integración & Comunicación entre bloques, transferencia de datos y señales de control. & Simulación de subsistemas y pruebas de integración progresiva. & Datos transmitidos sin pérdida, secuencia correcta y estados de operación coherentes. \\
 \hline

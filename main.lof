@@ -7,24 +7,29 @@
 \contentsline {figure}{\numberline {3.2}{\ignorespaces Secuencia metodológica para el desarrollo y validación del prototipo.}}{27}{figure.caption.18}%
 \contentsline {figure}{\numberline {3.3}{\ignorespaces Entorno experimental propuesto para la validación funcional del prototipo.}}{33}{figure.caption.21}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Arquitectura funcional general del prototipo \textit {star tracker}.}}{42}{figure.caption.25}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Secuencia general de funcionamiento del prototipo.}}{46}{figure.caption.28}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces Esquema de generación y distribución de la señal XCLK mediante un MMCM interno de la FPGA.}}{48}{figure.caption.30}%
-\contentsline {figure}{\numberline {4.4}{\ignorespaces Máquina de estados del módulo \texttt {i2c\_master}.}}{51}{figure.caption.32}%
-\contentsline {figure}{\numberline {4.5}{\ignorespaces Máquina de estados del módulo de inicialización de la cámara OV7670.}}{53}{figure.caption.34}%
-\contentsline {figure}{\numberline {4.6}{\ignorespaces Máquina de estados del módulo de configuración de parámetros durante la operación.}}{57}{figure.caption.36}%
-\contentsline {figure}{\numberline {4.7}{\ignorespaces Diagrama de estados del módulo \texttt {ov7670\_capture\_y\_stream} para la captura de la componente de luminancia.}}{60}{figure.caption.38}%
-\contentsline {figure}{\numberline {4.8}{\ignorespaces Integración entre el controlador de captura y la memoria framebuffer de luminancia.}}{62}{figure.caption.39}%
-\contentsline {figure}{\numberline {4.9}{\ignorespaces Flujo operativo de captura y almacenamiento de un cuadro de luminancia.}}{63}{figure.caption.40}%
-\contentsline {figure}{\numberline {4.10}{\ignorespaces Integración funcional del subsistema de adquisición y de la ruta auxiliar de validación.}}{65}{figure.caption.42}%
-\contentsline {figure}{\numberline {4.11}{\ignorespaces Detalle RTL del arbitraje de solicitudes hacia el maestro SCCB/I2C.}}{66}{figure.caption.43}%
-\contentsline {figure}{\numberline {4.12}{\ignorespaces Detalle RTL de la memoria de cuadro, la ruta UART y los registros de sincronización.}}{66}{figure.caption.44}%
-\contentsline {figure}{\numberline {4.13}{\ignorespaces Arquitectura del testbench global para la verificación de la cadena funcional completa.}}{75}{figure.caption.46}%
-\contentsline {figure}{\numberline {4.14}{\ignorespaces Registro de finalización de la síntesis del módulo \texttt {star\_tracker\_top} en Vivado 2025.2.}}{76}{figure.caption.47}%
-\contentsline {figure}{\numberline {4.15}{\ignorespaces Resumen de temporización post-ruteo del diseño implementado en Vivado.}}{82}{figure.caption.49}%
-\contentsline {figure}{\numberline {4.16}{\ignorespaces Rutas ignoradas entre los dominios de reloj \texttt {sys\_clk\_pin} y \texttt {cam\_pclk\_pin}.}}{82}{figure.caption.50}%
-\contentsline {figure}{\numberline {4.17}{\ignorespaces Generación satisfactoria del bitstream del sistema \texttt {star\_tracker\_top}.}}{84}{figure.caption.51}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Arquitectura funcional del prototipo desde la adquisición de imagen hasta la estimación de actitud.}}{42}{figure.caption.25}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Secuencia funcional del prototipo y ruta auxiliar empleada para validar la adquisición.}}{45}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Esquema de generación y distribución de la señal XCLK mediante un MMCM interno de la FPGA.}}{49}{figure.caption.32}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Máquina de estados del módulo \texttt {i2c\_master}.}}{53}{figure.caption.34}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Máquina de estados del módulo de inicialización de la cámara OV7670.}}{56}{figure.caption.37}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Máquina de estados del módulo de configuración de parámetros durante la operación.}}{59}{figure.caption.40}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Diagrama de estados del módulo \texttt {ov7670\_capture\_y\_stream} para la captura de la componente de luminancia.}}{61}{figure.caption.41}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Integración entre el controlador de captura y la memoria framebuffer de luminancia.}}{63}{figure.caption.42}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Flujo operativo de captura y almacenamiento de un cuadro de luminancia.}}{64}{figure.caption.43}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Flujo de formación y transmisión del paquete de diagnóstico mediante los módulos \texttt {frame\_uart\_dump} y \texttt {uart\_tx}.}}{66}{figure.caption.47}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Integración funcional del subsistema de adquisición y de la ruta auxiliar de validación.}}{68}{figure.caption.48}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Detalle RTL del arbitraje mediante multiplexación priorizada hacia el maestro SCCB/I2C.}}{69}{figure.caption.49}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Detalle RTL de la generación de XCLK, captura de luminancia, almacenamiento del cuadro y consolidación de estados.}}{70}{figure.caption.50}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces Detalle RTL de la BRAM de cuadro, la ruta UART y los registros de sincronización entre dominios de reloj.}}{71}{figure.caption.51}%
+\contentsline {figure}{\numberline {4.15}{\ignorespaces Arquitectura del testbench global para la verificación de la cadena funcional completa.}}{75}{figure.caption.52}%
+\contentsline {figure}{\numberline {4.16}{\ignorespaces Registro de finalización de la síntesis del módulo \texttt {star\_tracker\_top} en Vivado 2025.2.}}{77}{figure.caption.53}%
+\contentsline {figure}{\numberline {4.17}{\ignorespaces Montaje experimental para la adquisición y transmisión de imágenes mediante la cámara OV7670 y la FPGA Nexys A7-100T.}}{83}{figure.caption.56}%
+\contentsline {figure}{\numberline {4.18}{\ignorespaces Flujo auxiliar para la recepción, validación y reconstrucción del cuadro transmitido por UART.}}{85}{figure.caption.58}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Finalización de la implementación del módulo superior en Vivado 2025.2.}}{90}{figure.caption.54}%
-\contentsline {figure}{\numberline {5.2}{\ignorespaces Cuadro de luminancia capturado con la OV7670 y reconstruido a partir de los datos recibidos por UART.}}{91}{figure.caption.56}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Finalización de la implementación del módulo superior en Vivado 2025.2.}}{97}{figure.caption.62}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Resumen de temporización post-ruteo de la versión implementada.}}{98}{figure.caption.64}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Rutas excluidas entre los dominios de reloj \texttt {sys\_clk\_pin} y \texttt {cam\_pclk\_pin}.}}{99}{figure.caption.66}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Generación satisfactoria del bitstream de \texttt {star\_tracker\_top}.}}{99}{figure.caption.67}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Cuadro de luminancia capturado con la OV7670 y reconstruido a partir de los datos recibidos por UART.}}{100}{figure.caption.68}%
+\addvspace {10\p@ }
 \addvspace {10\p@ }

@@ -1,0 +1,58 @@
+digraph flujo_herramientas_auxiliares {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad="0.15",
+    nodesep="0.28",
+    ranksep="0.45",
+    fontname="Arial",
+    fontsize=12
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="Arial",
+    fontsize=10,
+    color="#52616b",
+    penwidth=1.2,
+    margin="0.13,0.08"
+  ];
+  edge [
+    fontname="Arial",
+    fontsize=9,
+    color="#52616b",
+    arrowsize=0.7,
+    penwidth=1.1
+  ];
+
+  subgraph cluster_fpga {
+    label="FPGA - aporte implementado en RTL";
+    color="#3f6f9f";
+    fontcolor="#234a72";
+    penwidth=1.4;
+    style="rounded";
+
+    paquete [label="frame_uart_dump\nForma el paquete STY1", fillcolor="#dcecff"];
+    transmision [label="uart_tx\nSerializa cada byte (8N1)", fillcolor="#dcecff"];
+    { rank=same; paquete; transmision; }
+    paquete -> transmision [label="cabecera + 19 200 bytes Y8 + checksum"];
+  }
+
+  subgraph cluster_pc {
+    label="Computadora - herramientas auxiliares";
+    color="#4f8a68";
+    fontcolor="#2f6849";
+    penwidth=1.4;
+    style="rounded";
+
+    recepcion [label="capture_frame_uart.py\nRecibe el paquete", fillcolor="#e2f3e8"];
+    validacion [label="Validar\nfirma, dimensiones, longitud\ny checksum", fillcolor="#e2f3e8"];
+    matriz [label="Reconstruir matriz\nY8 de 160 x 120", fillcolor="#e2f3e8"];
+    archivos [label="Guardar\nframe_y.raw y frame_y.png", fillcolor="#e2f3e8"];
+    { rank=same; recepcion; validacion; }
+    { rank=same; matriz; archivos; }
+    recepcion -> validacion -> matriz -> archivos;
+  }
+
+  transmision -> recepcion [label="UART, 921 600 baudios", color="#b45f06", fontcolor="#8a4600"];
+}

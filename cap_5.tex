@@ -1,16 +1,45 @@
 \chapter{Resultados}
 \label{cap:resultados}
 
-Este capítulo presenta los resultados obtenidos para la versión del prototipo que integra la configuración de la cámara OV7670, la generación de XCLK, la captura de luminancia, el almacenamiento de un cuadro QQVGA en memoria BRAM y su transmisión hacia una computadora mediante UART. La evaluación se organiza según los niveles definidos en la metodología: verificación RTL, síntesis e implementación en FPGA y prueba física de la cadena de adquisición.
+Este capítulo presenta dos tipos de resultados. El primero corresponde al diseño de la arquitectura funcional completa del prototipo, con la cual se establece la relación entre adquisición, procesamiento, identificación estelar y estimación de actitud. El segundo reúne las evidencias obtenidas para el subsistema de adquisición implementado en FPGA: verificación RTL, síntesis, implementación y prueba física con la cámara OV7670.
 
-El alcance alcanzado todavía no incluye el procesamiento completo de escenas estelares ni la estimación de actitud. Por esta razón, los resultados disponibles permiten evaluar principalmente el subsistema de adquisición y la integración física inicial. Las secciones correspondientes a detección, identificación y actitud se mantienen preparadas para incorporar las evidencias de la segunda etapa de desarrollo.
+La arquitectura permite evaluar el cumplimiento del primer objetivo en su nivel de diseño. Las pruebas de funcionamiento, en cambio, se limitan a la versión RTL descrita en el Capítulo 4 y no se extienden a los bloques de procesamiento estelar ni a la estimación de actitud.
 
-\section{Versión evaluada del prototipo}
+\section{Arquitectura definida y versión evaluada}
 \label{sec:version_evaluada_resultados}
+
+\subsection{Arquitectura funcional definida}
+
+El resultado del diseño arquitectónico es una cadena organizada en cuatro etapas: adquisición de imagen, procesamiento de imagen, identificación estelar y estimación de actitud. Para cada etapa se definieron su función, la información que recibe y la salida que debe entregar. También se estableció que el cuadro de luminancia almacenado en BRAM constituye el límite entre la adquisición implementada y la entrada prevista para el procesamiento estelar.
+
+El Cuadro~\ref{tab:resultado_arquitectura_funcional} resume los elementos definidos y señala dónde se documenta cada evidencia. Este resultado no demuestra el funcionamiento de los bloques posteriores a la adquisición; demuestra que el subsistema desarrollado responde a una arquitectura general y que su salida posee un formato utilizable por la etapa siguiente.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Resultados de la definición de la arquitectura funcional.}
+\label{tab:resultado_arquitectura_funcional}
+\begin{tabularx}{\textwidth}{p{4.0cm} X p{3.4cm}}
+\hline
+\textbf{Elemento definido} & \textbf{Resultado} & \textbf{Evidencia} \\
+\hline
+Etapas y módulos & Cadena desde la adquisición de imagen hasta la estimación de actitud, dividida en cuatro etapas funcionales. & Figura~\ref{fig:arquitectura_funcional_completa} y Cuadro~\ref{tab:distribucion_funciones_modulos}. \\
+\hline
+Entradas y salidas & Escena y parámetros de configuración como entradas; actitud, validez y diagnóstico como salidas funcionales. & Figura~\ref{fig:modelo_funcional_star_tracker}. \\
+\hline
+Interfaces y formatos & Cuadro de luminancia, observaciones estelares, referencias, correspondencias y cuaternión de actitud. & Cuadro~\ref{tab:interfaces_formatos_relojes}. \\
+\hline
+Límite de implementación & Adquisición materializada en RTL hasta BRAM; UART empleada como ruta auxiliar de comprobación. & Cuadro~\ref{tab:correspondencia_arquitectura_adquisicion}. \\
+\hline
+\end{tabularx}
+{\footnotesize Fuente: elaboración propia.}
+\end{table}
+
+\subsection{Versión RTL evaluada}
 
 La versión evaluada corresponde al módulo superior \texttt{star\_tracker\_top} descrito en el Capítulo 4. Esta versión conecta los bloques de configuración, captura, memoria y comunicación auxiliar. El Cuadro~\ref{tab:estado_modulos_resultados} resume el nivel de comprobación alcanzado por cada módulo. La expresión ``prueba física integrada'' indica que el bloque participó en la cadena utilizada para obtener el cuadro reconstruido; no representa una medición física independiente de cada señal interna.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Estado de los módulos incluidos en la versión evaluada.}
@@ -19,19 +48,13 @@ La versión evaluada corresponde al módulo superior \texttt{star\_tracker\_top}
 \hline
 \textbf{Módulo} & \textbf{Función evaluada} & \textbf{Evidencia disponible} \\
 \hline
-\texttt{i2c\_master} & Escrituras SCCB/I2C y respuesta ante reconocimiento del esclavo. & Testbench unitario y testbench global. \\
+\texttt{ov7670\_xclk\_gen} & Generación de XCLK, bloqueo y respuesta al reinicio. & \texttt{tb\_ov7670\_xclk\_gen}. \\
 \hline
-\texttt{ov7670\_init\_config} & Envío secuencial de los 21 pares registro--valor de inicialización. & Testbench global y operación de la cámara física. \\
+\texttt{i2c\_master}, \texttt{ov7670\_init\_config} y \texttt{ov7670\_runtime\_config} & Inicialización, configuración durante la operación, arbitraje del bus y propagación de errores. & \shortstack[l]{\texttt{tb\_camera\_config\_}\\\texttt{integration\_top}} y testbench global. \\
 \hline
-\texttt{ov7670\_runtime\_config} & Escrituras de contraste, ganancia, exposición y brillo durante la operación. & Testbench global; documentación física pendiente. \\
+\texttt{ov7670\_capture\_y\_stream}, \texttt{frame\_capture\_store} y \texttt{framebuffer\_y\_bram} & Extracción de luminancia, direccionamiento, almacenamiento y lectura de 19200 muestras. & \shortstack[l]{\texttt{tb\_capture\_storage\_}\\\texttt{integration\_top}}, testbench global y cuadro físico reconstruido. \\
 \hline
-\texttt{ov7670\_xclk\_gen} & Generación de XCLK y señal de estabilización. & Síntesis, implementación y operación integrada. \\
-\hline
-\texttt{ov7670\_capture\_y\_stream} & Extracción de muestras de luminancia desde el flujo YUV422. & Testbench global y cuadro físico reconstruido. \\
-\hline
-\texttt{frame\_capture\_store} y \texttt{framebuffer\_y\_bram} & Direccionamiento y almacenamiento de 19200 muestras. & Testbench global y cuadro físico reconstruido. \\
-\hline
-\texttt{frame\_uart\_dump} y \texttt{uart\_tx} & Formación del paquete y transmisión del cuadro. & Testbench global y recepción física en computadora. \\
+\texttt{frame\_uart\_dump} y \texttt{uart\_tx} & Formación y transmisión auxiliar del paquete de imagen. & Testbench global y recepción física; no se utiliza un testbench independiente. \\
 \hline
 \texttt{star\_tracker\_top} & Secuencia integrada desde la configuración hasta la transmisión. & Simulación global, bitstream y prueba física de adquisición. \\
 \hline
@@ -42,56 +65,174 @@ La versión evaluada corresponde al módulo superior \texttt{star\_tracker\_top}
 \section{Resultados de verificación RTL}
 \label{sec:resultados_verificacion_rtl}
 
-La verificación RTL comprobó los módulos de manera individual y después la cadena integrada. En todos los casos, las condiciones de aprobación fueron definidas mediante sentencias \texttt{assert} y mensajes de finalización. Las formas de onda deben interpretarse junto con estas comprobaciones, pues una captura aislada no demuestra por sí sola que todos los datos del cuadro sean correctos.
+La verificación RTL se presenta como una secuencia de evidencias obtenidas en simulación. Cada banco de pruebas comprueba una parte del subsistema de adquisición y termina con un mensaje de aprobación generado por las sentencias \texttt{assert}. Las capturas de forma de onda que se insertarán posteriormente deben complementar esos mensajes, no reemplazarlos.
 
-\subsection{Verificación unitaria e integraciones parciales}
+En esta etapa se documenta el avance validado del subsistema de adquisición: generación de reloj para la cámara, configuración SCCB/I2C, captura de luminancia, almacenamiento en BRAM y transmisión auxiliar por UART. Por tanto, las evidencias de esta sección no demuestran todavía detección estelar, cálculo de centroides, identificación de estrellas ni estimación de actitud.
 
-Las pruebas unitarias comprobaron la comunicación SCCB/I2C, la secuencia de inicialización, la extracción de luminancia, el almacenamiento y la transmisión UART. El Cuadro~\ref{tab:resultados_unitarios} organiza las condiciones verificadas y la evidencia que deberá conservarse para cada grupo.
+\subsection{Generación y estabilización de XCLK}
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Síntesis de las verificaciones unitarias y parciales.}
-\label{tab:resultados_unitarios}
-\begin{tabularx}{\textwidth}{p{3.5cm} X p{4.1cm}}
-\hline
-\textbf{Grupo evaluado} & \textbf{Condición comprobada} & \textbf{Resultado registrado} \\
-\hline
-SCCB/I2C & Secuencia de inicio, dirección del esclavo, registro, dato, reconocimiento y parada. & Transacciones completadas sin activar \texttt{ack\_error} en los casos nominales. \\
-\hline
-Inicialización & Recorrido ordenado de los 21 pares de configuración y respeto del retardo posterior al reinicio. & Secuencia finalizada con activación de \texttt{done}. \\
-\hline
-Captura YUV422 & Selección exclusiva de los bytes de luminancia y generación coherente de coordenadas. & Muestras $Y$ entregadas únicamente con \texttt{pixel\_valid}. \\
-\hline
-Captura y BRAM & Escritura lineal, finalización después de 19200 muestras y ausencia de desbordamiento. & Cuadro completo almacenado y recuperado en el orden esperado. \\
-\hline
-BRAM y UART & Cabecera, dimensiones, longitud, carga útil y checksum del paquete. & Paquete recibido con la estructura definida en el Cuadro~\ref{tab:estructura_paquete_uart}. \\
-\hline
-\end{tabularx}
-{\footnotesize Fuente: elaboración propia a partir de los testbenches del proyecto.}
-\end{table}
+\noindent\textbf{Condiciones iniciales asumidas.} Esta prueba se ejecuta con el reloj principal de la FPGA activo y estable. El módulo se evalúa desde reinicio, por lo que no se asume previamente la activación de \texttt{locked}; precisamente esa transición forma parte de lo que debe observarse. La cámara y los demás módulos del sistema no intervienen en esta prueba.
+
+El testbench \texttt{tb\_ov7670\_xclk\_gen} comprueba el comportamiento del generador de reloj externo de la cámara durante el reinicio, la estabilización del MMCM y la producción de una señal XCLK estable. La primera evidencia debe mostrar que, en condiciones iniciales, el módulo permanece controlado por \texttt{rst} y no se considera listo mientras \texttt{locked} no esté activo.
 
 \begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro definitivo módulo--testbench con nombre del archivo, estímulos aplicados, sentencias \texttt{assert} relevantes y estado PASS/FAIL.}}}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura XCLK 1. Mostrar \texttt{clk\_100mhz}, \texttt{rst}, \texttt{locked} y \texttt{xclk} al inicio de la simulación. Hacer zoom en el intervalo con \texttt{rst=1}. Anotar que \texttt{locked=0} indica que el recurso de reloj aún no está estabilizado.}}}
+\end{center}
+
+La segunda evidencia debe concentrarse en el instante en que el reinicio se libera. Esta captura permite explicar que el reloj de salida no se valida de forma inmediata, sino después del tiempo requerido por el MMCM para estabilizarse.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura XCLK 2. Mostrar la transición de \texttt{rst} de 1 a 0 y el posterior cambio de \texttt{locked} a 1. Colocar un cursor en la liberación de \texttt{rst} y otro en la activación de \texttt{locked}; marcar el tiempo transcurrido entre ambos eventos.}}}
+\end{center}
+
+Una vez que \texttt{locked} se encuentra activo, la salida \texttt{xclk} debe permanecer periódica. La tercera evidencia debe ampliar pocos ciclos de la señal para medir su periodo y relacionarlo con la frecuencia esperada para la OV7670.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura XCLK 3. Hacer zoom después de \texttt{locked=1}. Mostrar dos flancos consecutivos de \texttt{xclk}, colocar cursores sobre ellos y anotar el periodo medido. Resaltar que la señal corresponde aproximadamente a 24 MHz.}}}
+\end{center}
+
+Finalmente, el banco de pruebas aplica un nuevo reinicio para comprobar que el bloque puede volver a un estado conocido y recuperar la generación de reloj. La captura final de este testbench debe incluir el mensaje de aprobación.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura XCLK 4. Mostrar el segundo reinicio, la caída temporal de \texttt{locked}, la recuperación de \texttt{xclk} y el mensaje \texttt{PASS\_OV7670\_XCLK\_GEN}. Anotar que el módulo vuelve a operar sin intervención adicional.}}}
+\end{center}
+
+\subsection{Configuración integrada de la cámara}
+
+\noindent\textbf{Condiciones iniciales asumidas.} Para este grupo se asume que el reloj principal de 100 MHz está activo y que el generador XCLK ya fue validado en la prueba anterior. No se vuelve a demostrar el tiempo de estabilización de \texttt{locked}; el interés aquí es la secuencia SCCB/I2C. El esclavo de cámara usado por el testbench responde con ACK salvo en el caso específico donde se fuerza el NACK para comprobar la propagación de error.
+
+El testbench \texttt{tb\_camera\_config\_integration\_top} agrupa el maestro SCCB/I2C, la configuración inicial de la OV7670 y la configuración durante operación. La primera evidencia debe mostrar el estado inicial y el pulso que inicia la secuencia, para dejar claro que la configuración no ocurre antes de la orden de arranque.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: configuración 1. Mostrar \texttt{clk}, \texttt{rst}, \texttt{start}, \texttt{init\_busy}, \texttt{init\_done} e \texttt{init\_error}. Hacer zoom en el pulso \texttt{start} y anotar el cambio de \texttt{init\_busy} como inicio de la configuración.}}}
+\end{center}
+
+La segunda evidencia debe mostrar el comienzo eléctrico de una transacción SCCB/I2C. En la forma de onda debe observarse la condición START, donde \texttt{SDA} cambia mientras \texttt{SCL} se mantiene en alto.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: configuración 2. Mostrar \texttt{SCL}, \texttt{SDA}, \texttt{i2c\_start}, \texttt{i2c\_busy} y \texttt{i2c\_done}. Hacer zoom en la condición START y marcar con un recuadro el cambio de \texttt{SDA} con \texttt{SCL} alto.}}}
+\end{center}
+
+La tercera evidencia debe ampliar una escritura concreta de registro. Esta captura debe permitir distinguir la dirección del dispositivo, el registro enviado, el dato transmitido y el reconocimiento del esclavo.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: configuración 3. Mostrar \texttt{slave\_addr}, \texttt{tx\_byte0}, \texttt{tx\_byte1}, \texttt{tx\_count}, \texttt{SCL}, \texttt{SDA} y \texttt{ack\_error}. Anotar dirección, registro, valor y ACK. Resaltar que \texttt{ack\_error=0}.}}}
+\end{center}
+
+La cuarta evidencia debe usar una escala de tiempo más amplia. Su propósito es mostrar que no se trata de una única escritura, sino de la secuencia de registros de la ROM de inicialización.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: configuración 4. Alejar la vista para mostrar varias transacciones SCCB/I2C consecutivas. Incluir \texttt{current\_step} o señal equivalente del índice de configuración si está disponible. Marcar el inicio y el final de la secuencia de 21 registros.}}}
+\end{center}
+
+Al finalizar la ROM, el módulo debe indicar que la inicialización terminó sin error. Esta evidencia debe centrarse en las señales de estado, no en el detalle bit a bit del bus.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: configuración 5. Mostrar el final de la inicialización con \texttt{init\_busy=0}, \texttt{init\_done=1}, \texttt{init\_error=0} e \texttt{i2c\_ack\_error=0}. Incluir el mensaje \texttt{PASS\_CAMERA\_CONFIG\_INTEGRATION} si aparece en la consola o transcript.}}}
+\end{center}
+
+El mismo entorno verifica la configuración durante la operación. La siguiente captura debe mostrar que, cuando \texttt{SW15} habilita el modo manual, el botón de configuración genera una escritura adicional hacia el registro seleccionado.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: configuración 6. Mostrar \texttt{sw}, \texttt{btn\_config}, selector \texttt{SW14:SW13}, valor \texttt{SW7:SW0}, \texttt{runtime\_busy}, \texttt{runtime\_done}, \texttt{SCL} y \texttt{SDA}. Anotar el parámetro probado: contraste, ganancia, exposición o brillo.}}}
+\end{center}
+
+Para cerrar esta prueba, debe mostrarse el caso bloqueado. Si \texttt{SW15=0}, el botón de configuración no debe producir una nueva transacción en el bus.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: configuración 7. Mostrar \texttt{SW15=0} y un pulso en \texttt{btn\_config}. Mantener visibles \texttt{SCL}, \texttt{SDA}, \texttt{runtime\_busy} y \texttt{runtime\_done}. Anotar que no aparece una escritura SCCB/I2C nueva mientras el modo manual está deshabilitado.}}}
+\end{center}
+
+\subsection{Captura y almacenamiento del cuadro}
+
+\noindent\textbf{Condiciones iniciales asumidas.} Esta prueba parte de una cámara ya configurada y con señales de sincronismo generadas por el banco de pruebas. Por ello, no se repite la verificación SCCB/I2C ni la estabilización de XCLK. El cuadro de entrada es un patrón YUYV conocido, lo que permite comprobar que la extracción de luminancia, las coordenadas y las escrituras en BRAM conservan el orden esperado.
+
+El testbench \texttt{tb\_capture\_storage\_integration\_top} verifica la extracción de luminancia, el direccionamiento de píxeles y el almacenamiento en BRAM. La primera evidencia debe mostrar que el capturador no acepta datos inmediatamente después de habilitarse, sino que espera una sincronización vertical válida.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura y almacenamiento 1. Mostrar \texttt{pclk}, \texttt{rst}, \texttt{enable}, \texttt{vsync}, \texttt{href}, estado interno del capturador y \texttt{pixel\_valid}. Marcar que no se captura en medio de un frame antes de la sincronización con \texttt{VSYNC}.}}}
+\end{center}
+
+La segunda evidencia debe concentrarse en el inicio de una línea activa. Cuando \texttt{HREF} se activa, el módulo empieza a consumir bytes entregados por la cámara.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura y almacenamiento 2. Hacer zoom en el flanco de subida de \texttt{href}. Mostrar \texttt{data}, \texttt{byte\_phase}, \texttt{x\_count} y \texttt{y\_count}. Anotar que el conteo de bytes comienza al entrar en la línea activa.}}}
+\end{center}
+
+La tercera evidencia debe mostrar la selección de luminancia dentro del patrón YUYV. En este punto se debe distinguir que los bytes U y V se ignoran, mientras que los bytes Y producen \texttt{pixel\_valid}.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura y almacenamiento 3. Mostrar cuatro bytes consecutivos del patrón YUYV con \texttt{data}, \texttt{byte\_phase}, \texttt{pixel\_y} y \texttt{pixel\_valid}. Marcar las fases 0 y 2 como muestras Y válidas y las fases 1 y 3 como crominancia ignorada.}}}
+\end{center}
+
+Después de validar la extracción de Y, la siguiente captura debe mostrar que cada muestra válida conserva su posición espacial dentro del cuadro.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura y almacenamiento 4. Mostrar \texttt{pixel\_valid}, \texttt{pixel\_x}, \texttt{pixel\_y\_pos} o señal equivalente de coordenada vertical. Anotar el incremento de X dentro de una línea y el avance de Y al terminar \texttt{HREF}.}}}
+\end{center}
+
+La quinta evidencia debe conectar la salida del capturador con la memoria. Cada píxel válido debe generar una escritura ordenada en la BRAM mediante una dirección lineal.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura y almacenamiento 5. Mostrar \texttt{pixel\_valid}, \texttt{wr\_en}, \texttt{wr\_addr}, \texttt{wr\_data} y señales de control de \texttt{frame\_capture\_store}. Marcar que \texttt{wr\_addr} avanza en orden y que \texttt{wr\_data} corresponde a la luminancia capturada.}}}
+\end{center}
+
+Al completar el cuadro, el sistema debe indicar que la memoria contiene un frame disponible y que no ocurrió desbordamiento. Esta evidencia resume el resultado funcional de la integración de captura y almacenamiento.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura y almacenamiento 6. Mostrar el final del cuadro con \texttt{frame\_done}, \texttt{frame\_ready}, \texttt{overflow=0}, dirección final de escritura y lectura posterior de BRAM si está disponible. Anotar que se completan 19200 muestras.}}}
+\end{center}
+
+La última captura de este grupo debe incluir el mensaje de aprobación del banco de pruebas. Esto permite asociar las formas de onda con las comprobaciones automáticas.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura y almacenamiento 7. Incluir el mensaje \texttt{PASS\_CAPTURE\_STORAGE\_INTEGRATION}. Si la vista de ondas está abierta, acompañar con una vista panorámica del flujo completo: sincronización, captura, escritura, lectura y liberación del frame.}}}
 \end{center}
 
 \subsection{Verificación del módulo superior}
 
-El testbench global reproduce una secuencia completa para la versión actual del prototipo. El entorno modela un esclavo SCCB/I2C, aplica las órdenes de configuración durante la operación, genera un cuadro YUYV de $160\times120$ píxeles y decodifica la salida UART. La prueba finaliza únicamente si se cumplen las siguientes condiciones:
+\noindent\textbf{Condiciones iniciales asumidas.} En esta prueba se evalúa la integración completa, pero no se vuelve a analizar con detalle cada transición ya validada en los grupos anteriores. Se asume que los bloques de XCLK, configuración, captura, BRAM y UART cumplen sus pruebas parciales; aquí se observa que el \texttt{star\_tracker\_top} los coordina en el orden correcto. El modelo de cámara, el esclavo SCCB/I2C y el receptor UART pertenecen al entorno de simulación.
 
-\begin{itemize}
-    \item los 21 pares de inicialización coinciden con los valores esperados;
-    \item las escrituras de contraste, ganancia, exposición y brillo se ejecutan en el orden definido;
-    \item se obtienen exactamente 19200 muestras de luminancia antes de \texttt{frame\_done};
-    \item no se activan las condiciones de desbordamiento ni la salida \texttt{fail};
-    \item el cuadro almacenado conserva el patrón esperado durante la lectura;
-    \item el paquete UART contiene la firma \texttt{STY1}, las dimensiones $160\times120$, una carga útil de 19200 bytes y el checksum correcto.
-\end{itemize}
-
-Al cumplirse estas condiciones, el banco de pruebas emite el mensaje \path{PASS_TOP_UART_FULL}. Este resultado verifica la integración lógica de la cadena de adquisición. Para reducir el tiempo de simulación, el testbench global utiliza una transmisión UART acelerada; por tanto, su duración no representa la latencia física del enlace configurado a 921600 baudios.
+El testbench \texttt{tb\_star\_tracker\_top} reproduce la secuencia integrada de la versión evaluada: configuración de cámara, captura de luminancia, almacenamiento en BRAM y transmisión UART auxiliar. La primera evidencia debe mostrar el panorama completo, aunque algunos detalles requieran ampliaciones posteriores.
 
 \begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura original de Vivado del testbench global. Incluir una vista panorámica de la secuencia y dos ampliaciones: captura/BRAM y cabecera UART.}}}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: top global 1. Mostrar una vista panorámica con \texttt{clk}, \texttt{rst}, \texttt{start\_btn}, \texttt{busy}, \texttt{ok}, \texttt{fail}, señales de cámara y \texttt{uart\_tx}. Marcar las etapas generales: configuración, captura, almacenamiento y transmisión.}}}
+\end{center}
+
+La segunda evidencia debe ampliar la fase de configuración dentro del top. Su propósito es demostrar que el módulo superior integra correctamente la ruta SCCB/I2C antes de aceptar el cuadro de imagen.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: top global 2. Hacer zoom en la fase SCCB/I2C. Mostrar \texttt{SCL}, \texttt{SDA}, señales de inicialización, \texttt{i2c\_busy}, \texttt{i2c\_done} y \texttt{i2c\_ack\_error}. Anotar que la configuración termina sin ACK erróneo.}}}
+\end{center}
+
+La tercera evidencia debe mostrar que, después de la configuración, el sistema acepta la señal de cámara y genera píxeles válidos de luminancia.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: top global 3. Mostrar \texttt{cam\_pclk}, \texttt{cam\_vsync}, \texttt{cam\_href}, \texttt{cam\_data}, \texttt{pixel\_valid} y coordenadas internas si están visibles. Marcar el paso de señales de cámara a muestras Y.}}}
+\end{center}
+
+La cuarta evidencia debe mostrar la interacción con la BRAM. Aquí se debe resaltar que el cuadro capturado se almacena y luego se lee para la salida auxiliar.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: top global 4. Mostrar \texttt{frame\_ready}, señales de lectura de BRAM, dirección de lectura, dato leído y control de \texttt{frame\_uart\_dump}. Anotar el cambio entre almacenamiento terminado y lectura para transmisión.}}}
+\end{center}
+
+La quinta evidencia debe concentrarse en el inicio del paquete UART. La cabecera \texttt{STY1} permite sincronizar el receptor externo con el comienzo del cuadro.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: top global 5. Mostrar \texttt{uart\_tx}, byte UART interno si está disponible, \texttt{uart\_busy} y \texttt{uart\_done}. Marcar la cabecera \texttt{STY1} y anotar que identifica el inicio del paquete de imagen.}}}
+\end{center}
+
+La sexta evidencia debe mostrar el cierre del paquete. Esta captura debe asociar la cantidad de datos transmitidos con la resolución configurada y con el checksum final.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: top global 6. Mostrar el final de la transmisión con contador de payload, checksum, \texttt{ok=1} y \texttt{fail=0}. Anotar que el paquete contiene firma \texttt{STY1}, dimensiones 160x120, 19200 bytes de luminancia y checksum correcto.}}}
+\end{center}
+
+La última captura debe incluir el mensaje de aprobación del testbench global. Con ello se cierra la verificación RTL de la cadena de adquisición integrada.
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: top global 7. Incluir el mensaje \texttt{PASS\_TOP\_UART\_FULL}. Acompañar con una vista donde se observe que la secuencia terminó sin \texttt{fail} y con el estado final correcto del testbench.}}}
 \end{center}
 
 \section{Resultados de síntesis e implementación en FPGA}
@@ -111,7 +252,7 @@ La síntesis y la implementación se ejecutaron para el dispositivo \texttt{XC7A
 
 El Cuadro~\ref{tab:recursos_resultados} presenta la utilización obtenida para la versión evaluada. La memoria de cuadro representa el consumo más visible entre los recursos lógicos internos, con ocho bloques BRAM. La cantidad de LUT y registros permanece por debajo del uno por ciento del dispositivo. Estos valores demuestran que el subsistema actual cabe con margen en la plataforma, pero no permiten anticipar por sí solos el consumo de la cadena completa de identificación y actitud.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Utilización de recursos de la versión evaluada.}
@@ -135,15 +276,63 @@ MMCM & 1 & 6 & 16.67\% \\
 
 \subsection{Temporización y generación del bitstream}
 
-La generación del bitstream confirma que la versión evaluada pudo materializarse y programarse en la Nexys A7-100T. El cumplimiento temporal debe sustentarse por separado mediante los valores WNS, TNS, WHS y THS definidos en el Cuadro~\ref{tab:metricas_evaluacion}. En el estado actual del documento todavía no se dispone de un resumen numérico incorporado que permita afirmar el cierre temporal de todos los dominios.
+La Figura~\ref{fig:timing-summary} presenta el resumen de temporización obtenido después de la colocación y el ruteo. Los valores principales del reporte se resumen en el Cuadro~\ref{tab:resultados_temporizacion}.
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura del Timing Summary posterior al ruteo y cuadro con WNS, TNS, WHS y THS. Añadir la revisión de los cruces entre \texttt{cam\_pclk} y \texttt{clk\_100mhz}.}}}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/summary.png}
+    \caption{Resumen de temporización post-ruteo de la versión implementada.}
+    \label{fig:timing-summary}
+    {\footnotesize Fuente: elaboración propia a partir del reporte \textit{Timing Summary - Route Design} de Vivado.}
+\end{figure}
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: evidencia de generación del bitstream y programación de la FPGA mediante Hardware Manager.}}}
-\end{center}
+\begin{table}[H]
+\centering
+\caption{Resultados del análisis de temporización post-ruteo.}
+\label{tab:resultados_temporizacion}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{|l|r|l|}
+\hline
+\textbf{Indicador} & \textbf{Valor} & \textbf{Interpretación} \\
+\hline
+WNS & $3.824$ ns & Sin violaciones de establecimiento. \\
+\hline
+TNS & $0.000$ ns & Sin margen negativo acumulado de establecimiento. \\
+\hline
+WHS & $0.060$ ns & Sin violaciones de retención. \\
+\hline
+THS & $0.000$ ns & Sin margen negativo acumulado de retención. \\
+\hline
+\end{tabular}
+
+\vspace{0.1cm}
+{\footnotesize Fuente: elaboración propia a partir del reporte de Vivado 2025.2.}
+\end{table}
+
+Los valores no negativos de WNS y WHS, junto con TNS y THS iguales a cero, indican que las rutas incluidas en el análisis cumplen las restricciones temporales definidas. Este resultado no comprende las rutas entre los dominios \texttt{sys\_clk\_pin} y \texttt{cam\_pclk\_pin}, declarados asíncronos por no poseer una relación de fase conocida.
+
+La Figura~\ref{fig:timing-ignored} muestra las rutas excluidas del análisis global. Su funcionamiento se sustenta mediante los sincronizadores y mecanismos de cambio de estado descritos en el Capítulo 4, aunque requieren una verificación funcional independiente de los márgenes globales de temporización.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/ignored.png}
+    \caption{Rutas excluidas entre los dominios de reloj \texttt{sys\_clk\_pin} y \texttt{cam\_pclk\_pin}.}
+    \label{fig:timing-ignored}
+    {\footnotesize Fuente: elaboración propia a partir del reporte \textit{Timing Summary - Route Design} de Vivado.}
+\end{figure}
+
+La generación del bitstream finalizó sin advertencias, advertencias críticas ni errores. La Figura~\ref{fig:bitstream-generado} registra la creación del archivo \texttt{star\_tracker\_top.bit}, utilizado posteriormente para programar la Nexys A7-100T.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/bitstream.png}
+    \caption{Generación satisfactoria del bitstream de \texttt{star\_tracker\_top}.}
+    \label{fig:bitstream-generado}
+    {\footnotesize Fuente: elaboración propia a partir de la consola de Vivado 2025.2.}
+\end{figure}
+
+La generación del archivo demuestra que la versión evaluada pudo materializarse para el dispositivo seleccionado. La validación funcional depende, además, de la programación de la FPGA y de la prueba física de adquisición presentada en la sección siguiente.
 
 \section{Resultados de adquisición con la cámara física}
 \label{sec:resultados_adquisicion_fisica}
@@ -182,50 +371,12 @@ El programa ejecutado en la computadora interpreta la firma, las dimensiones y l
 \fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: captura de la recepción del paquete en la computadora con firma STY1, dimensiones, longitud, checksum recibido y estado de validación.}}}
 \end{center}
 
-\section{Resultados del procesamiento de imagen estelar}
-\label{sec:resultados_procesamiento_estelar}
-
-Esta sección reunirá los resultados de preprocesamiento, detección de estrellas y cálculo de centroides. Las pruebas deberán utilizar escenas con posiciones conocidas para comparar las salidas del prototipo con una referencia.
-
-\subsection{Preprocesamiento}
-
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: comparación antes/después del preprocesamiento, parámetros utilizados y efecto sobre el fondo de la imagen.}}}
-\end{center}
-
-\subsection{Detección de estrellas}
-
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: escena de referencia con detecciones superpuestas y cuadro de verdaderos positivos, falsos positivos y falsos negativos.}}}
-\end{center}
-
-\subsection{Cálculo de centroides}
-
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: coordenadas esperadas y calculadas, error por centroide y resumen estadístico del error en píxeles.}}}
-\end{center}
-
-\section{Resultados de identificación estelar y estimación de actitud}
-\label{sec:resultados_identificacion_actitud}
-
-La identificación deberá evaluarse mediante patrones o estrellas de referencia conocidas. Una correspondencia aceptada deberá conservar el identificador de la estrella y los vectores empleados por el estimador de actitud.
-
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro de escenas evaluadas, estrellas esperadas, estrellas identificadas y tasa de identificación correcta.}}}
-\end{center}
-
-La estimación de actitud deberá compararse con la orientación asociada a la escena de referencia. El resultado principal será el error angular, acompañado por la cantidad de correspondencias utilizadas y el tiempo requerido para producir la solución.
-
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\centering\textit{Pendiente de inserción: cuadro con actitud de referencia, actitud estimada, error angular, correspondencias utilizadas y tiempo de procesamiento.}}}
-\end{center}
-
 \section{Relación de resultados con los objetivos específicos}
 \label{sec:resultados_objetivos}
 
 El Cuadro~\ref{tab:cumplimiento_objetivos_resultados} relaciona los resultados disponibles con los cuatro objetivos específicos. Se utiliza una valoración cualitativa porque el cumplimiento de un objetivo depende de evidencias técnicas y no de un porcentaje aislado.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -233,15 +384,15 @@ El Cuadro~\ref{tab:cumplimiento_objetivos_resultados} relaciona los resultados d
 \label{tab:cumplimiento_objetivos_resultados}
 \begin{tabularx}{\textwidth}{p{1.7cm} p{2.5cm} X p{2.8cm}}
 \hline
-\textbf{Objetivo} & \textbf{Estado} & \textbf{Evidencia disponible} & \textbf{Pendiente principal} \\
+\textbf{Objetivo} & \textbf{Estado} & \textbf{Evidencia disponible} & \textbf{Alcance o pendiente} \\
 \hline
-O1 & Desarrollado para la arquitectura propuesta. & Arquitectura funcional, interfaces, formatos y módulos definidos en el Capítulo 4. & Actualizar la arquitectura cuando se integren las etapas restantes. \\
+O1 & Cumplido en su nivel de diseño. & Arquitectura completa, módulos, entradas, salidas, interfaces y formatos documentados en el Capítulo 4. & El cumplimiento es arquitectónico y no atribuye implementación RTL a los bloques del O3. \\
 \hline
 O2 & Cumplimiento parcial avanzado. & Simulación global, implementación en FPGA y cuadro físico reconstruido. & Cuantificar estabilidad e integridad mediante ensayos repetidos. \\
 \hline
-O3 & Pendiente de implementación. & Flujo funcional y métricas definidos. & Implementar preprocesamiento, centroides, catálogo, identificación y actitud. \\
+O3 & Pendiente de implementación. & No se dispone de evidencia de implementación para este objetivo. & Desarrollar y verificar las funciones asociadas a este objetivo. \\
 \hline
-O4 & Cumplimiento parcial. & Prueba física inicial de adquisición y utilización preliminar de recursos. & Escena estelar controlada, identificación, error de actitud y temporización final. \\
+O4 & Cumplimiento parcial. & Prueba física inicial de adquisición, utilización de recursos y temporización de la versión implementada. & Completar la validación funcional del prototipo respecto al objetivo general. \\
 \hline
 \end{tabularx}
 \par\vspace{0.12cm}
@@ -251,14 +402,14 @@ O4 & Cumplimiento parcial. & Prueba física inicial de adquisición y utilizaci�
 \section{Limitaciones de los resultados actuales}
 \label{sec:limitaciones_resultados}
 
-Los resultados actuales están limitados a la primera parte de la cadena funcional. La prueba física demuestra que es posible obtener un cuadro desde la OV7670 y recuperarlo en una computadora, pero todavía no demuestra identificación estelar ni determinación de actitud. Tampoco se dispone aún de una evaluación formal con una escena estelar conocida.
+La arquitectura funcional completa se encuentra definida, pero los resultados de implementación están limitados a la primera parte de la cadena. La prueba física demuestra que es posible obtener un cuadro desde la OV7670 y recuperarlo en una computadora, pero no demuestra identificación estelar ni determinación de actitud. Tampoco se dispone de una evaluación formal con una escena estelar conocida.
 
-La imagen física incluida corresponde a una escena ordinaria y presenta iluminación no uniforme. Por ello, no permite calcular métricas de detección estelar. Además, la estabilidad de la adquisición debe respaldarse con capturas repetidas y con el registro de los parámetros configurados. Finalmente, faltan los valores de temporización posteriores al ruteo y una revisión documentada de los cruces entre dominios de reloj.
+La imagen física incluida corresponde a una escena ordinaria y presenta iluminación no uniforme. Por ello, no permite calcular métricas de detección estelar. Además, la estabilidad de la adquisición debe respaldarse con capturas repetidas y con el registro de los parámetros configurados. Aunque se dispone de los márgenes temporales globales, los cruces entre dominios de reloj requieren una verificación funcional documentada por separado.
 
-Estas limitaciones delimitan la interpretación del avance: la arquitectura de adquisición ha sido verificada mediante simulación y puesta en funcionamiento físico, mientras que la validación del propósito completo del prototipo permanece pendiente.
+Estas limitaciones delimitan la interpretación del avance: el diseño arquitectónico establece la cadena completa, mientras que la verificación mediante simulación y puesta en funcionamiento físico corresponde únicamente al subsistema de adquisición.
 
 \section{Síntesis del capítulo}
 
-La versión evaluada completó la configuración de la cámara, la captura de un cuadro de luminancia QQVGA, su almacenamiento en BRAM y su transmisión mediante UART. El testbench global comprobó 19200 muestras en orden, ausencia de desbordamiento y coherencia de la cabecera, dimensiones, carga útil y checksum. La implementación utilizó una fracción reducida de los recursos de la Nexys A7-100T y pudo programarse en la FPGA.
+La arquitectura funcional definida organiza el prototipo desde la entrada de imagen hasta la salida de actitud y establece la relación entre el primer objetivo y el subsistema desarrollado. Dentro de esa arquitectura, la versión evaluada completó la configuración de la cámara, la captura de un cuadro de luminancia QQVGA, su almacenamiento en BRAM y su transmisión mediante UART. El testbench global comprobó 19200 muestras en orden, ausencia de desbordamiento y coherencia de la cabecera, dimensiones, carga útil y checksum. La implementación utilizó una fracción reducida de los recursos de la Nexys A7-100T y pudo programarse en la FPGA.
 
-La prueba física produjo una imagen reconocible reconstruida a partir de los datos transmitidos, lo que constituye el resultado principal del avance actual. El siguiente grupo de resultados deberá demostrar la adecuación de la imagen para una escena estelar, la detección de puntos luminosos, el cálculo de centroides, la identificación y el error de actitud frente a una referencia conocida.
+La prueba física produjo una imagen reconocible reconstruida a partir de los datos transmitidos, lo que constituye el resultado principal del avance actual. Este resultado demuestra la cadena de adquisición, pero no permite afirmar el cumplimiento funcional del prototipo completo ni la determinación de actitud.

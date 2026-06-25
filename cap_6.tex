@@ -63,3 +63,223 @@ En este capítulo se presentan las conclusiones preliminares obtenidas a partir 
 A partir de los resultados obtenidos, se concluye que el proyecto cuenta con una base técnica inicial para continuar con el desarrollo del prototipo. La cadena de adquisición de imagen ha sido diseñada e implementada a nivel lógico, y su verificación por simulación permite avanzar hacia la prueba con hardware real. 
 
 La siguiente etapa crítica será comprobar la captura física de imagen mediante la OV7670. Una vez validada esta parte, será posible incorporar el preprocesamiento y la detección de puntos luminosos, lo cual permitirá acercar el sistema al objetivo final de identificación estelar y estimación funcional de actitud.
+
+\chapter{Anexos} 
+\label{chap:anexos} 
+
+En este capítulo se presenta la información técnica complementaria utilizada para documentar y reproducir la implementación del prototipo. Se incluyen el detalle de la configuración inicial de la cámara OV7670 y la asignación completa de los puertos físicos definidos para la FPGA Nexys A7-100T.
+
+\section{Configuración inicial almacenada en la memoria \texttt{CONFIG\_ROM}}
+\label{anexo:configuracion-rom}
+
+Esta sección presenta los pares registro--valor empleados durante la inicialización de la cámara OV7670. La información complementa el resumen funcional presentado en el Capítulo~4 y permite reproducir la configuración utilizada para obtener imágenes QQVGA en formato YUV422.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|p{1.5cm}|p{3.4cm}|p{1.2cm}|p{6.1cm}|}
+\caption{Configuración inicial almacenada en la memoria \texttt{CONFIG\_ROM}.}
+\label{tab:configuracion-rom-ov7670}\\
+\hline
+\textbf{Dir.} & \textbf{Registro} & \textbf{Valor} & \textbf{Función dentro de la configuración inicial} \\
+\hline
+\endfirsthead
+
+\hline
+\multicolumn{4}{|c|}{\textbf{Cuadro \thetable{} -- Continuación}} \\
+\hline
+\textbf{Dir.} & \textbf{Registro} & \textbf{Valor} & \textbf{Función dentro de la configuración inicial} \\
+\hline
+\endhead
+
+\texttt{0x12} & \texttt{COM7} & \texttt{0x80} & Restablece los registros internos de la cámara mediante el bit de reinicio SCCB. Esta escritura se ejecuta antes de aplicar el perfil de operación. \\
+\hline
+\texttt{0x15} & \texttt{COM10} & \texttt{0x00} & Establece la configuración base de las señales de sincronización y del reloj de píxel. Mantiene PCLK en operación continua y conserva HREF como señal horizontal de validez. \\
+\hline
+\texttt{0x40} & \texttt{COM15} & \texttt{0xC0} & Configura el rango completo de salida de datos, correspondiente al intervalo \texttt{0x00} a \texttt{0xFF}. Los bits de selección RGB permanecen compatibles con el formato YUV seleccionado posteriormente. \\
+\hline
+\texttt{0x13} & \texttt{COM8} & \texttt{0x8F} & Habilita el modo inicial de control automático de imagen, incluyendo AEC, AGC y balance automático de blancos. También activa el modo rápido de ajuste AEC/AGC. \\
+\hline
+\texttt{0x11} & \texttt{CLKRC} & \texttt{0x01} & Configura el preescalador interno de reloj utilizado por el perfil QQVGA YUV con una señal XCLK de 24 MHz. \\
+\hline
+\texttt{0x12} & \texttt{COM7} & \texttt{0x00} & Selecciona el formato de salida YUV/YCbCr. Los bits de selección de resolución predefinida permanecen desactivados, debido a que la reducción de resolución se realiza mediante escalamiento manual. \\
+\hline
+\texttt{0x0C} & \texttt{COM3} & \texttt{0x04} & Habilita el bloque de reducción de resolución mediante decimación y promedio digital, utilizado como parte del escalamiento hacia QQVGA. \\
+\hline
+\texttt{0x3E} & \texttt{COM14} & \texttt{0x1A} & Habilita el escalamiento manual y la temporización asociada a la reducción de resolución. También establece la división de reloj correspondiente al perfil QQVGA. \\
+\hline
+\texttt{0x70} & \texttt{SCALING\_XSC} & \texttt{0x3A} & Define el coeficiente de escalamiento horizontal utilizado por el bloque de reducción digital de imagen. \\
+\hline
+\texttt{0x71} & \texttt{SCALING\_YSC} & \texttt{0x35} & Define el coeficiente de escalamiento vertical utilizado por el bloque de reducción digital de imagen. \\
+\hline
+\texttt{0x72} & \texttt{SCALING\_DCWCTR} & \texttt{0x22} & Configura reducción horizontal y vertical por un factor de cuatro, permitiendo pasar de una ventana VGA a una salida QQVGA de $160 \times 120$ píxeles. \\
+\hline
+\texttt{0x73} & \texttt{SCALING\_PCLK\_DIV} & \texttt{0xF2} & Ajusta la división del reloj de píxel asociada al modo de escalamiento QQVGA. \\
+\hline
+\texttt{0xA2} & \texttt{SCALING\_PCLK\_DELAY} & \texttt{0x02} & Ajusta el retardo de PCLK requerido para mantener la temporización del flujo de datos después del escalamiento horizontal. \\
+\hline
+\texttt{0x3A} & \texttt{TSLB} & \texttt{0x04} & Define el orden de salida de bytes junto con \texttt{COM13}. El valor programado mantiene el orden YUYV y deshabilita el ajuste automático de ventana posterior a un cambio de resolución. \\
+\hline
+\texttt{0x3D} & \texttt{COM13} & \texttt{0x99} & Habilita gamma y, junto con \texttt{TSLB}, conserva el orden de salida YUYV. Esta combinación facilita la identificación de los bytes de luminancia dentro del flujo YUV422. \\
+\hline
+\texttt{0x03} & \texttt{VREF} & \texttt{0x03} & Completa los bits de menor peso asociados a la ventana vertical de salida. Sus bits altos permanecen disponibles como parte del ajuste de ganancia. \\
+\hline
+\texttt{0x17} & \texttt{HSTART} & \texttt{0x11} & Define la posición inicial horizontal de la ventana de imagen activa. \\
+\hline
+\texttt{0x18} & \texttt{HSTOP} & \texttt{0x61} & Define la posición final horizontal de la ventana de imagen activa. \\
+\hline
+\texttt{0x19} & \texttt{VSTRT} & \texttt{0x03} & Define la posición inicial vertical de la ventana de imagen activa. \\
+\hline
+\texttt{0x1A} & \texttt{VSTOP} & \texttt{0x7B} & Define la posición final vertical de la ventana de imagen activa. \\
+\hline
+\texttt{0x32} & \texttt{HREF} & \texttt{0x80} & Completa los bits de menor peso de las posiciones horizontal inicial y final, además de definir el desplazamiento de HREF respecto a la salida de datos. \\
+\hline
+\end{longtable}
+}
+\noindent{\footnotesize Fuente: elaboración propia con base en el RTL implementado y en \cite{OmniVisionOV7670_2005}.\par}
+
+\clearpage
+
+\section{Asignación detallada de pines del prototipo}
+
+\label{anexo:asignacion-pines} Esta sección presenta la asignación completa entre los puertos definidos en el módulo superior \texttt{star\_tracker\_top}, los recursos físicos de la Nexys A7-100T y las señales empleadas para conectar la cámara OV7670, los elementos de control, los indicadores y la interfaz UART.
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{p{2.6cm} p{1.4cm} p{4.6cm} p{5.4cm}}
+\caption{Asignación de puertos físicos del módulo \texttt{star\_tracker\_top} en la Nexys A7-100T.}
+\label{tab:asignacion_pines_star_tracker}\\
+\hline
+\textbf{Puerto RTL} & \textbf{Dirección} & \textbf{Recurso físico y pin FPGA} & \textbf{Función dentro del sistema} \\
+\hline
+\endfirsthead
+
+\hline
+\multicolumn{4}{c}{\textbf{Cuadro \thetable{} -- Continuación}} \\
+\hline
+\textbf{Puerto RTL} & \textbf{Dirección} & \textbf{Recurso físico y pin FPGA} & \textbf{Función dentro del sistema} \\
+\hline
+\endhead
+
+\multicolumn{4}{l}{\textbf{Reloj y control de usuario}} \\
+\hline
+\texttt{clk} & Entrada &
+Reloj de 100 MHz, pin \texttt{E3} &
+Reloj principal de la lógica implementada en la FPGA. \\
+\hline
+
+\texttt{rst} & Entrada &
+Botón de reinicio de la placa, pin \texttt{N17} &
+Reinicio del sistema. La polaridad efectiva depende de la lógica definida en el RTL. \\
+\hline
+
+\texttt{start\_btn} & Entrada &
+Botón central, pin \texttt{M18} &
+Inicia la operación principal de captura y transmisión de una trama. \\
+\hline
+
+\texttt{btn\_config} & Entrada &
+Botón superior, pin \texttt{P18} &
+Solicita la aplicación de la configuración dinámica seleccionada para la cámara. \\
+\hline
+
+\texttt{sw[15:0]} & Entrada &
+Interruptores \texttt{SW0}--\texttt{SW15}: \newline
+\texttt{sw[0]: J15}, \texttt{sw[1]: L16}, \texttt{sw[2]: M13}, \texttt{sw[3]: R15}, \texttt{sw[4]: R17}, \texttt{sw[5]: T18}, \texttt{sw[6]: U18}, \texttt{sw[7]: R13}, \texttt{sw[8]: T8}, \texttt{sw[9]: U8}, \texttt{sw[10]: R16}, \texttt{sw[11]: T13}, \texttt{sw[12]: H6}, \texttt{sw[13]: U12}, \texttt{sw[14]: U11}, \texttt{sw[15]: V10} &
+Bus de selección y valor para la configuración dinámica de registros de la OV7670. \\
+\hline
+
+\multicolumn{4}{l}{\textbf{Indicadores visuales de depuración}} \\
+\hline
+
+\texttt{led\_read\_data[7:0]} & Salida &
+LED0--LED7: \newline
+\texttt{H17}, \texttt{K15}, \texttt{J13}, \texttt{N14}, \texttt{R18}, \texttt{V17}, \texttt{U17}, \texttt{U16} &
+Visualización del byte leído desde la memoria de imagen durante la transmisión UART. \\
+\hline
+
+\texttt{busy} & Salida &
+LED8, pin \texttt{V16} &
+Indica que el sistema se encuentra ocupado realizando una operación. \\
+\hline
+
+\texttt{ok} & Salida &
+LED9, pin \texttt{T15} &
+Indica finalización correcta de la operación solicitada. \\
+\hline
+
+\texttt{fail} & Salida &
+LED10, pin \texttt{U14} &
+Indica una condición de error durante la configuración o la operación del sistema. \\
+\hline
+
+\texttt{pixel\_valid} & Salida &
+LED11, pin \texttt{T16} &
+Se activa cuando la interfaz de captura entrega un píxel de luminancia válido. \\
+\hline
+
+\texttt{frame\_done} & Salida &
+LED12, pin \texttt{V15} &
+Indica la finalización de la captura de una trama de imagen. \\
+\hline
+
+\multicolumn{4}{l}{\textbf{Interfaz de la cámara OV7670}} \\
+\hline
+
+\texttt{SCL} & Salida &
+PMOD JA1, pin \texttt{C17} &
+Línea de reloj de la interfaz SCCB/I\textsuperscript{2}C para configurar la cámara. \\
+\hline
+
+\texttt{SDA} & Entrada y salida &
+PMOD JB1, pin \texttt{D14}, con resistencia \textit{pull-up} interna &
+Línea bidireccional de datos de la interfaz SCCB/I\textsuperscript{2}C. \\
+\hline
+
+\texttt{cam\_xclk} & Salida &
+PMOD JB3, pin \texttt{G16} &
+Reloj externo generado por la FPGA para la cámara OV7670. \\
+\hline
+
+\texttt{cam\_pclk} & Entrada &
+PMOD JA3, pin \texttt{E18} &
+Reloj de píxel entregado por la cámara para sincronizar la captura de datos. \\
+\hline
+
+\texttt{cam\_vsync} & Entrada &
+PMOD JA2, pin \texttt{D18} &
+Señal de sincronismo vertical que delimita las tramas de imagen. \\
+\hline
+
+\texttt{cam\_href} & Entrada &
+PMOD JB2, pin \texttt{F16} &
+Señal de referencia horizontal que delimita los píxeles válidos de cada línea. \\
+\hline
+
+\texttt{cam\_data[7:0]} & Entrada &
+\texttt{D7: JA4/G17}; \texttt{D6: JB4/H14}; \texttt{D5: JA7/D17}; \texttt{D4: JB7/E16}; \newline
+\texttt{D3: JA8/E17}; \texttt{D2: JB8/F13}; \texttt{D1: JA9/F18}; \texttt{D0: JB9/G13} &
+Bus paralelo de 8 bits que transporta los datos de imagen generados por la OV7670. \\
+\hline
+
+\texttt{cam\_pwdn} & Salida &
+PMOD JB10, pin \texttt{H16} &
+Control del modo de bajo consumo de la cámara. \\
+\hline
+
+\texttt{cam\_reset} & Salida &
+PMOD JA10, pin \texttt{G18} &
+Señal de reinicio hardware de la cámara OV7670. \\
+\hline
+
+\multicolumn{4}{l}{\textbf{Comunicación serie}} \\
+\hline
+
+\texttt{uart\_tx} & Salida &
+Puente USB--UART, pin \texttt{D4} &
+Transmisión serial de la imagen capturada y de la información de diagnóstico hacia el computador. \\
+\hline
+
+\end{longtable}
+}
+\noindent{\footnotesize Fuente: elaboración propia a partir de las restricciones XDC, el RTL implementado y el manual de la Nexys A7-100T \cite{DigilentNexysA7}.\par}
