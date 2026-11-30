@@ -82,6 +82,11 @@ El Algoritmo~\ref{alg:adquisicion_luminancia} adapta el procedimiento de la revi
 \label{fig:captura_antecedente}
 \end{figure}
 
+\subsection{Dimensionamiento de relojes y memoria}
+El MMCM de \texttt{ov7670\_xclk\_gen} multiplica y divide el reloj de 125~MHz para obtener $125\cdot48/5=1200$~MHz en el oscilador interno y $1200/50=24$~MHz en XCLK. El maestro SCCB divide cada período de SCL en dos intervalos de $125\times10^6/(2\cdot100\times10^3)=625$ ciclos, equivalentes a $5~\mu$s por semiperíodo. El sensor entrega su propio PCLK para muestrear el bus de datos.
+
+En el Algoritmo~\ref{alg:adquisicion_luminancia}, la disposición por filas del Capítulo~\ref{cap:teoria} se aplica como $a(u,v)=320v+u$. De cada grupo YUYV se conservan los bytes de fase 0 y 2. Cada cuadro QVGA ocupa $320\cdot240=76\,800$ bytes en BRAM, equivalentes a $614\,400$ bits de imagen. Se necesitan $\lceil\log_2(76\,800)\rceil=17$ bits de dirección. El último píxel $(319,239)$ ocupa la dirección $76\,799$. El controlador confirma el total de muestras y la ausencia de desborde antes de entregar el cuadro.
+
 \section{Diseño de la etapa de preprocesamiento de imagen}
 La extracción Y reduce los datos de imagen entregados al detector. En la variante QVGA evaluada, el cuadro activo tiene $320\times240$ muestras, $76\,800$ bytes y 17 bits de dirección. Después de la escritura, \texttt{umbral\_posicion} recorre las direcciones y reconstruye las coordenadas. El top consultado usa umbral de luminancia 45. El umbral fija un perfil de segmentación y su efecto depende del brillo, exposición y fondo. Se cotejan direcciones y máscaras de entrada conocidas mediante simulación. La comparación con imágenes físicas exige conservar los ajustes de cámara y los bytes recibidos.
 
@@ -90,14 +95,40 @@ La extracción Y reduce los datos de imagen entregados al detector. En la varian
 \texttt{deteccion\_centroides} coordina el recorrido y el agrupamiento. \texttt{agrupar\_pixeles} usa vecindad de ocho, etiquetas, información de líneas y acumulación por grupo. El tamaño de los registros y las memorias es finito. La conectividad permite unir regiones que cruzan filas, y la limitación por área descarta componentes ajenos al tamaño esperado. La comprobación considera uniones, componentes aislados, borde, regiones densas y tabla de grupos. Se registra el desborde para interpretar cuadros que superen la capacidad.
 
 \section{Cálculo de centroides}
-\texttt{calcular\_centroides} recibe área, suma de luminancia y momentos por grupo. Los acumuladores de momentos son de 32 bits y la suma de luminancia entregada tiene 25 bits. La división secuencial escala el numerador según la Ec.~\eqref{eq:centroide} para obtener coordenadas sin signo de 17 bits con ocho fraccionales. Los registros contienen coordenadas, área e intensidad. \texttt{lista\_estrellas} conserva hasta 64 entradas y comunica el conteo y el desborde. La división se contrasta con un modelo de referencia y se comprueba la lista ante lectura indexada y exceso de capacidad. La validación óptica del error de centroide requiere una referencia medida en píxeles.
+\texttt{calcular\_centroides} procesa los momentos por grupo y entrega los centroides a la lista, que conserva hasta 64 entradas y registra el desborde.
 
+\subsection{Momentos y escala subpíxel}
+Tras seleccionar $Y\geq45$, se agrupan píxeles con vecindad de ocho y se aceptan componentes de 2 a 500 píxeles con intensidad total distinta de cero. Para aplicar la Ec.~\eqref{eq:centroide}, el RTL acumula $S_0=\sum Y$, $S_x=\sum uY$ y $S_y=\sum vY$. Los máximos de cuadro completo a luminancia 255 son $19\,584\,000$, $3\,123\,648\,000$ y $2\,340\,288\,000$, respectivamente. Los momentos máximos se obtienen con $255H\,W(W-1)/2$ y $255W\,H(H-1)/2$. Estos valores caben en los 25 bits de $S_0$ y los 32 bits de cada momento.
+
+El divisor desplaza el momento ocho bits y entrega el cociente entero:
+\begin{equation}
+U=\left\lfloor\frac{256S_x}{S_0}\right\rfloor,\qquad
+V=\left\lfloor\frac{256S_y}{S_0}\right\rfloor,\qquad
+(\widehat u,\widehat v)=(U,V)/256 .
+\label{eq:centro_implementado}
+\end{equation}
+El numerador ampliado ocupa 40 bits. El resultado usa 17 bits sin signo y ocho fraccionales, suficientes para $319\cdot256=81\,664$. La trama extiende cada coordenada a 32 bits. El truncamiento de la división aporta menos de $1/256$ de píxel por eje respecto al centroide de ese mismo grupo. Por ejemplo, con luminancias 120 y 80 en $(10,20)$ y $(11,20)$ se obtiene $(S_0,S_x,S_y)=(200,2080,4000)$ y $(U,V)=(2662,5120)$. Al decodificar se recuperan $(10{,}3984375,20)$ píxeles.
 
 \section{Generación de patrones estelares}
 \label{sec:banco}
 El modo concentrado del generador G5 produce 48 fuentes sintéticas C01--C48 con semilla 530. Se fijan sus direcciones de referencia y se rotan para cada pose $X$ (pitch), $Y$ (yaw) y $Z$ (roll), con aplicación en el orden yaw, pitch y roll según el código del generador. Las vistas son cambios de escena con cámara fija. Para la comparación, el banco expresa la rotación de escena en la convención cámara a referencia de la salida de la FPGA.
 
 La configuración nominal del modo concentrado usa distancia de 190 mm, focales de 548,4 y 555,5 px y desplazamientos de presentación de $-6{,}6$ y $+8{,}5$ mm. La superficie útil modelada mide $596{,}736\times335{,}664$ mm con radio horizontal de 1000 mm. Se intersectan con el cilindro los rayos de profundidad positiva y se convierte el ángulo horizontal en arco para ubicar el punto en la pantalla. Las focales dan campos efectivos modelados de $32{,}53^\circ$ y $24{,}38^\circ$. La distancia de 250 mm y el campo horizontal nominal de $25^\circ$ corresponden a otro perfil del generador.
+
+\subsection{Proyección en pantalla y convención de la referencia}
+Para reproducir en el monitor una dirección proyectada mediante la Ec.~\eqref{eq:proyeccion}, el generador invierte la proyección. Con $a=(u-c_x)/f_x$ y $b=(v-c_y)/f_y$, el rayo $(aZ,bZ,Z)$ se intersecta con el cilindro que modela el panel. Si $d$ es la distancia al centro y $R_m$ el radio horizontal, se resuelve
+\[
+(aZ)^2+(Z+R_m-d)^2=R_m^2,\qquad
+Z=\frac{d-R_m+\sqrt{R_m^2(1+a^2)-a^2(R_m-d)^2}}{1+a^2}.
+\]
+Con $X=aZ$, $Y=bZ$ y $s_m=R_m\operatorname{atan2}(X,Z+R_m-d)$, se convierten el arco y la altura a píxeles de pantalla según
+\[
+u_m=(s_m/W_m+1/2)W_{\rm px}-1/2,\qquad
+v_m=(Y/H_m+1/2)H_{\rm px}-1/2 .
+\]
+$W_m$ y $H_m$ son las dimensiones físicas y $W_{\rm px}$ y $H_{\rm px}$ las dimensiones del ráster. El desplazamiento se añade al dibujar. Las aperturas efectivas se calculan con $2\arctan(W/(2f_x))$ y $2\arctan(H/(2f_y))$; con el perfil concentrado resultan $32{,}53^\circ$ y $24{,}38^\circ$.
+
+Para comparar las actitudes en la convención de la Ec.~\eqref{eq:triad}, se expresa la rotación activa de la escena como $A=R_z(-\mathrm{roll})R_x(\mathrm{pitch})R_y(-\mathrm{yaw})$, con matrices elementales de mano derecha y vectores columna. La orientación nominal de cámara a referencia es $R_{RC,\rm ref}=A^\top$. Esta construcción corresponde al estímulo modelado y su exactitud física depende de la geometría del banco.
 
 Los ajustes del modelo establecen una referencia nominal. Para cuantificar la incertidumbre de esa referencia se debe medir la posición relativa, repetir el montaje, estimar intrínsecos y distorsión y verificar la proyección con puntos independientes. La presentación en pantalla introduce efectos de muestreo, brillo y curvatura. El ensayo fija los controles de cámara, el brillo, la iluminación y la estabilización antes de cada disparo.
 
@@ -112,10 +143,36 @@ Los ajustes del modelo establecen una referencia nominal. Para cuantificar la in
 La Figura~\ref{fig:montaje_adquisicion_historico} conserva la evidencia del montaje anterior con Nexys A7 y captura QQVGA. Documenta el procedimiento de adquisición física que precedió al banco de actitud descrito en esta sección.
 
 \section{Gestión de catálogo o patrones de referencia}
-Las direcciones estelares astronómicas, como las de Hipparcos, sirven para describir el fundamento de un rastreador. La prueba G5 emplea una ROM de 48 direcciones sintéticas e índices del catálogo compatibles con la semilla y el patrón mostrado. \texttt{catalogo\_estelar\_g5\_pkg} y \texttt{pares\_estelares\_g5\_pkg} empaquetan las referencias y los pares de búsqueda. La tabla reportada contiene 322 pares organizados en intervalos angulares de $0{,}25^\circ$. La preparación es externa y queda fijada en el bitstream. Se cotejan los ID y la separación calculada con los archivos generados, y se registra el perfil de calibración para evitar tablas incongruentes con la geometría.
+Las direcciones estelares astronómicas, como las de Hipparcos, sirven para describir el fundamento de un rastreador. El diseño usa una ROM de 48 direcciones sintéticas. La correspondencia entre los identificadores, las direcciones y el patrón presentado se fija por versión. \texttt{g5\_star\_catalog\_pkg} y \texttt{g5\_pair\_lookup\_pkg} empaquetan las referencias y los pares de búsqueda. La tabla reportada contiene 322 pares organizados en intervalos angulares de $0{,}25^\circ$. La preparación es externa y queda fijada en el bitstream. Se cotejan los ID y la separación calculada con los archivos generados, y se registra el perfil de calibración para evitar tablas incongruentes con la geometría.
 
 \section{Identificación estelar}
-\texttt{identificar\_estrellas} recibe la lista terminada y selecciona hasta ocho observaciones por intensidad. Convierte sus coordenadas en rayos mediante una normalización de punto fijo apoyada por una tabla del perfil. Toma como ancla el par más separado, consulta su intervalo y los vecinos e intenta ambos órdenes de asignación. Al agregar un ID, contrasta sus distancias con las observaciones ya asignadas. Se prefiere la hipótesis con más coincidencias y, en caso de empate, menor error de cuerda acumulado. Con menos de cinco coincidencias o desborde de lista, la entrada queda fuera de las condiciones nominales del estimador.
+\subsection{Reconstrucción del rayo en punto fijo}
+El módulo \texttt{star\_identifier} invierte la Ec.~\eqref{eq:proyeccion} con los centroides enteros de la Ec.~\eqref{eq:centro_implementado}. Para el eje horizontal se definen $C_x=\operatorname{redondear}(256c_x)$ y $k_x=\operatorname{redondear}(2^{23}/f_x)$. Con $F=32768$, las pendientes codificadas son
+\[
+X_f=\left\lfloor\frac{(U-C_x)k_x+2^{15}}{2^{16}}\right\rfloor,\qquad
+Y_f=\left\lfloor\frac{(V-C_y)k_y+2^{15}}{2^{16}}\right\rfloor .
+\]
+Así, $X_f/F$ y $Y_f/F$ aproximan las pendientes ópticas. Una tabla de 512 entradas evita calcular una raíz por rayo:
+\[
+j=\left\lfloor\frac{X_f^2+Y_f^2}{2^{18}}\right\rfloor,\qquad
+L_j=\min\!\left(32767,\operatorname{redondear}\!\left(
+                \frac{F}{\sqrt{1+j/4096}}\right)\right).
+\]
+Para $j\leq511$, los enteros transmitidos internamente son $\bigl(\lfloor(X_fL_j+2^{14})/F\rfloor,\lfloor(Y_fL_j+2^{14})/F\rfloor,L_j\bigr)$. Cada componente del rayo ocupa 16 bits con signo y 15 fraccionales. La entrada con $j>511$ se rechaza.
+
+El paquete RTL público fija $(C_x,C_y)=(40832,30592)$ y $k_x=k_y=11623$, equivalentes a $(159{,}5,119{,}5)$ píxeles y una focal de unos $721{,}72$ píxeles por eje. Con un centroide en $(200,120)$ resulta $(X_f,Y_f)=(1839,23)$, $j=12$, $L_{12}=32720$ y el rayo $(1836,23,32720)/32768$. Estos coeficientes pertenecen a la revisión pública nominal. Las focales de la Sección~\ref{sec:banco} describen la proyección del estímulo concentrado en el generador. La reproducción del ensayo físico requiere identificar el paquete de coeficientes y la ROM del bitstream ensayado.
+
+\subsection{Cuerdas y puntuación de hipótesis}
+Si $A_k$ y $B_k$ son las componentes enteras de dos rayos con 15 bits fraccionales, la Ec.~\eqref{eq:cuerda} se convierte a la escala de la ROM con
+\begin{equation}
+D(A,B)=\left\lfloor\frac{\sum_{k=1}^{3}(A_k-B_k)^2}{2^6}\right\rfloor
+\simeq 2^{24}d^2,\qquad
+\theta=\arccos(1-D/2^{25}).
+\label{eq:cuerda_implementada}
+\end{equation}
+El desplazamiento de seis bits transforma la escala $2^{30}$ de los cuadrados en $2^{24}$. La ROM de referencia conserva pares inferiores a $32^\circ$. Los intervalos de búsqueda tienen $0{,}25^\circ$ y sus fronteras se precalculan con $B(\theta)=2^{24}(2-2\cos\theta)$. Para cada extremo superior $\theta_j$ se precalcula $\tau_j=\lceil B(\theta_j+0{,}18^\circ)-B(\theta_j)\rceil$. Con los rayos de catálogo de índices 0 y 1, $(-4432,-2406,32378)$ y $(-1845,-1235,32693)$, se obtiene $D=127547$, equivalente a $4{,}9973^\circ$ y al intervalo $[4{,}75^\circ,5^\circ)$.
+
+Con ocho observaciones se calculan hasta $\binom 82=28$ cuerdas. El identificador selecciona la mayor como ancla y ensaya ambos órdenes para cada par compatible del catálogo en el intervalo del ancla y sus vecinos. Para añadir una referencia sin repetir identificadores, exige $|D_{\rm obs}-D_{\rm cat}|\leq\tau_j$ frente a cada observación ya asociada. Selecciona la hipótesis con más correspondencias y desempata con la menor suma de diferencias absolutas entre cuerdas cuadradas. El candidato del segundo piloto usó $\tau_j+\lfloor\tau_j/4\rfloor$.
 
 \begin{algorithm}[htbp]
 \caption{Identificación geométrica en el prototipo}
@@ -131,8 +188,36 @@ Las direcciones estelares astronómicas, como las de Hipparcos, sirven para desc
 
 
 \section{Estimación funcional de actitud}
-\texttt{calcular\_actitud\_triad} construye dos bases ortonormales según la Ec.~\eqref{eq:triad}, transforma cámara a referencia y obtiene el cuaternión. El RTL usa productos vectoriales, operaciones de raíz y división y normalización en punto fijo. \texttt{normalizar\_vector4} y \texttt{dividir\_sin\_signo} forman parte del camino numérico. La validación interna usa correspondencias adicionales y un límite de residuo para descartar soluciones inconsistentes. Cada componente transmitida es un entero con signo de 32 bits escalado por $2^{15}$. La señal de fin permite distinguir un resultado inválido de una toma aún en curso. Los casos de prueba incluyen la identidad, poses giradas y asociaciones insuficientes o incoherentes.
+\subsection{Selección de la pareja y construcción de las bases}
+El módulo \texttt{attitude\_triad} requiere que la identificación haya sido aceptada y que existan al menos cinco correspondencias. Para formar las bases de la Ec.~\eqref{eq:triad}, selecciona la pareja de observaciones que maximiza $\|\mathbf b_i\times\mathbf b_j\|^2$. Se rechaza si el máximo entero es menor que $1\,000\,000$ en escala $2^{30}$. Así se evita intentar normalizar un par observado casi colineal. En el catálogo se toma la pareja con los mismos identificadores.
 
+En cada marco se normalizan el primer vector y el producto vectorial de la pareja. El tercer vector de cada base se obtiene cruzando los dos anteriores. Los productos en punto fijo aplican $m(X,Y)=\lfloor XY/F\rfloor$ con $F=32768$ mediante desplazamiento aritmético. El módulo \texttt{normalize4} calcula la raíz entera de la suma de cuadrados y divide con el numerador desplazado quince bits:
+\[
+L=\left\lfloor\sqrt{\sum_i V_i^2}\right\rfloor,\qquad
+N_i=\operatorname{sgn}(V_i)
+\min\!\left(F,\left\lfloor\frac{F|V_i|}{L}\right\rfloor\right).
+\]
+Se rechaza $L<16$. Se añade un cero a los vectores de tres componentes para usar la misma unidad en su normalización y en la del cuaternión.
+
+\subsection{Conversión de la matriz y convención del cuaternión}
+La Ec.~\eqref{eq:triad} expresa el giro cámara a referencia. El RTL forma internamente $M=T_C T_R^\top=R_{RC}^\top$, con cada celda dada por la suma de tres productos reescalados. Aplica las identidades de la Ec.~\eqref{eq:rotacionq} a $M$. Sea $t=\operatorname{tr}M$. De $1+t$, $1+2m_{11}-t$, $1+2m_{22}-t$ y $1+2m_{33}-t$ se elige el mayor para construir uno de los siguientes arreglos:
+\[
+\begin{array}{c|l}
+\text{Rama} & \text{Arreglo proporcional a }(w,x,y,z)\\ \hline
+w &(1+t,\ m_{32}-m_{23},\ m_{13}-m_{31},\ m_{21}-m_{12})\\
+x &(m_{32}-m_{23},\ 1+2m_{11}-t,\ m_{12}+m_{21},\ m_{13}+m_{31})\\
+y &(m_{13}-m_{31},\ m_{12}+m_{21},\ 1+2m_{22}-t,\ m_{23}+m_{32})\\
+z &(m_{21}-m_{12},\ m_{13}+m_{31},\ m_{23}+m_{32},\ 1+2m_{33}-t)
+\end{array}
+\]
+El normalizador elimina el factor común del arreglo. Luego se conjuga el cuaternión para recuperar el giro cámara a referencia y se elige el signo con $w\geq0$. Por ejemplo, para un giro ideal de $90^\circ$ en $z$ de cámara a referencia, $M$ representa $-90^\circ$. La rama $w$ entrega $(65536,0,0,-65536)$ antes de normalizar. Después de normalizar y conjugar, el resultado es $(23170,0,0,23170)/32768$. Cada componente se envía como entero de 32 bits con signo en orden \textit{little-endian}.
+
+\subsection{Residuo interno de consistencia}
+Para cada correspondencia, incluidas las de la base, la lógica proyecta el rayo de catálogo con $M\mathbf r_i$ y lo compara con el rayo observado. En enteros usa $E_i=\sum_k(P_{ik}-B_{ik})^2$, donde $P_{ik}$ y $B_{ik}$ son las componentes predichas y observadas. Se exige $E_i\leq65\,536$ en la revisión de referencia y $E_i\leq95\,000$ en el candidato del segundo piloto. Ambos umbrales están en escala $2^{30}$. Si falla la prueba de cualquier correspondencia, el módulo indica invalidez. El error de la orientación completa frente a la referencia externa se calcula mediante la Ec.~\eqref{eq:error}.
+
+Las expresiones se cotejaron con el
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva}{RTL de la revisión pública de referencia}. Las variaciones de los umbrales por piloto constan en el
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Ensayos_G5/Informes/latencia_fpga.md}{registro técnico del ensayo}.
 
 \section{Diseño experimental}
 El DoE-02 plantea un factorial completo $3\times3\times4$ con niveles $-15^\circ,0^\circ,15^\circ$ en $X$, $-24^\circ,0^\circ,24^\circ$ en $Y$ y $0^\circ,90^\circ,180^\circ,270^\circ$ en $Z$. Las 36 condiciones se repiten en seis rondas, una vez por ronda y en orden aleatorio reproducible, para 216 peticiones. El DoE-01 había previsto 180 peticiones. La revisión usa la variación piloto para estimar 207 peticiones bajo independencia y un margen de cinco puntos porcentuales para la tasa. Redondear a seis réplicas equilibra las celdas. La estimación de tamaño es provisional por dependencia intrapose e incertidumbre de la referencia. Para un piso inferencial se deberá fijar la regla de intervalo antes de la corrida.
@@ -147,11 +232,19 @@ La matriz vincula los identificadores del Cuadro~\ref{tab:requerimientos_cap1} c
 \input{matriz_verificacion}
 
 \section{Medición de las medidas de éxito}
-Para RD-01 se calcula el error angular $e_i$ con la Ec.~\eqref{eq:error}, se convierte a grados y se obtiene $\sqrt{\sum_i e_i^2/N_e}$, con $N_e$ igual al número de respuestas válidas con referencia utilizable. Se informan $N_e$ y los casos sin referencia. Para RD-02 se calcula $100N_v/N$, donde $N_v$ es el número de solicitudes con respuesta íntegra, asociada y marcada como válida, y $N$ es el total de solicitudes ejecutadas. Se informa el conteo por condición. Si se utiliza una regla inferencial, se fija previamente el tratamiento de las réplicas por pose.
+Para RD-01 se decodifican y normalizan los dos cuaterniones en el mismo marco. Se aplica la Ec.~\eqref{eq:error} y se convierte cada error $e_i$ de radianes a grados. RD-02 evalúa la proporción de determinaciones válidas en el lote:
+\begin{equation}
+\mathrm{RMSE}=\sqrt{\frac{1}{N_e}\sum_{i=1}^{N_e}[e_i(180/\pi)]^2},
+\qquad p_v=100\frac{N_v}{N}.
+\label{eq:medidas_implementadas}
+\end{equation}
+$N_e$ cuenta respuestas válidas con referencia evaluable, $N_v$ cuenta solicitudes con respuesta íntegra, asociada y marcada como válida y $N$ cuenta todas las solicitudes ejecutadas. Si $N_e=0$ el RMSE queda indeterminado. Se informa la cobertura y el conteo por condición. Una regla inferencial requiere fijar previamente el tratamiento de las réplicas por pose.
 
-Para RD-03 se registran en una base de tiempo común el instante en que la lógica acepta el disparo y el instante en que está disponible el resultado de actitud o la invalidez. La resta incluye la espera al inicio del cuadro, su adquisición y el procesamiento. Se informa el máximo observado y la cobertura del registro. Las solicitudes sin respuesta se registran con su condición de vencimiento. Para cerrar el requisito deben contar con evidencia temporal suficiente. Una cota garantizada requiere justificar el peor caso para el dominio definido.
+La foto 1 del piloto mejorado (Figura~\ref{fig:capturas}) permite reproducir el cálculo. De los giros nominales $(X,Y,Z)=(-10{,}24^\circ,6{,}81^\circ,251{,}67^\circ)$ se obtiene, a partir de $A^\top$, el cuaternión de referencia $(0{,}577791,0{,}004196,0{,}106855,-0{,}809149)$, mostrado aquí redondeado. Las cuatro componentes de la FPGA se decodifican como $(18753,155,3478,-26644)/32768$. Tras normalizar y usar la precisión completa de la referencia, la Ec.~\eqref{eq:error} da $0{,}782884^\circ$.
 
-Como diagnóstico se conserva el tiempo de procesamiento posterior a la disponibilidad del cuadro. El criterio provisional de 5~ms de LAP 03 corresponde a la suma instrumentada de ciclos de centroides, identificación y TRIAD. Se registra aparte de RD-03 y de la latencia observada en la computadora, que incluye comunicación y recepción.
+Para RD-03 se registran en una base temporal común la aceptación de la solicitud y la disponibilidad de la actitud o su estado de invalidez. A 125~MHz cada ciclo dura 8~ns, por lo que $T_{\rm ms}=C/125000$ para $C$ ciclos. El intervalo integral incluye la espera al inicio del cuadro, su adquisición y el procesamiento. Se informa el máximo observado, la cobertura del registro y las solicitudes sin respuesta con su condición de vencimiento. Una cota garantizada requiere justificar el peor caso para el dominio definido.
+
+Como diagnóstico, STQ3 registra cuatro intervalos. La suma posterior al cuadro incluye centroides, identificación y TRIAD. En la misma foto 1 da $(394\,460+144\,766+1369)/125000=4{,}32476$~ms. El presupuesto de 5~ms de LAP 03 equivale a $625\,000$ ciclos de esas etapas. La suma de los cuatro intervalos comienza en el inicio instrumentado de adquisición y deja fuera la espera previa al primer VSYNC. La comunicación hasta la PC añade su propio intervalo. En UART 8N1 se requieren $10N_b/B$ segundos para transmitir $N_b$ bytes a $B$ baudios en línea continua, antes de considerar esperas de control.
 
 \section{Procedimiento de implementación}
 Se verificaron primero las interfaces de adquisición y acceso a cuadro. Después se integraron detección, identificación y TRIAD con pruebas unitarias o de subsistema. Vivado elaboró, sintetizó, colocó y ruteó la jerarquía. El análisis temporal separó setup y hold e identificó la cobertura de restricciones. La preparación de cada prueba física vincula el BIT, el XSA cuando corresponde, el ejecutable del puente y las fuentes de los paquetes. Se conservan huellas de los bitstreams de los dos pilotos. Los bancos XSim permiten comprobar entradas exactas y contar ciclos sin sustituir los ensayos físicos.
