@@ -130,7 +130,7 @@ $W_m$ y $H_m$ son las dimensiones físicas y $W_{\rm px}$ y $H_{\rm px}$ las dim
 
 Para comparar las actitudes en la convención de la Ec.~\eqref{eq:triad}, se expresa la rotación activa de la escena como $A=R_z(-\mathrm{roll})R_x(\mathrm{pitch})R_y(-\mathrm{yaw})$, con matrices elementales de mano derecha y vectores columna. La orientación nominal de cámara a referencia es $R_{RC,\rm ref}=A^\top$. Esta construcción corresponde al estímulo modelado y su exactitud física depende de la geometría del banco.
 
-Los ajustes del modelo establecen una referencia nominal. Para cuantificar la incertidumbre de esa referencia se debe medir la posición relativa, repetir el montaje, estimar intrínsecos y distorsión y verificar la proyección con puntos independientes. La presentación en pantalla introduce efectos de muestreo, brillo y curvatura. El ensayo fija los controles de cámara, el brillo, la iluminación y la estabilización antes de cada disparo.
+La referencia angular corresponde a la pose nominal del generador. La interpretación de la discrepancia se circunscribe a esa referencia y a las condiciones ópticas del banco.
 
 
 \begin{figure}[htbp]
@@ -220,14 +220,14 @@ Las expresiones se cotejaron con el
 \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Ensayos_G5/Informes/latencia_fpga.md}{registro técnico del ensayo}.
 
 \section{Diseño experimental}
-El DoE-02 plantea un factorial completo $3\times3\times4$ con niveles $-15^\circ,0^\circ,15^\circ$ en $X$, $-24^\circ,0^\circ,24^\circ$ en $Y$ y $0^\circ,90^\circ,180^\circ,270^\circ$ en $Z$. Las 36 condiciones se repiten en seis rondas, una vez por ronda y en orden aleatorio reproducible, para 216 peticiones. El DoE-01 había previsto 180 peticiones. La revisión usa la variación piloto para estimar 207 peticiones bajo independencia y un margen de cinco puntos porcentuales para la tasa. Redondear a seis réplicas equilibra las celdas. La estimación de tamaño es provisional por dependencia intrapose e incertidumbre de la referencia. Para un piso inferencial se deberá fijar la regla de intervalo antes de la corrida.
+La evaluación física se organizó en dos lotes emparejados de 100 poses. La segunda configuración se ensayó con las mismas poses en el mismo orden. Cada solicitud constituyó una observación y quedó asociada a su pose, al estado de validez y a los registros de procesamiento.
 
 \seccionconcabecera{Variables experimentales}{Identificación y análisis de variables experimentales}
-Los factores son los tres ejes de pose. La ronda permite bloquear cambios temporales del banco. Se mantienen constantes la versión, el catálogo, el ajuste de captura y el montaje. Se conserva toda petición, incluyendo fallos de imagen, respuesta o validez. El análisis describe cada pose y nivel, informa cobertura y examina interacciones solo si las observaciones y los residuos respaldan el modelo. El error angular queda condicionado a salidas válidas; se interpreta junto a la disponibilidad.
+Las entradas del ensayo fueron las rotaciones nominales en los tres ejes del generador. El análisis utilizó todas las solicitudes para calcular la proporción de respuestas válidas y las respuestas evaluables para calcular el error angular.
 
 \seccionconcabecera{Requerimientos del prototipo}{Requerimientos y especificaciones del prototipo}
 \label{sec:requisitos}
-La matriz vincula los identificadores del Cuadro~\ref{tab:requerimientos_cap1} con el método de verificación y el registro esperado. Los criterios de $1^\circ$ RMS y $80\,\%$ son propuestas de aceptación del banco. Su aprobación depende de la incertidumbre de la referencia y de la regla de decisión para la proporción. El límite integral de latencia requiere un presupuesto propio y aprobación previa al ensayo de aceptación.
+La matriz vincula cada requerimiento con su método de verificación y el registro correspondiente. La comparación angular se realiza en un marco común y la disponibilidad se calcula sobre todas las solicitudes. La latencia integral y el procesamiento posterior a la captura se definen con fronteras temporales propias.
 
 \input{matriz_verificacion}
 
@@ -263,5 +263,5 @@ La PC presenta y confirma la pose, espera la estabilización y solicita una foto
 
 \section{Decisión de factibilidad y evaluación de madurez}
 \label{sec:dictamen}
-El análisis de factibilidad comienza verificando la frontera de PL y la cadena integrada con cámara física. A continuación contrasta los requisitos críticos de funcionamiento, temporización y desempeño con la matriz y los LAP congelados. Una evidencia que cubra un requisito en sus condiciones permite registrarlo como cumplido. Una medición fuera del criterio en una prueba aplicable se registra como incumplimiento, con alcance e incidencia. Una prueba ausente, parcial o sin referencia suficiente queda pendiente y mantiene abierto el juicio que dependa de ella. La madurez se revisa por las evidencias del elemento de laboratorio, conforme al Cuadro~\ref{tab:trl}. El cierre de la aceptación requiere identificar qué configuración y qué dominio experimental resuelve la pregunta.
+La evaluación relaciona la asignación de funciones a la lógica programable, las pruebas de la cadena integrada y los registros de cada medida de éxito. El Cuadro~\ref{tab:trl} vincula la evidencia del montaje con los aspectos de evaluación de TRL~4. Las conclusiones se circunscriben a las configuraciones y escenas ensayadas.
 

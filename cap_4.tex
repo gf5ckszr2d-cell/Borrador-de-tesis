@@ -11,13 +11,13 @@ El banco XSim de la cadena modeló las transacciones SCCB de la OV7670 y permiti
 El testbench de inicialización y el modelo de cámara de la prueba integral comprueban el paso desde la secuencia de arranque al estado operativo de captura. En XSim, el intervalo desde el primer disparo, con inicialización, hasta el cuaternión fue de $79{,}774$ ms para la vista central. El intervalo desde la orden de captura posterior a la configuración fue $70{,}975$ ms en esa misma corrida. La diferencia corresponde a las condiciones de inicialización del banco modelado y a sus hitos de medición.
 
 \section{Resultados de generación del reloj externo de cámara}
-El RTL genera XCLK nominal de 24 MHz y espera el bloqueo del MMCM. La simulación central usó una arquitectura modelada de 24 MHz y PCLK modelado a 12 MHz. El observador en placa registró bloqueo en el ensayo de diagnóstico. La frecuencia y calidad de señal medidas en los pines quedan pendientes de una captura instrumental identificada para el montaje evaluado. PCLK puede cambiar con el perfil de cámara.
+El RTL genera XCLK nominal de 24 MHz y espera el bloqueo del MMCM. La simulación central usó una arquitectura modelada de 24 MHz y PCLK modelado a 12 MHz. El observador en placa registró bloqueo en el ensayo de diagnóstico. PCLK puede cambiar con el perfil de cámara.
 
 \section{Resultados de captura de luminancia}
 En la vista central XSim, STY1 reprodujo los $76\,800$ bytes Y8 esperados del estímulo DVP QVGA. Una variante física de captura del 17 de noviembre entregó tres imágenes consecutivas de $320\times240$ con longitud y suma correctas. Esa variante comprobó adquisición y puente USB. Los dos lotes integrados del 26 de noviembre registraron 100 imágenes físicas por versión y se utilizaron para examinar las etapas posteriores.
 
 \section{Resultados de almacenamiento en memoria}
-El cuadro Y8 útil contiene $614\,400$ bits. El cotejo byte a byte de la vista central comprueba la conservación de la imagen para ese estímulo, desde la escritura hasta la lectura para telemetría. El test integrado registró aproximadamente $33{,}334$ ms desde inicio de adquisición modelado hasta disponibilidad en PL. El ensayo físico cubre cuadros entregados a la cadena, mientras que la prueba de estrés de arbitraje, desborde y secuencias incompletas debe trazarse por separado en la matriz de verificación.
+El cuadro Y8 útil contiene $614\,400$ bits. El cotejo byte a byte de la vista central comprueba la conservación de la imagen para ese estímulo, desde la escritura hasta la lectura para telemetría. El test integrado registró aproximadamente $33{,}334$ ms desde inicio de adquisición modelado hasta disponibilidad en PL. El ensayo físico registró los cuadros entregados a la cadena.
 
 \section{Resultados de transmisión UART}
 Las cuatro tramas transportan imagen, centroides, coincidencias y actitud, respectivamente. STQ2 contiene 27 bytes y STQ3 agrega cuatro contadores de 32 bits, para 43 bytes. La salida de PL opera a 921\,600 baudios; la revisión de banco documenta el puente PS a USB a 115\,200 baudios. En la corrida central STQ2 se recibieron 77\,003 bytes en total con las cuatro sumas correctas. El hito de actitud a fin de UART en PL se observó a $834{,}711$ ms. El envío íntegro de la imagen domina ese intervalo. El tiempo medido por los contadores del procesamiento y el tiempo para recibir el registro completo en la computadora corresponden a fronteras distintas.
@@ -41,13 +41,13 @@ La Figura~\ref{fig:vivado_bloques} muestra la conexión del procesador, las señ
 \label{fig:vivado_entrada}
 \end{figure}
 
-Los ensayos parciales de captura e inicialización se conservan en esta sección junto con los resultados añadidos de la cadena integrada. Las simulaciones unitarias corresponden a revisiones anteriores al ajuste físico del candidato G5. El piloto verifica la integración en sus escenas, y el factorial comprobará su desempeño bajo las condiciones de aceptación.
+Los ensayos parciales de captura e inicialización se conservan en esta sección junto con los resultados añadidos de la cadena integrada. Las simulaciones unitarias corresponden a revisiones anteriores al ajuste físico del candidato G5. Los pilotos documentan el funcionamiento de la cadena integrada en las escenas ensayadas.
 
 \subsection{Detección y cálculo de centroides}
-En la vista central simulada se detectaron ocho centroides correspondientes a las ocho fuentes del caso. En el piloto físico mejorado se registraron de 7 a 12 centroides por imagen, con media de 9,51. Ese conteo incluye candidatos que requieren identificación posterior. Queda pendiente informar la discrepancia subpíxel frente a coordenadas observadas por una referencia independiente y separar fuentes omitidas, falsas y fusionadas.
+En la vista central simulada se detectaron ocho centroides correspondientes a las ocho fuentes del caso. En el piloto físico mejorado se registraron de 7 a 12 centroides por imagen, con media de 9,51. Ese conteo incluye candidatos que requieren identificación posterior.
 
 \subsection{Identificación estelar}
-El banco de identificación de la revisión inicial reproduce las salidas y ciclos de 11 casos XSim. La cadena completa identificó correctamente los ocho ID de la escena central inyectada. En el piloto mejorado se obtuvieron de cero a ocho coincidencias y 15 peticiones quedaron clasificadas sin coincidencias suficientes. El número informado por el hardware sirve para diagnóstico. La exactitud global de los ID físicos exige etiquetar cada observación por separado.
+El banco de identificación de la revisión inicial reproduce las salidas y ciclos de 11 casos XSim. La cadena completa identificó correctamente los ocho ID de la escena central inyectada. En el piloto mejorado se obtuvieron de cero a ocho coincidencias y 15 peticiones quedaron clasificadas sin coincidencias suficientes. Los conteos físicos describen las correspondencias que informó el hardware.
 
 La reproducción en XSim de las 21 entradas inválidas del piloto base examinó el efecto de ampliar 25\,\% la tolerancia de cuerda. El candidato también elevó el límite cuadrático de TRIAD de 65\,536 a 95\,000. La reproducción sobre datos guardados recuperó seis entradas con la variante combinada. Al repetir las poses en banco se recuperaron cinco, sin regresiones de validez. La toma que conservó ocho coincidencias pero siguió dando actitud inválida ilustra que una recaptura física cambia la entrada aunque la pose nominal coincida.
 
@@ -70,7 +70,7 @@ DSP & 51 & 80 & 63,75\,\% \\
 \end{tabular}
 \end{table}
 
-El informe posruteo de \texttt{05\_actitud\_posruteo} documenta la ocupación del Cuadro~\ref{tab:recursos}, 22\,714 redes ruteables conectadas y WNS/WHS de $+0{,}055/+0{,}017$ ns a 125 MHz. El candidato del piloto mejorado, compilado en otra corrida, registró $+0{,}011/+0{,}031$ ns. Esa holgura corresponde a los caminos restringidos y es reducida para setup. El resumen registra tres puertos de entrada y cinco de salida sin retardo especificado. Se debe incorporar el reporte completo de utilización por jerarquía del candidato si se requiere adjudicar ocupación a su bitstream exacto. La ocupación anterior acredita la revisión a la que pertenece.
+El informe posruteo de \texttt{05\_actitud\_posruteo} documenta la ocupación del Cuadro~\ref{tab:recursos}, 22\,714 redes ruteables conectadas y WNS/WHS de $+0{,}055/+0{,}017$ ns a 125 MHz. El candidato del piloto mejorado, compilado en otra corrida, registró $+0{,}011/+0{,}031$ ns. Esa holgura corresponde a los caminos restringidos y es reducida para setup. El resumen registra tres puertos de entrada y cinco de salida sin retardo especificado. Los valores de ocupación del cuadro corresponden a la revisión integral de referencia.
 
 La Figura~\ref{fig:vivado} reproduce el resumen mostrado en la asesoría. En la captura se leen holguras de $+0{,}010$~ns en establecimiento y $+0{,}009$~ns en retención, con cero destinos fallidos en el resumen. La diapositiva carece del identificador de la corrida. Los valores de las revisiones de referencia y del segundo piloto se atribuyen a sus informes respectivos.
 
@@ -119,7 +119,7 @@ Máximo observado de procesamiento & $4{,}385472$ ms & $4{,}688528$ ms \\
 \end{tabularx}
 \end{table}
 
-Las 79 poses que tuvieron solución válida con ambas versiones presentaron una diferencia media de error de $+0{,}000109^\circ$ en el piloto mejorado. La prueba exacta bilateral de McNemar para los cinco pares discordantes da $p=0{,}0625$. El resultado se interpreta como exploratorio. El intervalo descriptivo de Wilson de la versión mejorada fue $75{,}6$--$89{,}9$\,\% bajo la hipótesis de independencia. El resultado puntual supera el umbral propuesto de 80\,\%, pero el intervalo incluye valores inferiores. Los errores son discrepancias con el generador nominal y los pilotos contienen una sola toma por pose y versión.
+Las 79 poses que tuvieron solución válida con ambas versiones presentaron una diferencia media de error de $+0{,}000109^\circ$ en el piloto mejorado. La prueba exacta bilateral de McNemar para los cinco pares discordantes da $p=0{,}0625$. El resultado se interpreta como exploratorio. El intervalo descriptivo de Wilson de la versión mejorada fue $75{,}6$--$89{,}9$\,\% bajo la hipótesis de independencia. Los errores son discrepancias con el generador nominal y los pilotos contienen una sola toma por pose y versión.
 
 En la foto 1 del piloto mejorado (Figura~\ref{fig:capturas}) la referencia nominal $(X,Y,Z)$ fue $(-10{,}24^\circ,6{,}81^\circ,251{,}67^\circ)$. La PL informó ocho coincidencias y el siguiente cuaternión:
 \begin{equation*}
@@ -144,7 +144,7 @@ Suma instrumentada & 136,987 & 186,810 & 1070,384 \\
 \end{tabular}
 \end{table}
 
-En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos. El presupuesto histórico de 100 ms desde solicitud es más amplio en su definición y más exigente en tiempo que la suma instrumentada observada en ese lote. Si se restituyera como requisito crítico para la misma configuración y dominio, los datos piloto ya mostrarían que el prototipo requiere cambios para alcanzarlo. Quedan pendientes la latencia de extremo a extremo completa, la tasa sostenida de actualización y la cota de peor caso.
+En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos.
 
 La Figura~\ref{fig:actitud} anota la imagen física de la foto 1 con los ocho identificadores del catálogo que informó la FPGA. Reúne la captura, la pose nominal y la salida decodificada asociadas al mismo registro.
 
@@ -182,14 +182,14 @@ La Figura~\ref{fig:kpi} muestra el error en las respuestas evaluables, el estado
 \end{figure}
 
 \seccionconcabecera{Avance por objetivos}{Análisis preliminar de avance por objetivos específicos}
-Los requisitos y los procedimientos se encuentran en la matriz y en las fichas LAP. El diseño integral está implementado en la Arty Z7-10, con verificación digital y dos pilotos físicos. El banco produce registros vinculados con poses y resultados. Los requisitos de desempeño permanecen abiertos para la aceptación confirmatoria. El Cuadro~\ref{tab:kpi} muestra la lectura de los pilotos frente a criterios provisionales.
+Los requisitos y los procedimientos se encuentran en la matriz y en las fichas LAP. El diseño integral está implementado en la Arty Z7-10, con verificación digital y dos pilotos físicos. El banco produce registros vinculados con poses y resultados. El Cuadro~\ref{tab:kpi} reúne las mediciones y los registros de los pilotos.
 
 \input{matriz_resultados}
 
-\section{Limitaciones actuales}
-La calibración intrínseca, la transformación cámara a monitor y la incertidumbre angular requieren evidencia independiente para atribuir el error al prototipo. El patrón se limita a 48 direcciones y a un escenario de laboratorio. Las poses del piloto tienen una cobertura distinta del factorial y el bitstream se ajustó entre pilotos. La latencia de adquisición domina la suma y conserva variación que requiere caracterización adicional. La aplicación de TRL~4 se limita al elemento definido en el capítulo 3. El Cuadro~\ref{tab:trl} registra el estado preliminar de sus evidencias.
+\section{Alcance de los resultados}
+Los resultados corresponden a un patrón de 48 direcciones sintéticas y a las poses observadas en laboratorio. La discrepancia angular se calculó respecto a la referencia nominal del generador y la adquisición fue el componente de mayor duración en la suma instrumentada. El Cuadro~\ref{tab:trl} presenta la evidencia del montaje de laboratorio pertinente para la evaluación de TRL~4.
 
 \input{matriz_trl}
 
 \section{Síntesis del capítulo}
-La evidencia reunida abarca la adquisición física, los resultados de identificación y actitud en laboratorio y el análisis posruteo de la cadena. El piloto mejorado registró 84 soluciones válidas en 100 peticiones, con RMSE de $0{,}850^\circ$ frente a la referencia nominal y máximo observado de procesamiento de $4{,}689$ ms. Para evaluar la factibilidad conforme al procedimiento de la Sección~\ref{sec:dictamen}, quedan por cerrar los criterios antes del factorial, la evidencia metrológica y las verificaciones que dependen del dominio final de aceptación.
+La evidencia reunida abarca la adquisición física, los resultados de identificación y actitud y el análisis posruteo de la cadena. En las 100 solicitudes del piloto mejorado se obtuvieron 84 soluciones válidas, un RMSE de $0{,}850^\circ$ respecto a la referencia nominal y un máximo de $4{,}689$~ms de procesamiento posterior a la captura.

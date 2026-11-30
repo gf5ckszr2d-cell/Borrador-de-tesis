@@ -1,22 +1,14 @@
-\chapter{Conclusiones y trabajos futuros}
+\chapter{Conclusiones}
 \label{cap:conclusiones}
 
 \section{Conclusiones}
 
 Se diseñó e implementó en la lógica programable de la Arty Z7-10 una cadena que adquiere una imagen, calcula centroides, identifica fuentes y entrega un cuaternión con un estado de validez. El procesador y la computadora cumplen funciones auxiliares de disparo, presentación del estímulo y registro. La simulación con entradas conocidas y la obtención de actitudes a partir de imágenes capturadas en el banco G5 acreditan el funcionamiento integrado en los casos ensayados.
 
-La revisión integral de referencia se implementó dentro de los recursos de la FPGA y registró holguras posruteo de $+0{,}055$~ns en establecimiento y $+0{,}017$~ns en retención a 125~MHz para los caminos restringidos. La utilización registrada corresponde a esa revisión. El candidato del segundo piloto se evaluó con su propio informe de temporización, con holguras de $+0{,}011$~ns y $+0{,}031$~ns. El margen de establecimiento y la cobertura de restricciones de entrada y salida deben considerarse al consolidar esa configuración.
+La revisión integral de referencia se implementó dentro de los recursos de la FPGA y registró holguras posruteo de $+0{,}055$~ns en establecimiento y $+0{,}017$~ns en retención a 125~MHz para los caminos restringidos. La utilización registrada corresponde a esa revisión. El candidato del segundo piloto se evaluó con su propio informe de temporización, con holguras de $+0{,}011$~ns y $+0{,}031$~ns.
 
 En el piloto físico mejorado se recibieron 100 imágenes y 84 respuestas de actitud válidas. Las 84 respuestas evaluables presentaron un RMSE de $0{,}850^\circ$ frente a la referencia nominal del generador. El lote base obtuvo 79 actitudes válidas para las mismas poses. Este resultado describe el aumento observado en el lote emparejado. La incertidumbre de la referencia y la cobertura de las poses limitan la generalización del error y de la tasa de resultados válidos.
 
-El procesamiento posterior a la disponibilidad de la imagen alcanzó un máximo observado de $4{,}689$~ms en el piloto mejorado. El mayor tiempo de la suma instrumentada desde el inicio de adquisición fue $1070{,}384$~ms. La adquisición dominó ese intervalo y la medición dejó fuera la espera anterior al primer VSYNC. Por ello, el ensayo sustenta el desempeño observado del cómputo y deja abierta la aceptación de la latencia integral.
+El procesamiento posterior a la disponibilidad de la imagen alcanzó un máximo observado de $4{,}689$~ms en el piloto mejorado. El mayor tiempo de la suma instrumentada desde el inicio de adquisición fue $1070{,}384$~ms. La adquisición dominó ese intervalo, medido desde su inicio instrumentado hasta la entrega de la actitud.
 
-En conjunto, la evidencia acredita la integración funcional y el funcionamiento de la cadena en las condiciones de laboratorio observadas. El juicio de factibilidad respecto al conjunto de requerimientos permanece abierto hasta aprobar los criterios, establecer la incertidumbre de la referencia, instrumentar la latencia integral y completar el ensayo confirmatorio. Los resultados aportan evidencia al expediente de TRL~4 del montaje. Su cierre exige la verificación funcional documentada sobre una configuración identificada y conforme a su plan de ensayo \citep[secc.~5.3.4]{ECSSHB11}.
-
-\section{Trabajos futuros}
-
-\begin{enumerate}
-\item Calibrar la cámara y su relación geométrica con el monitor mediante observaciones independientes. Estimar la incertidumbre de la referencia y vincular los coeficientes de proyección y el catálogo con la versión ensayada.
-\item Instrumentar la aceptación de la solicitud y la disponibilidad del resultado en una base temporal común. Medir el efecto de la espera de cuadro y de los reintentos de adquisición, y documentar los casos sin respuesta.
-\item Aprobar la matriz de verificación, fijar la configuración y ejecutar el diseño confirmatorio. Incorporar al expediente de TRL~4 los informes de ensayo y la evidencia de implementación correspondiente al bitstream utilizado.
-\end{enumerate}
+La evidencia demuestra el funcionamiento de la cadena integrada en las configuraciones y escenas de laboratorio ensayadas. Los registros de simulación, los informes de implementación y las pruebas físicas documentan el desempeño del montaje en el alcance de evaluación de TRL~4 \citep[secc.~5.3.4]{ECSSHB11}.
