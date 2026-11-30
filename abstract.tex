@@ -1,12 +1,1 @@
 \chapter*{Abstract}
-
-Star trackers estimate the orientation of a platform from images of the stellar field. However, commercial systems are usually expensive and closed in architecture, which limits their use as academic platforms for studying, modifying, and verifying each internal processing stage. To address this limitation, this thesis proposes the progressive design and implementation of a low-cost FPGA-based embedded prototype for attitude determination through star identification, with functional validation in a controlled experimental environment.
-
-The work defines a modular architecture organized into image acquisition, storage, preprocessing, star detection, centroid calculation, star identification, and functional attitude estimation. As the implemented milestone, the image acquisition subsystem was developed on a Nexys A7-100T FPGA using VHDL and Vivado/XSim. The evaluated version integrates XCLK generation for the OV7670 camera, SCCB/I2C configuration, acquisition of a QQVGA $160 \times 120$ image in YUV 4:2:2 format, extraction of the luminance component $Y$, storage of 19200 samples in BRAM, and auxiliary UART transmission of the frame to a computer.
-
-RTL verification checked the camera configuration, luminance capture, memory storage, and UART packet generation. The global testbench verified the \texttt{STY1} signature, frame dimensions, 19200-byte payload length, expected payload order, and checksum. In addition, the design was synthesized and implemented for the Nexys A7-100T, and a physical image was reconstructed from the data transmitted through UART, functionally validating the implemented acquisition chain.
-
-The achieved results demonstrate the initial feasibility of the acquisition subsystem as the foundation of the prototype. Nevertheless, the current version does not yet implement preprocessing, star detection, centroid calculation, catalog or pattern management, star identification, or attitude estimation. These functions remain as future work required to complete the functional validation of the proposed star tracker.
-
-\subsection*{Keywords:}
-Star tracker, FPGA, OV7670, VHDL, image acquisition, BRAM, UART, star identification.

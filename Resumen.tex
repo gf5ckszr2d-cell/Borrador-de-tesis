@@ -1,12 +1,1 @@
 \chapter*{Resumen}
-
-Los \textit{star trackers} permiten estimar la orientación de una plataforma a partir de imágenes del campo estelar. Sin embargo, los sistemas comerciales suelen ser costosos y de arquitectura cerrada, lo que limita su uso como plataforma académica para estudiar, modificar y verificar cada etapa interna del procesamiento. Frente a esta dificultad, la presente tesis plantea el diseño e implementación progresiva de un prototipo embebido de bajo costo en FPGA para la determinación de actitud mediante identificación estelar, con validación funcional en un entorno experimental controlado.
-
-El trabajo define una arquitectura modular que organiza el sistema en adquisición de imagen, almacenamiento, preprocesamiento, detección de estrellas, cálculo de centroides, identificación estelar y estimación funcional de actitud. Como avance implementado, se desarrolló el subsistema de adquisición de imagen sobre una FPGA Nexys A7-100T utilizando VHDL y Vivado/XSim. La versión evaluada integra la generación de XCLK para la cámara OV7670, la configuración por SCCB/I2C, la captura de una imagen QQVGA de $160 \times 120$ píxeles en formato YUV 4:2:2, la extracción de la componente de luminancia $Y$, el almacenamiento de 19200 muestras en BRAM y la transmisión auxiliar del cuadro hacia una computadora mediante UART.
-
-La verificación RTL comprobó la configuración de cámara, la captura de luminancia, el almacenamiento en memoria y la formación del paquete UART. El testbench global verificó la firma \texttt{STY1}, las dimensiones del cuadro, la longitud de 19200 bytes, el orden esperado de la carga útil y el checksum. Además, el diseño fue sintetizado e implementado para la Nexys A7-100T y se obtuvo una captura física reconstruida desde los datos transmitidos por UART, lo que valida funcionalmente la cadena de adquisición desarrollada.
-
-Los resultados alcanzados demuestran la viabilidad inicial del subsistema de adquisición como base del prototipo. No obstante, la versión actual no implementa todavía las etapas de preprocesamiento, detección de estrellas, cálculo de centroides, catálogo o patrones estelares, identificación ni estimación de actitud. Estas funciones se mantienen como trabajos futuros necesarios para completar la validación funcional del \textit{star tracker} propuesto.
-
-\subsection*{Palabras clave:}
-Star tracker, FPGA, OV7670, VHDL, adquisición de imagen, BRAM, UART, identificación estelar.

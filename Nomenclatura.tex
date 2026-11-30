@@ -1,21 +1,30 @@
 \chapter*{Nomenclatura}
-
-\begin{acronym}
-\acro{ADCS}{\textit{Attitude Determination and Control System}}
-\acro{BRAM}{\textit{Block Random Access Memory}}
-\acro{CMOS}{\textit{Complementary Metal-Oxide-Semiconductor}}
-\acro{FPGA}{\textit{Field-Programmable Gate Array}}
-\acro{HREF}{\textit{Horizontal Reference}}
-\acro{I2C}{\textit{Inter-Integrated Circuit}}
-\acro{MMCM}{\textit{Mixed-Mode Clock Manager}}
-\acro{PCLK}{\textit{Pixel Clock}}
-\acro{QQVGA}{\textit{Quarter Quarter Video Graphics Array}}
-\acro{RTL}{\textit{Register Transfer Level}}
-\acro{SCCB}{\textit{Serial Camera Control Bus}}
-\acro{UART}{\textit{Universal Asynchronous Receiver-Transmitter}}
-\acro{VHDL}{\textit{VHSIC Hardware Description Language}}
-\acro{VSYNC}{\textit{Vertical Synchronization}}
-\acro{XCLK}{Reloj externo de la cámara OV7670}
-\acro{XSim}{Simulador lógico de Vivado}
-\acro{YUV}{Formato de color compuesto por luminancia y crominancia}
-\end{acronym}
+\addcontentsline{toc}{chapter}{Nomenclatura}
+\begin{longtable}{@{}L{.22\linewidth}L{.72\linewidth}@{}}
+ADCS & Sistema de determinación y control de actitud. \\
+BRAM & Memoria interna por bloques. \\
+CDC & Cruce entre dominios de reloj. \\
+CMOS & Tecnología de fabricación del sensor de imagen. \\
+COTS & Componente disponible comercialmente. \\
+DoE & Diseño de experimentos. \\
+DVP & Interfaz paralela de video del sensor. \\
+ECSS & European Cooperation for Space Standardization. \\
+FPGA & Matriz de puertas programables en campo. \\
+KPI & Indicador clave de desempeño. \\
+LAP & Protocolo de aceptación en laboratorio. \\
+LUT, FF, DSP & Tabla lógica, biestable y bloque de procesamiento digital. \\
+PL, PS & Lógica programable y sistema de procesamiento del SoC. \\
+QVGA & Cuadro de $320\times240$ píxeles. \\
+RMSE & Raíz de la media del error cuadrático. \\
+SCCB & Bus de configuración de cámara. \\
+SoC & Sistema integrado en un chip. \\
+TRIAD & Estimador de actitud basado en dos pares de vectores. \\
+TRL & Nivel de madurez tecnológica. \\
+UART & Transmisor y receptor asíncrono universal. \\
+WNS, WHS & Peores holguras de establecimiento y retención. \\
+$C,R,M$ & Marcos de cámara, referencia y monitor. \\
+$\mathbf R_{RC}$ & Rotación que expresa un vector de cámara en el marco de referencia. \\
+$\mathbf q_{RC}$ & Cuaternión correspondiente a $\mathbf R_{RC}$, en orden $(w,x,y,z)$. \\
+$f_x,f_y,c_x,c_y$ & Focales y punto principal expresados en píxeles. \\
+$N,N_v,N_t$ & Peticiones, salidas válidas y peticiones con medición temporal. \\
+\end{longtable}

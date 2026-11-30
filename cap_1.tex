@@ -1,256 +1,54 @@
 \chapter{Introducción}
 
-\section{Contexto e Identificación de la Problemática\label{sec:Motivacion}}
+\section{Contexto e Identificación de la Problemática}
+\label{sec:Motivacion}
 
-En una plataforma espacial, conocer con precisión la actitud significa determinar su orientación respecto a un sistema de referencia. Esta información es necesaria para apuntar antenas, cámaras, instrumentos científicos y otras cargas útiles cuya operación depende de una orientación controlada \cite{MarkleyCrassidis2014}.
+Una plataforma espacial necesita conocer su orientación para apuntar una carga útil, dirigir una antena o mantener los paneles solares dentro del intervalo de iluminación previsto. Los sensores del sistema de determinación y control de actitud aportan observaciones complementarias. Un giróscopo mide velocidades angulares útiles para propagar la orientación entre observaciones, pero sus sesgos se acumulan al integrar. Los sensores solares y magnéticos proporcionan direcciones de referencia cuya disponibilidad y exactitud dependen del entorno. El rastreador estelar obtiene direcciones ópticas y las relaciona con un campo conocido para estimar la orientación de la cámara respecto a un marco de referencia \citep{MarkleyCrassidis2014,PedrottyEtAl2020}.
 
-La actitud puede estimarse mediante sensores solares, magnetómetros, sensores de horizonte, unidades de medición inercial o rastreadores de estrellas, conocidos como \textit{star trackers}. Estas alternativas difieren en precisión, consumo energético, complejidad de integración y condiciones de operación. Los \textit{star trackers} utilizan el campo estelar como referencia absoluta y pueden alcanzar una precisión superior a la obtenida por otros sensores de actitud empleados de forma individual \cite{MarkleyCrassidis2014,PedrottyEtAl2020}.
+Una estimación por imagen exige configurar y leer el sensor, aislar fuentes del fondo, estimar sus centroides con resolución subpíxel, asignarles identidades y resolver una rotación tridimensional. El volumen de datos es mayor al comienzo de la cadena. Después de la detección disminuye, pero aumentan la dependencia entre operaciones y la sensibilidad a asociaciones equivocadas. La exposición, el contraste, el número de candidatos y la geometría observada afectan el resultado y el tiempo disponible para obtenerlo \citep{MarinBang2020,PanousopoulosEtAl2024}.
 
-En términos generales, un \textit{star tracker} captura una imagen del campo estelar, detecta los puntos luminosos asociados a estrellas y estima sus posiciones en el plano de imagen. Luego compara la geometría observada con un catálogo astronómico y, a partir de las correspondencias encontradas, calcula la orientación del sensor respecto a un marco de referencia conocido \cite{PedrottyEtAl2020,SamaanTheil2011}. El resultado depende de que la adquisición, el procesamiento de imagen, la identificación estelar y la estimación de actitud funcionen como partes de un mismo sistema.
+Las computadoras embebidas permiten reutilizar bibliotecas y cambiar algoritmos durante el desarrollo. Las arquitecturas híbridas asignan a lógica programable operaciones de imagen que se benefician del paralelismo y reservan al procesador tareas con acceso irregular a memoria o control más flexible. Trasladar la cadena completa a lógica programable obliga a especificar anchos numéricos, recursos de memoria y control para todas las etapas. Aunque pueden medirse ciclos exactos para una entrada, el número de hipótesis de identificación varía según la escena. Un diseño que cabe en el dispositivo todavía debe cumplir sus restricciones temporales y conservar exactitud y disponibilidad en el banco \citep{PanousopoulosEtAl2024,AMD_UG906_2025}.
 
-Los equipos comerciales reúnen en una unidad compacta la captura, la identificación estelar y la salida de orientación. Sin embargo, su información pública suele limitarse a las prestaciones e interfaces y ofrece poco acceso al procesamiento interno. Además, algunos cuestan decenas de miles de dólares, lo que restringe su uso en proyectos académicos de menor escala \cite{PedrottyEtAl2020,MAISS2017}.
+La brecha que aborda este trabajo consiste en establecer, para una arquitectura concreta, si el procesamiento integrado en lógica programable produce una actitud verificable a partir de imágenes adquiridas por la cámara y cómo responde a requisitos funcionales, temporales y numéricos dentro de un dominio experimental definido. La evaluación hace explícitos el dispositivo objetivo, los límites del catálogo y los criterios de aceptación. La evidencia de otros rastreadores y aceleradores orienta el diseño, pero sus resultados emplean sensores, algoritmos, referencias o límites de medición distintos.
 
-La literatura presenta alternativas construidas con componentes comerciales, computadores de propósito general, FPGA y esquemas de co-diseño hardware/software. En conjunto, estos trabajos demuestran que es posible implementar las distintas etapas de la identificación estelar con diferentes niveles de complejidad y desempeño \cite{SamaanTheil2011,MarinBang2020,PanousopoulosEtAl2024}. Sin embargo, fueron desarrollados para necesidades diversas, como misiones específicas, reducción de latencia, procesamiento de alto rendimiento o distribución de funciones entre hardware y software.
+\input{estado_del_arte}
 
-El problema aparece al trasladar esta tecnología al ámbito académico. Aunque las etapas de un \textit{star tracker} están ampliamente estudiadas, no siempre se dispone de una plataforma accesible que permita implementarlas, observar su funcionamiento interno y comprobarlas de manera progresiva sobre una FPGA con recursos limitados. Esta dificultad, y no la ausencia de soluciones de identificación estelar, da origen al problema de investigación.
-
-% ***********************
-\section{Estado del arte}
-\label{sec:estadodelarte}
-
-Para ubicar el problema planteado se revisaron soluciones comerciales, desarrollos académicos de bajo costo, arquitecturas basadas en FPGA y estrategias de validación con escenas estelares simuladas. La revisión se centra en las etapas implementadas, la plataforma utilizada y la forma en que cada trabajo comprobó sus resultados.
-
-\subsection{Soluciones comerciales de referencia}
-
-Los productos comerciales muestran el nivel de integración y desempeño alcanzado por esta tecnología. El MAI-SS Space Sextant, por ejemplo, corresponde a un \textit{star tracker} compacto y autocontenido que incorpora identificación estelar en modalidad \textit{lost-in-space}, entrega cuaterniones de orientación y opera mediante interfaces UART TTL o I2C \cite{MAISS2017}. Este tipo de dispositivo integra óptica, sensor, procesamiento y comunicación dentro de una sola unidad.
-
-Sin embargo, el acceso a estos sistemas puede resultar limitado para proyectos académicos y experimentales. Pedrotty et al. reportan que algunos de los equipos comerciales de menor costo se encuentran en el orden de decenas de miles de dólares y presentan plazos de adquisición prolongados \cite{PedrottyEtAl2020}. Por ello, aunque estos productos constituyen referencias de desempeño e integración, no siempre son adecuados como plataformas para estudiar, modificar y verificar directamente las etapas internas de adquisición, procesamiento e identificación.
-
-\subsection{Propuestas académicas y de bajo costo}
-
-Samaan y Theil desarrollaron un \textit{star tracker} de bajo costo para la misión SHEFEX, basado en una cámara comercial y una computadora PC/104. Su sistema incluyó control de cámara, procesamiento de imagen, identificación estelar y estimación de actitud, además de pruebas mediante imágenes simuladas y observaciones del cielo nocturno \cite{SamaanTheil2011}.
-
-Pedrotty et al. desarrollaron una propuesta basada en cámaras y computadoras comerciales, acompañada por algoritmos de código abierto. El trabajo describe la arquitectura general, distintas configuraciones de prueba y una cadena de procesamiento capaz de obtener orientación a partir de imágenes estelares capturadas mediante componentes COTS \cite{PedrottyEtAl2020}.
-
-El proyecto STR para la misión ESMO dividió el \textit{star tracker} en subsistemas ópticos, electrónicos, mecánicos y de software \cite{STRESMO2010}. La FPGA quedó a cargo del preprocesamiento de imagen, mientras que un microcontrolador realizó las funciones de mayor nivel. El sistema se evaluó mediante una simulación de extremo a extremo dentro del entorno dinámico de la misión lunar. Esta distribución muestra una forma de organizar el procesamiento por módulos, aunque responde a recursos y objetivos distintos a los de un prototipo académico de bajo costo.
-
-\subsection{Arquitecturas basadas en FPGA y co-diseño hardware/software}
-
-Las FPGA resultan apropiadas para sistemas de procesamiento de imagen debido a su capacidad para implementar operaciones paralelas, temporización determinista e interfaces directas con sensores digitales. Marin y Bang propusieron una arquitectura de \textit{star tracker} de alta velocidad compatible con FPGA, enfocada en reducir la latencia y aumentar la frecuencia de actualización para aplicaciones de control de actitud. Sus resultados muestran la viabilidad de realizar identificación \textit{lost-in-space} a 50 Hz bajo las condiciones evaluadas \cite{MarinBang2020}.
-
-Panousopoulos et al. desarrollaron una arquitectura basada en SoC FPGA para acelerar etapas de preprocesamiento, umbralización, agrupamiento y cálculo de centroides en imágenes estelares. El trabajo analiza técnicas de paralelismo, optimización de la representación numérica y co-procesamiento hardware/software, evaluando tanto rendimiento como precisión \cite{PanousopoulosEtAl2024}. Estas propuestas confirman que una FPGA puede implementar bloques relevantes de la cadena de un \textit{star tracker}, aunque se orientan principalmente a incrementar el desempeño y explorar alternativas de partición entre hardware y software.
-
-Una línea diferente utiliza inteligencia artificial para reconocer patrones estelares. Carmeli y Ben-Moshe desarrollaron un sistema de identificación \textit{lost-in-space} basado en mapas autoorganizados y orientado a la operación en tiempo real \cite{CarmeliBenMoshe2023}. Este enfoque muestra una dirección reciente de investigación, pero introduce entrenamiento y recursos algorítmicos que no forman parte del enfoque modular convencional considerado en este trabajo.
-
-\subsection{Validación mediante simulación de escenas estelares}
-
-La validación de \textit{star trackers} mediante estrellas reales presenta restricciones asociadas al horario nocturno, las condiciones meteorológicas, la contaminación lumínica y la repetibilidad de las pruebas. Por este motivo, los simuladores de estrellas constituyen una alternativa relevante para evaluar los sistemas bajo condiciones conocidas y controladas \cite{SengilStambouli2021}.
-
-Sengil y Stambouli describen diferentes configuraciones de prueba, incluyendo simulación completamente digital, escenas estelares presentadas en una pantalla y observadas por una cámara física, y pruebas directas con estrellas reales. En particular, una configuración híbrida que combine una escena simulada con una cámara física permite incluir en la validación tanto el sistema óptico como la adquisición de imagen \cite{SengilStambouli2021}.
-
-El Cuadro~\ref{tab:comparacion_estado_arte} sintetiza las diferencias entre las referencias revisadas y permite situar la presente investigación respecto a sus plataformas, etapas funcionales y estrategias de validación.
-
-\clearpage
-{\scriptsize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth}}
-\caption{Comparación de referencias representativas del estado del arte}
-\label{tab:comparacion_estado_arte}\\
-\hline
-\textbf{Referencia} & \textbf{Plataforma o enfoque} & \textbf{Etapas abordadas} & \textbf{Validación} & \textbf{Relación con la presente investigación} \\
-\hline
-\endfirsthead
-
-\multicolumn{5}{c}{\tablename\ \thetable{} -- continuación}\\
-\hline
-\textbf{Referencia} & \textbf{Plataforma o enfoque} & \textbf{Etapas abordadas} & \textbf{Validación} & \textbf{Relación con la presente investigación} \\
-\hline
-\endhead
-
-\hline
-\endfoot
-
-MAI-SS Space Sextant &
-Producto comercial autocontenido &
-Óptica, adquisición, identificación estelar y cálculo de cuaterniones &
-Especificaciones de producto &
-Sirve como referencia de integración funcional; su arquitectura cerrada limita el estudio de las etapas internas. \\
-\hline
-
-Pedrotty et al. &
-Componentes COTS y algoritmos abiertos &
-Adquisición, centroides, identificación y estimación de actitud &
-Configuraciones de prueba con cámaras COTS &
-Demuestra la viabilidad de componentes accesibles, aunque utiliza cómputo de propósito general. \\
-\hline
-
-Samaan y Theil &
-Cámara comercial y computadora PC/104 &
-Control de cámara, procesamiento, identificación y estimación de actitud &
-Imágenes simuladas y cielo nocturno &
-Respalda una cadena funcional completa y la verificación progresiva de sus etapas. \\
-\hline
-
-STR para ESMO &
-FPGA y microcontrolador &
-Preprocesamiento en FPGA y funciones de mayor nivel en software &
-Simulación de extremo a extremo &
-Sustenta la descomposición modular, pero distribuye la cadena entre dos plataformas de procesamiento. \\
-\hline
-
-Marin y Bang &
-Arquitectura compatible con FPGA &
-Identificación \textit{lost-in-space} orientada a baja latencia &
-Diseño y simulación de alto rendimiento &
-Confirma la pertinencia de FPGA, con énfasis en velocidad antes que en accesibilidad y validación física progresiva. \\
-\hline
-
-Panousopoulos et al. &
-Co-diseño en SoC FPGA &
-Preprocesamiento, umbralización, agrupamiento y centroides &
-Evaluación de rendimiento y precisión &
-Aporta criterios para paralelismo, representación numérica y evaluación de módulos de procesamiento. \\
-\hline
-
-Carmeli y Ben-Moshe &
-Identificación mediante inteligencia artificial &
-Reconocimiento \textit{lost-in-space} con mapas autoorganizados &
-Evaluación algorítmica &
-Representa una tendencia reciente, aunque sus requisitos de entrenamiento difieren del enfoque modular convencional. \\
-\hline
-
-Sengil y Stambouli &
-Simulador de estrellas &
-Generación y presentación de escenas de prueba &
-Pruebas digitales, híbridas y con cielo real &
-Sustenta el uso de una escena simulada físicamente para obtener condiciones conocidas y repetibles. \\
-\hline
-
-Presente investigación &
-Prototipo embebido modular basado en FPGA &
-Plantea integrar adquisición, procesamiento, identificación y estimación de actitud &
-Escena estelar simulada físicamente y referencia conocida &
-Combina accesibilidad, integración modular y verificación física progresiva dentro de un entorno controlado. \\
-\hline
-\end{longtable}
-}
-
-\subsection{Síntesis crítica y brecha identificada}
-
-Los trabajos revisados resuelven distintas partes del problema. Algunas propuestas integran la cadena completa mediante computadores de propósito general; otras utilizan FPGA para acelerar etapas concretas, como el preprocesamiento o el cálculo de centroides. También se encontraron estrategias de validación basadas en escenas estelares simuladas. El Cuadro~\ref{tab:comparacion_estado_arte} resume estas diferencias.
-
-Sin embargo, en las referencias analizadas no se encontró una propuesta que reúna, dentro del alcance académico planteado, una implementación embebida accesible, la integración modular desde la adquisición hasta la estimación de actitud y la posibilidad de comprobar físicamente cada etapa. Ese espacio define la brecha abordada por esta investigación, bajo las restricciones de memoria y procesamiento de una FPGA.
-
-%************************************
 \section{Definición del Problema}
+\label{sec:problema}
 
-El reto técnico consiste en llevar las etapas de adquisición de imagen, procesamiento, identificación estelar y estimación de actitud a una arquitectura embebida basada en FPGA. Además de operar como un sistema integrado, el prototipo debe permitir comprobar sus resultados frente a una referencia conocida y mantenerse dentro de los recursos disponibles en la plataforma.
+\textbf{¿Es técnicamente factible implementar íntegramente en lógica programable FPGA un sistema de determinación de actitud mediante identificación estelar?}
 
-En este contexto, la pregunta principal de investigación se formula de la siguiente manera:
-
-\begin{quote}
-¿Cómo diseñar e implementar un prototipo embebido de bajo costo basado en FPGA que, a partir de imágenes de una escena estelar simulada físicamente, integre las etapas de adquisición, procesamiento e identificación estelar para estimar la actitud, y permita validar dicha estimación frente a una referencia conocida en un entorno experimental controlado?
-\end{quote}
-
-La pregunta limita el trabajo a un prototipo experimental que pueda implementarse y verificarse en laboratorio. Por tanto, no se busca sustituir ni reproducir las condiciones de certificación de un sensor destinado a operación espacial.
+La frontera evaluada va desde la interfaz digital de la cámara, incluida su configuración, hasta la entrega interna de un cuaternión con estado de validez. El prototipo en Arty Z7-10 materializa esa cadena. La computadora presenta estímulos y registra evidencia. El PS del Zynq inicializa la plataforma y habilita el disparo y la comunicación de laboratorio. La identificación y la estimación se ejecutan en PL con datos procedentes de la captura y de memorias de referencia precompiladas.
 
 \subsection{Identificación y Análisis de Variables}
-\label{ssec:variables}
 
-Para evaluar el comportamiento del prototipo es necesario relacionar las condiciones de la prueba con la calidad y la eficiencia de la respuesta obtenida. Las variables se agrupan en independientes, intervinientes y de salida.
-
-La Figura~\ref{fig:modelo_funcional_star_tracker} muestra esta relación mediante un modelo de caja negra. En este punto solo se definen las entradas y salidas del prototipo, sin adelantar cómo se implementarán internamente sus módulos.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{figuras/modelo_funcional_star_tracker.png}
-    \caption{Modelo funcional de entradas y salidas del prototipo \textit{Star Tracker}.}
-    \label{fig:modelo_funcional_star_tracker}
-    {\footnotesize Fuente: Elaboración propia.}
-\end{figure}
-
-\begin{itemize}
-    \item \textbf{Variables independientes:} configuración de la escena estelar simulada, actitud de referencia asociada a la escena y parámetros configurables de adquisición y procesamiento de imagen.
-
-    \item \textbf{Variables intervinientes:} iluminación ambiental, alineamiento entre la cámara y la escena, distancia de observación, enfoque, ruido del sensor, distorsión óptica y características del dispositivo utilizado para representar la escena estelar.
-
-    \item \textbf{Variables de salida relacionadas con la calidad:} estabilidad y utilidad de la imagen capturada, cantidad de estrellas detectadas, error en la estimación de centroides, tasa de identificación estelar y error angular entre la actitud estimada y la actitud de referencia.
-
-    \item \textbf{Variables de salida relacionadas con la eficiencia:} tiempo de procesamiento, frecuencia de actualización y utilización de los recursos lógicos, de memoria y de procesamiento disponibles en la FPGA.
-\end{itemize}
-
-El costo no se considera una variable experimental directa, sino un criterio de eficiencia derivado de los recursos y componentes requeridos por el diseño.
+Los factores del ensayo son las rotaciones nominales $X$, $Y$ y $Z$ del patrón. Las respuestas por solicitud son la validez de actitud, la discrepancia angular cuando hay salida evaluable y los ciclos de procesamiento cuando están disponibles. La versión del bitstream fue un factor de comparación del piloto. Para la corrida confirmatoria se fijarán la versión, el patrón, la geometría y los ajustes del sensor. Cambios de iluminación, movimiento del soporte y variación de exposición pueden intervenir en los resultados y se registrarán como condiciones o incidencias. La unidad experimental es una petición de captura.
 
 \subsection{Definición de Requerimientos y Especificaciones}
 
-Los requerimientos establecen las funciones mínimas que debe cumplir el prototipo, mientras que las especificaciones preliminares expresan condiciones de compatibilidad y verificación sin predeterminar componentes concretos \cite{NASA_SEH_2016}.
-
-\subsubsection{Requerimientos funcionales}
-
-\begin{description}
-    \item[RF-01] El prototipo basado en FPGA debe adquirir imágenes mediante un sensor digital y controlar las señales necesarias para obtener datos válidos.
-
-    \item[RF-02] El sistema debe conservar la correspondencia espacial de los datos adquiridos y poner la imagen a disposición de las etapas posteriores de procesamiento.
-
-    \item[RF-03] El sistema debe proporcionar un mecanismo de verificación y diagnóstico que permita comprobar la estabilidad y utilidad de la imagen adquirida.
-
-    \item[RF-04] La arquitectura debe incorporar las etapas de preprocesamiento, detección de estrellas y cálculo de centroides necesarias para obtener las posiciones observadas en el plano de imagen.
-
-    \item[RF-05] El prototipo debe comparar la información observada con patrones o referencias estelares para identificar las estrellas presentes en la escena.
-
-    \item[RF-06] El sistema debe estimar la actitud a partir de las correspondencias estelares identificadas y entregar una salida que pueda compararse con una referencia conocida.
-
-    \item[RF-07] El prototipo debe permitir la medición de tiempos de procesamiento y utilización de recursos para evaluar su comportamiento y dimensionar la plataforma FPGA requerida.
-\end{description}
-
-\subsubsection{Especificaciones funcionales preliminares}
-
-\begin{description}
-    \item[EF-01] El prototipo debe ser compatible con un sensor digital de imagen que proporcione los datos y señales de sincronización necesarios para la adquisición.
-
-    \item[EF-02] La representación interna de la imagen debe conservar la correspondencia entre cada dato adquirido y su posición dentro del plano de imagen.
-
-    \item[EF-03] Las interfaces entre los módulos deben estar definidas de manera que permitan su verificación individual y su integración progresiva.
-
-    \item[EF-04] El sistema debe disponer de una interfaz de diagnóstico para extraer o visualizar información de adquisición, resultados intermedios y salidas funcionales.
-
-    \item[EF-05] La implementación debe permitir medir la utilización de recursos y el comportamiento temporal sobre la plataforma FPGA seleccionada.
-
-    \item[EF-06] La salida de actitud debe emplear una representación numérica definida y permitir su comparación con una referencia conocida.
-\end{description}
+El requisito expresa una función o condición observable. Una especificación precisa su alcance y sus interfaces. Un parámetro de diseño, como el umbral de luminancia, configura una realización técnica. Un KPI resume un resultado medible y un criterio de aceptación fija la regla de decisión previa a la prueba. La Sección~\ref{sec:requisitos} vincula estas categorías con los protocolos y la evidencia esperada.
 
 \section{Objetivos}
-
-
 \subsection{Objetivo general}
 
-Diseñar, implementar y validar funcionalmente un prototipo embebido de bajo costo basado en FPGA para la determinación de actitud mediante identificación estelar, integrando las etapas de adquisición, procesamiento, identificación y estimación de actitud en un entorno experimental controlado.
+Evaluar la factibilidad técnica de la implementación integral de un sistema de determinación de actitud mediante identificación estelar en lógica programable FPGA, a través de pruebas experimentales en un entorno controlado.
 
 \subsection{Objetivos específicos}
 
 \begin{enumerate}
-    \item Diseñar la arquitectura funcional del prototipo, definiendo las entradas, salidas, interfaces, formatos de datos y módulos requeridos desde la adquisición de imagen hasta la estimación de actitud.
-
-    \item Implementar y validar en FPGA el subsistema de adquisición de imagen, de modo que proporcione una imagen estable, íntegra y disponible para las etapas posteriores de procesamiento y verificación.
-
-    \item Desarrollar e integrar en la arquitectura embebida los procedimientos de preprocesamiento, detección de estrellas, cálculo de centroides, gestión de patrones o catálogo, identificación estelar y estimación de actitud, considerando las restricciones de memoria y procesamiento de la FPGA.
-
-    \item Validar físicamente el prototipo mediante escenas estelares simuladas con referencias conocidas, evaluando la adquisición de imagen, la identificación estelar, el error de actitud, el tiempo de procesamiento y la utilización de recursos de la FPGA.
+\item Establecer los requisitos técnicos, indicadores y criterios de evaluación para la cadena de determinación de actitud.
+\item Diseñar una arquitectura integral en lógica programable y definir los contratos de datos, señales y temporización entre sus etapas.
+\item Implementar y verificar en la Arty Z7-10 la cadena de adquisición, procesamiento de imagen, identificación y estimación de actitud.
+\item Configurar un banco de laboratorio que presente patrones conocidos, registre una referencia de orientación y conserve la evidencia de cada solicitud.
+\item Evaluar el desempeño funcional, temporal y numérico del prototipo mediante los requisitos y los protocolos establecidos para el entorno de prueba.
 \end{enumerate}
 
 \section{Justificación de la Investigación}
 
-La determinación de actitud es necesaria para orientar instrumentos, antenas, cámaras y cargas útiles en una plataforma espacial. Entre los sensores empleados para esta tarea, los \textit{star trackers} ofrecen estimaciones de alta precisión al utilizar las estrellas como referencias externas \cite{MarkleyCrassidis2014}. Estudiar su funcionamiento resulta relevante tanto por la precisión que alcanzan como por la variedad de áreas técnicas que intervienen en su desarrollo.
+La distribución de trabajo entre lógica y procesador afecta qué operaciones pueden ejecutarse de manera concurrente y qué datos deben transferirse o almacenarse. Examinar la cadena completa permite relacionar decisiones que en un acelerador parcial se analizan de manera aislada. Por ejemplo, las tolerancias del identificador repercuten en los candidatos, el tiempo de búsqueda y las entradas que recibe el estimador. La experiencia de \citet{PanousopoulosEtAl2024} y \citet{MarinBang2020} permite situar esos compromisos dentro de otras formulaciones del problema.
 
-Desde el punto de vista tecnológico, la FPGA permite trabajar con operaciones paralelas, temporización determinista e interfaces directas con sensores digitales. Estas características son útiles para adquirir y procesar imágenes, y ya han sido aprovechadas en distintas etapas de sistemas de seguimiento estelar \cite{MarinBang2020,PanousopoulosEtAl2024}. El proyecto permite estudiar hasta qué punto esta capacidad puede reunirse en un prototipo embebido con recursos limitados.
-
-El interés de construir el prototipo no está en competir con un \textit{star tracker} certificado para vuelo, sino en disponer de una plataforma donde sea posible observar, modificar y comprobar su principio de funcionamiento. Frente a una solución comercial cerrada, este acceso permite estudiar lo que ocurre desde la captura de la imagen hasta la salida de actitud. Una escena estelar controlada también hace posible repetir las pruebas sin depender exclusivamente del horario nocturno, el clima o la contaminación lumínica \cite{SengilStambouli2021,SamaanTheil2011}.
-
-En el ámbito académico, el desarrollo relaciona sistemas embebidos, diseño digital, procesamiento de imágenes, visión computacional y determinación de actitud sobre un mismo sistema físico. El prototipo y la documentación generada pueden servir como base para trabajos posteriores que mejoren los algoritmos, optimicen el uso de recursos o incorporen sensores complementarios.
-
-
+En el plano científico, el banco permite variar la orientación nominal de forma controlada y observar los efectos sobre tres respuestas distintas. La evidencia por solicitud permite estudiar tanto las salidas aceptadas como las causas de rechazo. En el plano tecnológico y académico, el prototipo y las pruebas instrumentadas permiten seguir una función desde su requisito hasta el circuito implementado y el registro de laboratorio. El nivel objetivo es TRL~4 para el elemento definido en la metodología \citep{ECSSHB11}. La comparación de costo, potencia o velocidad frente a otras plataformas requeriría diseños equivalentes y condiciones de medición comunes.
 
 \section{Organización del presente documento}
 
-Aquí se indica qué se tratará en cada uno de los capítulos del trabajo (un párrafo breve por capítulo).
+El capítulo 2 desarrolla los fundamentos de la formación de imagen, la identificación, la actitud y la implementación digital. El capítulo 3 describe la adaptación de ECSS, la arquitectura, el banco y los criterios de evaluación. El capítulo 4 presenta la evidencia de verificación y los resultados piloto con sus límites. El capítulo 5 se reserva para las conclusiones y los trabajos futuros.

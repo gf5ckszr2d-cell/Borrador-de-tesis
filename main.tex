@@ -11,7 +11,6 @@
 \usepackage{subfig}
 \usepackage[chapter]{algorithm}
 \floatname{algorithm}{Algoritmo}
-\usepackage[printonlyused]{acronym}
 \usepackage[spanish]{babel}
 \usepackage{setspace}
 \usepackage{acronym}
@@ -29,11 +28,14 @@
 \usepackage{array}
 \usepackage{ragged2e}
 
+\usepackage[round,authoryear]{natbib}
+
 \newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 
 
 
 
+\input{recursos_contenido}
 \hyphenation{di-fe-ren-tes}
 
 \setpapersize{A4}
@@ -48,15 +50,16 @@
 {2cm}      % espacio entre el texto y el pie de página
  
 
-\title{Diseño e Implementación de un Prototipo de Sistema Embebido de Bajo Costo en FPGA para la Determinación de Actitud Mediante Identificación Estelar con Validación Funcional en un Entorno Experimental Controlado}
+\title{Evaluación experimental de la factibilidad técnica de la implementación integral de un Star Tracker en lógica programable FPGA}
 \author{
 Autor(a): Alexander Antony  Bolivar Huachaca\\[2cm]
 {\small Mag. Angela Michelle Rendón Garcia}
 }
-\date{Arequipa, junio de 2026}
+\date{Arequipa, noviembre de 2026}
 
 
 \begin{document}
+\spanishplainpercent
 \maketitle
 \cleardoublepage
 \pagestyle{plain}
@@ -80,6 +83,7 @@ Autor(a): Alexander Antony  Bolivar Huachaca\\[2cm]
 \listof{algorithm}{Algoritmos} %Algoritmos utilizados
 \cleardoublepage
 
+
 \setlength{\parskip}{0.25cm}
 \input{abstract}
 \addcontentsline{toc}{chapter}{Abstract}
@@ -94,7 +98,9 @@ Autor(a): Alexander Antony  Bolivar Huachaca\\[2cm]
 \input{cap_3.tex}
 \input{cap_4.tex}
 \input{cap_5.tex}
-\input{cap_6.tex}
+% Capítulo 5 reservado para conclusiones.
+\input{Nomenclatura.tex}
+\cleardoublepage
 
 \bibliographystyle{apalike}
 %\bibliographystyle{alpha}
@@ -102,6 +108,6 @@ Autor(a): Alexander Antony  Bolivar Huachaca\\[2cm]
 
 \bibliography{bibliografia.bib}
 
-\input{Nomenclatura.tex}
 \end{spacing}
 \end{document}
+

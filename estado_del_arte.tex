@@ -1,0 +1,43 @@
+\section{Estado del arte}
+\label{sec:estado_arte}
+\subsection{Soluciones comerciales de referencia}
+
+El MAI-SS Space Sextant sirve como referencia de integración funcional. Su ficha describe identificación autónoma, salida de cuaterniones e interfaces de comunicación. La documentación comercial permite caracterizar las prestaciones declaradas, pero deja indeterminada la asignación interna de las operaciones \citep{MAISS2017}. Ese nivel de detalle es suficiente para seleccionar un equipo como unidad funcional y limitado para estudiar el efecto de cada etapa de procesamiento.
+
+\subsection{Propuestas académicas y de bajo costo}
+
+\citet{SamaanTheil2011} integraron una cámara y una computadora PC/104 para SHEFEX, y contrastaron su procesamiento con imágenes simuladas y observaciones nocturnas. \citet{PedrottyEtAl2020} demostraron su algoritmo abierto sobre varias computadoras de placa única y cámaras comerciales. La ejecución en software facilita adaptar la cadena a combinaciones de equipos y examinar alternativas de algoritmo. Estas experiencias muestran que el uso de componentes comerciales admite particiones con prioridades diferentes, por ejemplo, portabilidad, autonomía y acceso al código.
+
+\subsection{Arquitecturas basadas en FPGA y co-diseño hardware/software}
+
+\citet[seccs. 4.2 y 5]{MarinBang2020} implementaron detección, formación de características y búsqueda de patrones en FPGA, con estímulos de un conjunto de imágenes y control desde Python en Pynq-Z1. El cálculo adicional de actitud se plantea como ampliación del hardware o tarea de un procesador. La tasa indicada para identificación tiene una frontera diferente a la tasa de entrega de cuaterniones desde cámara física. \citet{PanousopoulosEtAl2024} enfocaron la aceleración en la cadena de imagen sobre un SoC FPGA, con evaluación de representaciones numéricas y variantes de paralelismo. La partición mantiene el software como entorno para las operaciones superiores y concentra los recursos de lógica en las etapas con alta carga de píxeles.
+
+\citet{CarmeliBenMoshe2023} documentan un camino basado en descriptores y una red de mapas autoorganizados para identificar estrellas. Su tabla de tiempos atribuye al procesador HPS la corrección de no uniformidad indicada como NUC y reporta por separado lectura, agrupamiento y reconocimiento. Los tiempos de reconocimiento y memoria del algoritmo corresponden a su implementación y a su conjunto de patrones. Su frontera de salidas de línea de visión es distinta a la del cuaternión usado en este trabajo.
+
+\subsection{Validación mediante simulación de escenas estelares}
+
+Las pruebas con imágenes inyectadas aíslan la aritmética y facilitan un cotejo exacto. Una escena mostrada ante la cámara incorpora óptica, exposición, sincronización, cuantización y geometría del montaje. La observación del cielo nocturno incorpora fuentes astronómicas y condiciones ambientales con menor control sobre la repetibilidad. Estas modalidades atienden preguntas diferentes sobre el sensor \citep{SengilStambouli2021,SamaanTheil2011}.
+
+\begin{table}[htbp]\centering\small
+\caption{Partición de la cadena en trabajos representativos}
+\label{tab:comparacion_estado_arte}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{.19\linewidth}YYYYY@{}}
+\toprule
+Referencia & Adquisición & Preprocesa\-miento & Detección y centroide & Identificación & Actitud \\
+\midrule
+MAI-SS & HW sensor & ND & ND & ND & ND. Cuaternión declarado \\
+Samaan y Theil & HW sensor y SW & SW & SW & SW & SW \\
+Pedrotty et al. & HW sensor y SW & SW & SW & SW & SW \\
+Marin y Bang & Imágenes de ensayo, SW de apoyo & HW FPGA & HW FPGA & HW FPGA & Bloque adicional propuesto \\
+Panousopoulos et al. & HW sensor y SoC & HW/SW según variante & HW/SW según variante & SW en cadena de referencia & Alcance del acelerador centrado en imagen \\
+Carmeli y Ben-Moshe & HW sensor & HW y HPS & HW & Red SOM en la arquitectura & Salidas de línea de visión evaluadas \\
+Prototipo G5 & HW sensor y PL & PL & PL & PL & PL \\
+\bottomrule
+\end{tabularx}
+\par\smallskip{\footnotesize HW = hardware. SW = software. ND = asignación interna sin detalle en la fuente.}
+\end{table}
+
+\subsection{Síntesis crítica y brecha identificada}
+
+El Cuadro~\ref{tab:comparacion_estado_arte} muestra que conviene comparar etapas, fronteras de medición y tipo de evidencia antes de comparar cifras. La literatura documenta implementaciones en FPGA y alternativas híbridas. Este estudio examina una realización específica que cierra el procesamiento en PL y la somete a imágenes físicas bajo un protocolo reproducible. La contribución reside en documentar qué recursos, tiempos y limitaciones presenta esa integración, con una referencia de banco explícita.

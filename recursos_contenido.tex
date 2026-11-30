@@ -1,0 +1,17 @@
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\setlength{\emergencystretch}{2em}
+\newcommand{\seccionconcabecera}[2]{%
+  \let\marcaseccionactual\sectionmark
+  \renewcommand{\sectionmark}[1]{\marcaseccionactual{#1}}%
+  \section{#2}%
+  \let\sectionmark\marcaseccionactual
+}
+\newcommand{\figurapendiente}[4]{%
+  \begin{figure}[htbp]\centering
+  \fbox{\begin{minipage}[c][4cm][c]{.86\linewidth}
+  \RaggedRight\small\textbf{Figura pendiente.} #3\par\smallskip
+  \textit{Procedencia.} #4
+  \end{minipage}}
+  \caption{#2}\label{#1}
+  \end{figure}}
+

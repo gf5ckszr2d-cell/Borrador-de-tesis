@@ -1,143 +1,95 @@
 \chapter{Marco teórico}
+\label{cap:teoria}
 
-\section{Sistemas de Determinación y Control de Actitud (ADCS)\label{sec:ADCS}}
+\section{Sistemas de Determinación y Control de Actitud (ADCS)}
+\label{sec:ADCS}
+La determinación de actitud estima cómo se orienta un cuerpo respecto a otro marco. El control utiliza esa estimación, la referencia de apuntamiento y un modelo dinámico para ordenar actuadores. El rastreador aporta una observación de orientación al ADCS. En un sistema espacial, sus salidas pueden combinarse con propagación inercial y otras mediciones para cubrir intervalos de poca visibilidad o de rápido movimiento \citep{MarkleyCrassidis2014}.
 
-Los sistemas de determinación y control de actitud, conocidos como ADCS (\textit{Attitude Determination and Control System}), constituyen uno de los subsistemas más importantes en plataformas espaciales, debido a que permiten conocer y controlar la orientación de un satélite respecto a un sistema de referencia. Esta capacidad resulta fundamental para el correcto apuntamiento de antenas, cámaras, paneles solares y cargas útiles científicas.
+\subsection{Marcos, rotaciones y cuaterniones}
+Se utiliza la convención $\mathbf v_R=\mathbf R_{RC}\mathbf v_C$, con $C$ como marco de cámara y $R$ como marco de referencia. Una rotación cumple $\mathbf R^\top\mathbf R=\mathbf I$ y $\det\mathbf R=1$. Un cuaternión unitario $\mathbf q=(w,\mathbf s)$ representa la misma rotación mediante
+\begin{equation}
+\mathbf R=(w^2-\mathbf s^\top\mathbf s)\mathbf I+
+2\mathbf s\mathbf s^\top+2w[\mathbf s]_\times ,
+\label{eq:rotacionq}
+\end{equation}
+donde $[\mathbf s]_\times\mathbf v=\mathbf s\times\mathbf v$. Los cuaterniones $\mathbf q$ y $-\mathbf q$ representan la misma orientación. Los giros de Euler sirven para identificar cada escena, siempre que se fijen el orden y los ejes. La comparación de actitudes se realiza mediante una rotación relativa \citep{MarkleyCrassidis2014}.
 
-La determinación de actitud puede realizarse mediante distintos sensores, entre ellos giróscopos, magnetómetros, sensores solares y rastreadores estelares. Cada uno presenta ventajas y limitaciones en términos de precisión, costo, complejidad y consumo energético. Dentro de estos dispositivos, los \textit{star trackers} destacan por ofrecer referencias absolutas de orientación con una precisión significativamente superior a otros sensores utilizados en plataformas pequeñas y misiones de bajo costo \cite{MarinBang2020}.
-
-En aplicaciones aeroespaciales modernas, especialmente en satélites pequeños como CubeSats, existe un creciente interés en desarrollar sistemas ADCS de bajo costo utilizando componentes comerciales (\textit{Commercial Off-The-Shelf}, COTS), debido a la reducción de presupuesto y tamaño disponible en estas plataformas \cite{MarinBang2020}.
+\figurapendiente{fig:marcos}{Marcos de referencia y convención de rotación}{Mostrar los ejes de cámara, monitor y patrón, el eje óptico y la transformación cámara a referencia. Incluir el sentido de giro de los tres ejes para interpretar el cuaternión.}{Elaboración propia a partir de la convención del generador G5.}
 
 \section{Star Tracker}
+Un rastreador estelar obtiene una imagen, localiza fuentes con respuesta puntual, asocia las observaciones con direcciones conocidas y estima una rotación. Un modo sin actitud inicial (\textit{lost-in-space}) debe resolver las asociaciones a partir de la escena y del catálogo. En seguimiento puede limitar la búsqueda usando la estimación previa. El número de fuentes, su separación y el error de centroide limitan qué rotaciones son observables. Una sola dirección fija dos grados de libertad y permite un giro indeterminado sobre esa misma línea \citep{MarkleyCrassidis2014,MortariEtAl2004}.
 
-Un \textit{star tracker} es un sensor óptico utilizado para determinar la orientación de una nave espacial mediante la observación de estrellas. Su funcionamiento se basa en capturar imágenes del cielo, detectar patrones estelares y compararlos con una base de datos previamente almacenada para estimar la actitud de la plataforma.
-
-Los rastreadores estelares son considerados los sensores más precisos dentro de un sistema ADCS, alcanzando errores del orden de segundos de arco. Sin embargo, tradicionalmente presentan limitaciones relacionadas con bajas tasas de actualización, tiempos de exposición elevados, alto costo comercial y arquitecturas propietarias tipo “caja negra” \cite{MarinBang2020}.
-
-Además, durante maniobras rápidas del satélite pueden producirse desenfoques por movimiento (\textit{motion blur}), afectando la detección de estrellas y reduciendo temporalmente la capacidad de determinación de actitud \cite{MarinBang2020}.
-
-Por ello, diferentes investigaciones recientes buscan desarrollar soluciones más compactas, económicas y rápidas utilizando sensores CMOS modernos y plataformas reconfigurables como FPGA.
+La abertura, la lente, la exposición y la sensibilidad del sensor determinan qué fuentes producen una señal útil. Una imagen de pantalla permite repetir posiciones nominales, pero sus niveles de luz y el tamaño aparente de las fuentes dependen del panel y del montaje. Por ello la prueba de laboratorio caracteriza el procesamiento y el camino óptico del banco para condiciones definidas \citep{MarinBang2020,SengilStambouli2021}.
 
 \section{FPGA en Sistemas Embebidos Aeroespaciales}
 
-Las FPGA (\textit{Field Programmable Gate Arrays}) son dispositivos lógicos reconfigurables capaces de implementar arquitecturas digitales altamente paralelas. Su utilización en aplicaciones aeroespaciales ha incrementado considerablemente debido a ventajas como procesamiento paralelo, baja latencia, flexibilidad de diseño, capacidad de procesamiento en tiempo real e integración de múltiples módulos hardware.
+\subsection{Recursos digitales y partición del SoC}
+Las LUT implementan funciones lógicas y pueden configurarse como memorias pequeñas en recursos compatibles. Los FF conservan estados entre flancos de reloj. La BRAM almacena cuadros, listas o tablas con interfaces síncronas. Los bloques DSP aportan estructuras de multiplicación y acumulación que pueden reducir la lógica distribuida utilizada por operaciones vectoriales \citep{AMDUG474,AMDUG479}. Un Zynq-7000 integra un PS basado en Cortex-A9 y una PL reconfigurable. El PS ejecuta instrucciones y dispone de periféricos. La PL implementa circuitos concurrentes, registros y memorias. La presencia de ambos bloques permite definir explícitamente qué funciones ejecuta cada uno \citep{AMDUG585}.
 
-A diferencia de los microprocesadores tradicionales, una FPGA permite ejecutar múltiples operaciones simultáneamente, característica especialmente útil en procesamiento de imágenes y visión artificial.
+\subsection{Latencia, rendimiento y punto fijo}
+Un \textit{pipeline} segmenta una operación en etapas registradas. Una vez lleno, su intervalo de iniciación determina con qué frecuencia admite entradas nuevas. El tiempo entre entrada y salida de una muestra es su latencia. Si una etapa contiene un bucle de búsqueda dependiente de los datos, el tiempo puede variar aun con reloj y RTL idénticos. El cierre temporal comprueba el período de reloj para los caminos restringidos. No determina por sí solo cuántos ciclos necesita un algoritmo ni la tasa óptica de actualización \citep{AMD_UG906_2025,PanousopoulosEtAl2024}.
 
-En sistemas de rastreo estelar, las FPGA permiten implementar adquisición de imágenes, filtrado, detección de centroides, comparación de patrones y algoritmos de identificación estelar dentro del mismo dispositivo.
-
-Marin y Bang proponen una arquitectura basada en FPGA capaz de realizar determinación de actitud mediante identificación estelar con tasas de actualización de hasta 50 Hz, demostrando la viabilidad de este tipo de sistemas en aplicaciones espaciales modernas \cite{MarinBang2020}.
-
-Asimismo, la arquitectura propuesta utiliza interfaces AXI4-Stream y módulos de procesamiento en \textit{pipeline}, aprovechando el paralelismo inherente de las FPGA para reducir retardos y mejorar el rendimiento del sistema \cite{MarinBang2020}.
+En un formato de punto fijo con $F$ bits fraccionales, el entero codificado $k$ representa $k2^{-F}$. Redondear al entero más cercano introduce un error máximo local de $2^{-F-1}$ en ausencia de desborde. Una multiplicación inicialmente suma los bits fraccionales de sus operandos. El diseñador debe decidir dónde ampliar, redondear, saturar o recortar. En conversiones y productos encadenados interesa comparar el resultado con un modelo numérico de mayor precisión bajo la misma entrada \citep{PanousopoulosEtAl2024}.
 
 \section{Sensores CMOS para Captura de Imágenes}
-
-Los sensores CMOS (\textit{Complementary Metal-Oxide Semiconductor}) son ampliamente utilizados en sistemas de visión artificial debido a su bajo consumo energético, velocidad de lectura y facilidad de integración.
-
-En aplicaciones de \textit{star tracker}, estos sensores permiten capturar imágenes del cielo para posteriormente identificar estrellas visibles dentro del campo de visión.
-
-Uno de los sensores más utilizados en proyectos académicos y sistemas embebidos de bajo costo es el OV7670, debido a su disponibilidad comercial, bajo costo, compatibilidad con FPGA, salida digital paralela y configuración mediante protocolo SCCB/I2C.
-
-El sensor OV7670 transmite información de video utilizando señales:
-\begin{itemize}
-    \item PCLK (\textit{Pixel Clock})
-    \item VSYNC
-    \item HREF
-    \item D[7:0]
-\end{itemize}
-
-La señal VSYNC indica el inicio de un nuevo frame, HREF define líneas válidas y PCLK sincroniza la lectura de cada byte de información de imagen. Además, el sensor puede configurarse en formatos como RGB565 mediante registros internos accesibles por I2C.
-
-Estas características lo convierten en una alternativa adecuada para prototipos experimentales orientados a procesamiento digital de imágenes sobre FPGA.
+Cada píxel integra fotocarga durante una exposición y su lectura se expresa mediante un código digital. La ganancia, la saturación, el ruido y el nivel de fondo condicionan la separación entre fuentes puntuales y fondo. En la OV7670, el bus paralelo DVP usa PCLK, HREF y VSYNC para delimitar bytes, líneas y cuadros. XCLK es la referencia suministrada a la cámara. El escalado, la temporización y el orden de bytes dependen del conjunto de registros configurado \citep{OmniVisionOV7670_2005}.
 
 \section{Protocolo I2C/SCCB}
-
-El protocolo I2C (\textit{Inter-Integrated Circuit}) es un sistema de comunicación serial síncrono ampliamente utilizado para la configuración de dispositivos electrónicos. En el caso del sensor OV7670, la configuración interna se realiza mediante SCCB (\textit{Serial Camera Control Bus}), protocolo derivado de I2C.
-
-La comunicación utiliza dos líneas principales:
-\begin{itemize}
-    \item SDA (\textit{Serial Data})
-    \item SCL (\textit{Serial Clock})
-\end{itemize}
-
-Mediante este protocolo es posible modificar registros internos relacionados con:
-\begin{itemize}
-    \item resolución
-    \item formato de color
-    \item exposición
-    \item ganancia
-    \item sincronización de video
-\end{itemize}
-
-Dentro del desarrollo del sistema embebido, el módulo maestro I2C implementado en FPGA constituye un componente fundamental para inicializar correctamente el sensor de imagen.
+SCCB es la interfaz serie de configuración de la OV7670. Comparte con I2C el uso de una línea de datos y otra de reloj. Una escritura selecciona el dispositivo, la dirección de registro y el valor, con condiciones de comienzo y fin. El tratamiento del noveno bit y el protocolo de lectura se deben contrastar con la guía del sensor. Verificar los estados de la transacción y configurar una ROM de registros consistente son dos problemas relacionados y verificables por separado \citep{OmniVisionOV7670_2005}.
 
 \section{Procesamiento Digital de Imágenes}
+\subsection{Muestreo de luminancia y almacenamiento}
+YUV 4:2:2 representa dos píxeles por cuatro bytes. Separar las muestras Y produce una imagen de un byte por píxel. Para ancho $W$ y alto $H$, el cuadro ocupa $WH$ bytes y una disposición por filas usa $a(u,v)=vW+u$, con $0\le u<W$ y $0\le v<H$. Una BRAM de doble puerto puede desacoplar la escritura con el reloj del sensor de la lectura de procesamiento. La disponibilidad y la propiedad del cuadro requieren señales explícitas de sincronización.
 
-El procesamiento digital de imágenes corresponde al conjunto de técnicas utilizadas para extraer información relevante a partir de imágenes digitales.
+\subsection{Proyección y calibración}
+Según el modelo de cámara central, y omitiendo distorsión para expresar el caso básico, un punto $(X_C,Y_C,Z_C)$, $Z_C>0$, se proyecta como
+\begin{equation}
+u=f_x X_C/Z_C+c_x,\qquad v=f_y Y_C/Z_C+c_y .
+\label{eq:proyeccion}
+\end{equation}
+$f_x,f_y$ son las focales en píxeles y $(c_x,c_y)$ es el punto principal. La expresión se invierte hasta un factor de escala. El rayo unitario se obtiene normalizando $[(u-c_x)/f_x,(v-c_y)/f_y,1]^\top$ con la convención de ejes elegida. La calibración estima intrínsecos y, cuando corresponde, distorsión. La relación física cámara a pantalla requiere además parámetros extrínsecos \citep{Zhang1998}.
 
-En sistemas \textit{star tracker}, el procesamiento de imágenes incluye etapas como:
-\begin{itemize}
-    \item adquisición de imagen
-    \item filtrado
-    \item detección de estrellas
-    \item cálculo de centroides
-    \item identificación de patrones estelares
-\end{itemize}
-
-La detección de centroides permite estimar con precisión subpíxel la posición de cada estrella detectada dentro del sensor. Marin y Bang mencionan que el desenfoque controlado de las estrellas sobre múltiples píxeles permite mejorar la precisión del cálculo del centroide y aumentar la exactitud global del sistema \cite{MarinBang2020}.
-
-Asimismo, el procesamiento en \textit{pipeline} sobre FPGA permite ejecutar estas operaciones en tiempo real mediante estructuras paralelas de hardware \cite{MarinBang2020}.
+\subsection{Segmentación y centroide}
+La umbralización conserva los píxeles que satisfacen una condición de intensidad. Con conectividad de ocho vecinos, dos píxeles que se tocan por un vértice pueden pertenecer a la misma región. Para un componente $\mathcal C$ se estima la posición subpíxel con momentos espaciales \citep{MarinBang2020,PanousopoulosEtAl2024}:
+\begin{equation}
+\bar u=\frac{\sum_{(u,v)\in\mathcal C} u\,w(u,v)}{\sum_{\mathcal C}w(u,v)},
+\qquad
+\bar v=\frac{\sum_{(u,v)\in\mathcal C} v\,w(u,v)}{\sum_{\mathcal C}w(u,v)} .
+\label{eq:centroide}
+\end{equation}
+El peso $w$ es la contribución luminosa definida por el algoritmo. Un denominador no nulo es condición de cálculo. La saturación y una región recortada por el borde pueden sesgar los momentos. También puede haber falsos positivos, fuentes fusionadas o fuentes ausentes. Por ello un conteo de centroides no establece por sí mismo la calidad de las asociaciones.
 
 \section{Identificación Estelar}
+\subsection{Direcciones y restricciones geométricas}
+Un catálogo representa direcciones con un marco y, si son estelares reales, una época de referencia. En coordenadas ecuatoriales, la ascensión recta $\alpha$ y declinación $\delta$ definen la dirección $(\cos\delta\cos\alpha,\cos\delta\sin\alpha,\sin\delta)^\top$. Hipparcos es un ejemplo de catálogo astronómico \citep{ESA1997}. En laboratorio un catálogo sintético puede asociar identificadores a fuentes reproducibles. Para vectores unitarios $\mathbf a,\mathbf b$, la distancia de cuerda satisface
+\begin{equation}
+d^2=\|\mathbf a-\mathbf b\|^2=2-2\cos\theta ,
+\label{eq:cuerda}
+\end{equation}
+donde $\theta$ es su separación. Esta invariante a la rotación permite consultar pares candidatos y compararlos mediante tolerancias. La consistencia entre varias parejas reduce las ambigüedades de una sola distancia \citep{MortariEtAl2004}.
 
-La identificación estelar consiste en reconocer patrones de estrellas observadas y asociarlos con una base de datos astronómica previamente almacenada.
-
-Existen diversos algoritmos de identificación estelar, entre ellos:
-\begin{itemize}
-    \item algoritmo triangular
-    \item algoritmo grid
-    \item algoritmo pyramid
-\end{itemize}
-
-Cada técnica busca comparar relaciones geométricas entre estrellas detectadas para determinar la orientación del sensor.
-
-El algoritmo Pyramid destaca por requerir únicamente cuatro estrellas para determinar actitud, aunque presenta mayor complejidad computacional \cite{MarinBang2020}.
-
-Por otro lado, los enfoques basados en descriptores de características (\textit{feature descriptors}) permiten construir vectores geométricos invariantes a rotación, facilitando la comparación eficiente dentro de FPGA \cite{MarinBang2020}.
+\subsection{Estimación de actitud y discrepancia angular}
+TRIAD forma una base para cada marco usando dos direcciones unitarias no colineales. Si en un marco se observan $\mathbf a_1,\mathbf a_2$, entonces $\mathbf t_1=\mathbf a_1$, $\mathbf t_2=(\mathbf a_1\times\mathbf a_2)/\|\mathbf a_1\times\mathbf a_2\|$ y $\mathbf t_3=\mathbf t_1\times\mathbf t_2$. Para bases $\mathbf T_C$ y $\mathbf T_R$ constituidas por esas columnas,
+\begin{equation}
+\mathbf R_{RC}=\mathbf T_R\mathbf T_C^\top .
+\label{eq:triad}
+\end{equation}
+Cuando las direcciones pierden separación, la normalización amplifica perturbaciones. El algoritmo básico usa dos pares. El residuo de otras correspondencias puede servir como comprobación de consistencia \citep{ShusterOh1981}. Para cuaterniones unitarios expresados en el mismo marco,
+\begin{equation}
+e=2\arccos\!\left(\min(1,|\widehat{\mathbf q}^{\top}\mathbf q_{\rm ref}|)\right) .
+\label{eq:error}
+\end{equation}
+Se obtiene $e$ en radianes. El valor absoluto elimina la ambigüedad de signo y el acotamiento protege el cálculo de pequeños errores de redondeo \citep{MarkleyCrassidis2014}.
 
 \section{Sistemas Embebidos de Bajo Costo}
-
-Los sistemas embebidos de bajo costo representan una alternativa importante para democratizar tecnologías aeroespaciales dentro de entornos académicos y proyectos experimentales.
-
-El uso de sensores CMOS económicos, FPGA comerciales, componentes COTS y arquitecturas reconfigurables permite desarrollar prototipos funcionales sin depender de hardware espacial altamente costoso.
-
-Según investigaciones recientes, los \textit{star trackers} comerciales pueden superar decenas de miles de dólares, lo cual limita su acceso en universidades y proyectos de investigación pequeños \cite{MarinBang2020}.
-
-En este contexto, el desarrollo de un sistema embebido de bajo costo basado en FPGA orientado a determinación de actitud representa una propuesta relevante para aplicaciones académicas y experimentales.
+Los componentes COTS permiten evaluar arquitecturas con herramientas y equipos de laboratorio disponibles. Una selección técnica considera capacidad de memoria, reloj, interfaces, sensibilidad y acceso a evidencia. Un análisis económico requeriría costos de integración, repetición del ensayo y cualificación. En este trabajo la disponibilidad de componentes facilita construir el banco, mientras que la evaluación se dirige al desempeño técnico en el dominio especificado \citep{PedrottyEtAl2020}.
 
 \section{Validación Funcional en Entornos Controlados}
+\subsection{Factibilidad, verificación y madurez}
+La factibilidad técnica se evalúa contrastando requisitos críticos con los resultados de una realización definida. ECSS distingue métodos de verificación como prueba, análisis, inspección y revisión del diseño. El valor probatorio depende de la relación entre el método, la condición de operación y el requisito \citep{ECSSE02}. TRL describe la madurez de un elemento en un entorno definido. El TRL~4 corresponde a la verificación funcional de un componente o montaje de laboratorio. La verificación de funciones básicas para madurez y las metas de aceptación adoptadas para la tesis son juicios documentados con criterios propios \citep{ECSSAS11,ECSSHB11}.
 
-La validación funcional consiste en comprobar el comportamiento del sistema bajo condiciones experimentales controladas antes de una implementación real.
-
-En proyectos académicos relacionados con \textit{star trackers}, resulta común utilizar simulaciones de cielo artificial mediante:
-\begin{itemize}
-    \item LEDs
-    \item pantallas
-    \item imágenes astronómicas
-    \item domos experimentales
-\end{itemize}
-
-Esto permite evaluar:
-\begin{itemize}
-    \item detección de estrellas
-    \item captura de imágenes
-    \item estabilidad del sistema
-    \item funcionamiento de algoritmos
-    \item tiempos de procesamiento
-\end{itemize}
-
-La validación funcional en laboratorio constituye una etapa importante para comprobar la viabilidad del sistema embebido antes de considerar aplicaciones espaciales reales.
+\subsection{Medición, variación e incertidumbre}
+Una discrepancia observada puede incluir contribuciones del prototipo y del sistema de referencia. Para interpretar el error conviene declarar la geometría, el estado de calibración, las condiciones de exposición y la población de entradas. La repetibilidad bajo una escena fija describe una dimensión distinta de la dispersión entre poses. En proporciones, el intervalo y su interpretación dependen del diseño y de la dependencia entre observaciones \citep{JCGM100_2008,NIST_Proporciones}.
 
 \section{Relación con el Desarrollo de la Investigación}
-
-Como se indica en la Sección \ref{sec:ADCS}, los sistemas de determinación de actitud representan un componente crítico dentro de plataformas espaciales modernas. En este contexto, la presente investigación propone el desarrollo de un prototipo de sistema embebido de bajo costo basado en FPGA para la determinación de actitud mediante identificación estelar, integrando captura de imágenes, procesamiento digital e identificación de patrones estelares dentro de un entorno experimental controlado.
+Estos fundamentos permiten enlazar el formato de imagen con el almacenamiento, los centroides con la geometría de identificación y el cuaternión con la referencia de banco. Los capítulos siguientes vinculan cada transformación con sus interfaces, pruebas y métricas.
