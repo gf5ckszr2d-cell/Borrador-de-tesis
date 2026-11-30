@@ -12,19 +12,18 @@ Se utiliza la convención $\mathbf v_R=\mathbf R_{RC}\mathbf v_C$, con $C$ como 
 2\mathbf s\mathbf s^\top+2w[\mathbf s]_\times ,
 \label{eq:rotacionq}
 \end{equation}
-donde $[\mathbf s]_\times\mathbf v=\mathbf s\times\mathbf v$. Los cuaterniones $\mathbf q$ y $-\mathbf q$ representan la misma orientación. Los giros de Euler sirven para identificar cada escena, siempre que se fijen el orden y los ejes. La comparación de actitudes se realiza mediante una rotación relativa \citep{MarkleyCrassidis2014}.
+donde $[\mathbf s]_\times\mathbf v=\mathbf s\times\mathbf v$. Los cuaterniones $\mathbf q$ y $-\mathbf q$ representan la misma orientación. Los ángulos de Euler describen una orientación mediante giros sucesivos cuyo significado depende del orden y de los ejes elegidos. La comparación de actitudes se realiza mediante una rotación relativa \citep{MarkleyCrassidis2014}.
 
-\figurapendiente{fig:marcos}{Marcos de referencia y convención de rotación}{Mostrar los ejes de cámara, monitor y patrón, el eje óptico y la transformación cámara a referencia. Incluir el sentido de giro de los tres ejes para interpretar el cuaternión.}{Elaboración propia a partir de la convención del generador G5.}
 
 \section{Star Tracker}
 Un rastreador estelar obtiene una imagen, localiza fuentes con respuesta puntual, asocia las observaciones con direcciones conocidas y estima una rotación. Un modo sin actitud inicial (\textit{lost-in-space}) debe resolver las asociaciones a partir de la escena y del catálogo. En seguimiento puede limitar la búsqueda usando la estimación previa. El número de fuentes, su separación y el error de centroide limitan qué rotaciones son observables. Una sola dirección fija dos grados de libertad y permite un giro indeterminado sobre esa misma línea \citep{MarkleyCrassidis2014,MortariEtAl2004}.
 
-La abertura, la lente, la exposición y la sensibilidad del sensor determinan qué fuentes producen una señal útil. Una imagen de pantalla permite repetir posiciones nominales, pero sus niveles de luz y el tamaño aparente de las fuentes dependen del panel y del montaje. Por ello la prueba de laboratorio caracteriza el procesamiento y el camino óptico del banco para condiciones definidas \citep{MarinBang2020,SengilStambouli2021}.
+La abertura, la exposición y la sensibilidad del sensor determinan qué fuentes producen una señal distinguible del fondo. La calidad de las posiciones medidas en la imagen condiciona las etapas de identificación y estimación de actitud \citep{MarinBang2020,Liebe2002}.
 
 \section{FPGA en Sistemas Embebidos Aeroespaciales}
 
 \subsection{Recursos digitales y partición del SoC}
-Las LUT implementan funciones lógicas y pueden configurarse como memorias pequeñas en recursos compatibles. Los FF conservan estados entre flancos de reloj. La BRAM almacena cuadros, listas o tablas con interfaces síncronas. Los bloques DSP aportan estructuras de multiplicación y acumulación que pueden reducir la lógica distribuida utilizada por operaciones vectoriales \citep{AMDUG474,AMDUG479}. Un Zynq-7000 integra un PS basado en Cortex-A9 y una PL reconfigurable. El PS ejecuta instrucciones y dispone de periféricos. La PL implementa circuitos concurrentes, registros y memorias. La presencia de ambos bloques permite definir explícitamente qué funciones ejecuta cada uno \citep{AMDUG585}.
+Las LUT implementan funciones lógicas y pueden configurarse como memorias pequeñas en recursos compatibles. Los FF conservan estados entre flancos de reloj. La BRAM almacena cuadros, listas o tablas con interfaces síncronas. Los bloques DSP aportan estructuras de multiplicación y acumulación que pueden reducir la lógica distribuida utilizada por operaciones vectoriales \citep{AMDUG474,AMDUG479}. En un sistema en chip con FPGA, un procesador ejecuta instrucciones y la lógica programable implementa circuitos concurrentes. Esta distinción permite identificar dónde se realiza cada operación \citep{AMDUG585}.
 
 \subsection{Latencia, rendimiento y punto fijo}
 Un \textit{pipeline} segmenta una operación en etapas registradas. Una vez lleno, su intervalo de iniciación determina con qué frecuencia admite entradas nuevas. El tiempo entre entrada y salida de una muestra es su latencia. Si una etapa contiene un bucle de búsqueda dependiente de los datos, el tiempo puede variar aun con reloj y RTL idénticos. El cierre temporal comprueba el período de reloj para los caminos restringidos. No determina por sí solo cuántos ciclos necesita un algoritmo ni la tasa óptica de actualización \citep{AMD_UG906_2025,PanousopoulosEtAl2024}.
@@ -32,14 +31,11 @@ Un \textit{pipeline} segmenta una operación en etapas registradas. Una vez llen
 En un formato de punto fijo con $F$ bits fraccionales, el entero codificado $k$ representa $k2^{-F}$. Redondear al entero más cercano introduce un error máximo local de $2^{-F-1}$ en ausencia de desborde. Una multiplicación inicialmente suma los bits fraccionales de sus operandos. El diseñador debe decidir dónde ampliar, redondear, saturar o recortar. En conversiones y productos encadenados interesa comparar el resultado con un modelo numérico de mayor precisión bajo la misma entrada \citep{PanousopoulosEtAl2024}.
 
 \section{Sensores CMOS para Captura de Imágenes}
-Cada píxel integra fotocarga durante una exposición y su lectura se expresa mediante un código digital. La ganancia, la saturación, el ruido y el nivel de fondo condicionan la separación entre fuentes puntuales y fondo. En la OV7670, el bus paralelo DVP usa PCLK, HREF y VSYNC para delimitar bytes, líneas y cuadros. XCLK es la referencia suministrada a la cámara. El escalado, la temporización y el orden de bytes dependen del conjunto de registros configurado \citep{OmniVisionOV7670_2005}.
-
-\section{Protocolo I2C/SCCB}
-SCCB es la interfaz serie de configuración de la OV7670. Comparte con I2C el uso de una línea de datos y otra de reloj. Una escritura selecciona el dispositivo, la dirección de registro y el valor, con condiciones de comienzo y fin. El tratamiento del noveno bit y el protocolo de lectura se deben contrastar con la guía del sensor. Verificar los estados de la transacción y configurar una ROM de registros consistente son dos problemas relacionados y verificables por separado \citep{OmniVisionOV7670_2005}.
+Cada píxel integra fotocarga durante una exposición. El sensor convierte esa señal en un valor digital. La ganancia, la saturación, el ruido y el nivel de fondo condicionan qué fuentes pueden distinguirse. Una interfaz digital de imagen entrega los datos y las señales de sincronización que permiten reconstruir las filas y los cuadros \citep{OmniVisionOV7670_2005}.
 
 \section{Procesamiento Digital de Imágenes}
 \subsection{Muestreo de luminancia y almacenamiento}
-YUV 4:2:2 representa dos píxeles por cuatro bytes. Separar las muestras Y produce una imagen de un byte por píxel. Para ancho $W$ y alto $H$, el cuadro ocupa $WH$ bytes y una disposición por filas usa $a(u,v)=vW+u$, con $0\le u<W$ y $0\le v<H$. Una BRAM de doble puerto puede desacoplar la escritura con el reloj del sensor de la lectura de procesamiento. La disponibilidad y la propiedad del cuadro requieren señales explícitas de sincronización.
+Una imagen de luminancia representa cada píxel mediante un valor de intensidad. Si cada valor ocupa un byte, un cuadro de ancho $W$ y alto $H$ requiere $WH$ bytes. En una disposición por filas, el píxel $(u,v)$ ocupa la posición $a(u,v)=vW+u$, con $0\le u<W$ y $0\le v<H$.
 
 \subsection{Proyección y calibración}
 Según el modelo de cámara central, y omitiendo distorsión para expresar el caso básico, un punto $(X_C,Y_C,Z_C)$, $Z_C>0$, se proyecta como
@@ -47,7 +43,7 @@ Según el modelo de cámara central, y omitiendo distorsión para expresar el ca
 u=f_x X_C/Z_C+c_x,\qquad v=f_y Y_C/Z_C+c_y .
 \label{eq:proyeccion}
 \end{equation}
-$f_x,f_y$ son las focales en píxeles y $(c_x,c_y)$ es el punto principal. La expresión se invierte hasta un factor de escala. El rayo unitario se obtiene normalizando $[(u-c_x)/f_x,(v-c_y)/f_y,1]^\top$ con la convención de ejes elegida. La calibración estima intrínsecos y, cuando corresponde, distorsión. La relación física cámara a pantalla requiere además parámetros extrínsecos \citep{Zhang1998}.
+$f_x,f_y$ son las focales en píxeles y $(c_x,c_y)$ es el punto principal. La expresión se invierte hasta un factor de escala. El rayo unitario se obtiene normalizando $[(u-c_x)/f_x,(v-c_y)/f_y,1]^\top$ con la convención de ejes elegida. La calibración estima intrínsecos y, cuando corresponde, distorsión. La transformación entre el marco de cámara y un marco externo se describe mediante parámetros extrínsecos \citep{Zhang1998}.
 
 \subsection{Segmentación y centroide}
 La umbralización conserva los píxeles que satisfacen una condición de intensidad. Con conectividad de ocho vecinos, dos píxeles que se tocan por un vértice pueden pertenecer a la misma región. Para un componente $\mathcal C$ se estima la posición subpíxel con momentos espaciales \citep{MarinBang2020,PanousopoulosEtAl2024}:
@@ -61,7 +57,7 @@ El peso $w$ es la contribución luminosa definida por el algoritmo. Un denominad
 
 \section{Identificación Estelar}
 \subsection{Direcciones y restricciones geométricas}
-Un catálogo representa direcciones con un marco y, si son estelares reales, una época de referencia. En coordenadas ecuatoriales, la ascensión recta $\alpha$ y declinación $\delta$ definen la dirección $(\cos\delta\cos\alpha,\cos\delta\sin\alpha,\sin\delta)^\top$. Hipparcos es un ejemplo de catálogo astronómico \citep{ESA1997}. En laboratorio un catálogo sintético puede asociar identificadores a fuentes reproducibles. Para vectores unitarios $\mathbf a,\mathbf b$, la distancia de cuerda satisface
+Un catálogo representa direcciones con un marco y, si son estelares reales, una época de referencia. En coordenadas ecuatoriales, la ascensión recta $\alpha$ y declinación $\delta$ definen la dirección $(\cos\delta\cos\alpha,\cos\delta\sin\alpha,\sin\delta)^\top$. Hipparcos es un ejemplo de catálogo astronómico \citep{ESA1997}. Para vectores unitarios $\mathbf a,\mathbf b$, la distancia de cuerda satisface
 \begin{equation}
 d^2=\|\mathbf a-\mathbf b\|^2=2-2\cos\theta ,
 \label{eq:cuerda}
@@ -81,15 +77,5 @@ e=2\arccos\!\left(\min(1,|\widehat{\mathbf q}^{\top}\mathbf q_{\rm ref}|)\right)
 \end{equation}
 Se obtiene $e$ en radianes. El valor absoluto elimina la ambigüedad de signo y el acotamiento protege el cálculo de pequeños errores de redondeo \citep{MarkleyCrassidis2014}.
 
-\section{Sistemas Embebidos de Bajo Costo}
-Los componentes COTS permiten evaluar arquitecturas con herramientas y equipos de laboratorio disponibles. Una selección técnica considera capacidad de memoria, reloj, interfaces, sensibilidad y acceso a evidencia. Un análisis económico requeriría costos de integración, repetición del ensayo y cualificación. En este trabajo la disponibilidad de componentes facilita construir el banco, mientras que la evaluación se dirige al desempeño técnico en el dominio especificado \citep{PedrottyEtAl2020}.
-
-\section{Validación Funcional en Entornos Controlados}
-\subsection{Factibilidad, verificación y madurez}
-La factibilidad técnica se evalúa contrastando requisitos críticos con los resultados de una realización definida. ECSS distingue métodos de verificación como prueba, análisis, inspección y revisión del diseño. El valor probatorio depende de la relación entre el método, la condición de operación y el requisito \citep{ECSSE02}. TRL describe la madurez de un elemento en un entorno definido. El TRL~4 corresponde a la verificación funcional de un componente o montaje de laboratorio. La verificación de funciones básicas para madurez y las metas de aceptación adoptadas para la tesis son juicios documentados con criterios propios \citep{ECSSAS11,ECSSHB11}.
-
-\subsection{Medición, variación e incertidumbre}
-Una discrepancia observada puede incluir contribuciones del prototipo y del sistema de referencia. Para interpretar el error conviene declarar la geometría, el estado de calibración, las condiciones de exposición y la población de entradas. La repetibilidad bajo una escena fija describe una dimensión distinta de la dispersión entre poses. En proporciones, el intervalo y su interpretación dependen del diseño y de la dependencia entre observaciones \citep{JCGM100_2008,NIST_Proporciones}.
-
-\section{Relación con el Desarrollo de la Investigación}
-Estos fundamentos permiten enlazar el formato de imagen con el almacenamiento, los centroides con la geometría de identificación y el cuaternión con la referencia de banco. Los capítulos siguientes vinculan cada transformación con sus interfaces, pruebas y métricas.
+\section{Verificación en Entornos Controlados}
+La verificación comprueba si un sistema satisface requerimientos especificados mediante ensayos, análisis, inspección o revisión del diseño. En un entorno controlado se pueden repetir observaciones y documentar las condiciones bajo las que se obtuvo cada resultado. Al comparar la actitud estimada con una referencia, la discrepancia observada puede incluir contribuciones de ambas mediciones. La incertidumbre de la referencia es, por tanto, parte de la interpretación del resultado \citep{ECSSE02,JCGM100_2008}.
