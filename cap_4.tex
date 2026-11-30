@@ -24,6 +24,23 @@ Las cuatro tramas transportan imagen, centroides, coincidencias y actitud, respe
 
 \section{Resultados de integración parcial del sistema}
 \label{sec:resintegracion}
+La Figura~\ref{fig:vivado_bloques} muestra la conexión del procesador, las señales de disparo y el observador de adquisición. La Figura~\ref{fig:vivado_entrada} presenta el detalle del conexionado de entrada del diseño. Ambas capturas proceden de la
+\href{https://docs.google.com/presentation/d/18_OafVMRS1GRyc6x9lzmQBwVp_C2YpUUpNFRbtUdR0k/edit}{presentación de asesoría del 26 de noviembre de 2026}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figuras/asesoria_diseno_bloques.jpg}
+\caption{Diseño de bloques de Vivado con Zynq, disparo y observador de adquisición}
+\label{fig:vivado_bloques}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.82\linewidth,height=.42\textheight,keepaspectratio]{figuras/asesoria_esquema_entrada.jpg}
+\caption{Detalle del conexionado de entrada del diseño en Vivado}
+\label{fig:vivado_entrada}
+\end{figure}
+
 Los ensayos parciales de captura e inicialización se conservan en esta sección junto con los resultados añadidos de la cadena integrada. Las simulaciones unitarias corresponden a revisiones anteriores al ajuste físico del candidato G5. El piloto verifica la integración en sus escenas, y el factorial comprobará su desempeño bajo las condiciones de aceptación.
 
 \subsection{Detección y cálculo de centroides}
@@ -55,7 +72,14 @@ DSP & 51 & 80 & 63,75\,\% \\
 
 El informe posruteo de \texttt{05\_actitud\_posruteo} documenta la ocupación del Cuadro~\ref{tab:recursos}, 22\,714 redes ruteables conectadas y WNS/WHS de $+0{,}055/+0{,}017$ ns a 125 MHz. El candidato del piloto mejorado, compilado en otra corrida, registró $+0{,}011/+0{,}031$ ns. Esa holgura corresponde a los caminos restringidos y es reducida para setup. El resumen registra tres puertos de entrada y cinco de salida sin retardo especificado. Se debe incorporar el reporte completo de utilización por jerarquía del candidato si se requiere adjudicar ocupación a su bitstream exacto. La ocupación anterior acredita la revisión a la que pertenece.
 
-\figurapendiente{fig:vivado}{Temporización posruteo y cobertura de restricciones}{Insertar Timing Summary y estado de ruteo etiquetados con la versión del bitstream. Mostrar WNS, WHS, reloj objetivo y avisos de E/S.}{Evidencia de Vivado. Fuentes en \texttt{output/g5\_mejora\_lote100}.}
+La Figura~\ref{fig:vivado} reproduce el resumen mostrado en la asesoría. En la captura se leen holguras de $+0{,}010$~ns en establecimiento y $+0{,}009$~ns en retención, con cero destinos fallidos en el resumen. La diapositiva carece del identificador de la corrida. Los valores de las revisiones de referencia y del segundo piloto se atribuyen a sus informes respectivos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figuras/asesoria_temporizacion.jpg}
+\caption{Resumen de temporización de Vivado mostrado en la asesoría del 26 de noviembre de 2026}
+\label{fig:vivado}
+\end{figure}
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.47\linewidth]{figuras/escena_central_xsim.png}\hfill
@@ -66,6 +90,15 @@ El informe posruteo de \texttt{05\_actitud\_posruteo} documenta la ocupación de
 
 \seccionconcabecera{Resultados del sistema}{Relación de los resultados con el flujo general de la tesis}
 \subsection{Banco físico y pilotos G5}
+La Figura~\ref{fig:banco_asesoria} documenta una sesión de operación presentada en asesoría. Se observan el estímulo mostrado en el monitor, la imagen prevista por el generador y la respuesta de la FPGA para la foto 3 de esa sesión. Las cifras de los lotes que se analizan a continuación se obtuvieron de sus propios registros.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.93\linewidth,height=.53\textheight,keepaspectratio]{figuras/asesoria_banco_g5.jpg}
+\caption{Interfaz del banco G5 en una toma física mostrada en asesoría}
+\label{fig:banco_asesoria}
+\end{figure}
+
 El barrido geométrico evaluó 6076 poses y estimó de 7 a 11 fuentes visibles en las 36 condiciones propuestas. Al aplicar el margen de 10 px quedaron de 6 a 9 fuentes. Son predicciones del modelo previo a la prueba. La comparación física del piloto usó 100 poses distintas repetidas en el mismo orden para ambas versiones. El Cuadro~\ref{tab:pilotos} reúne los indicadores recalculados según dicho registro.
 
 \begin{table}[htbp]\centering\small
@@ -113,9 +146,40 @@ Suma instrumentada & 136,987 & 186,810 & 1070,384 \\
 
 En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos. El presupuesto histórico de 100 ms desde solicitud es más amplio en su definición y más exigente en tiempo que la suma instrumentada observada en ese lote. Si se restituyera como requisito crítico para la misma configuración y dominio, los datos piloto ya mostrarían que el prototipo requiere cambios para alcanzarlo. Quedan pendientes la latencia de extremo a extremo completa, la tasa sostenida de actualización y la cota de peor caso.
 
-\figurapendiente{fig:actitud}{Verificación experimental de la determinación de actitud}{Mostrar una captura física enlazada por ID a la pose confirmada, los ID asociados, el cuaternión de PL, la referencia alineada y el error. Adjuntar la trama original o el resultado decodificado de la misma solicitud.}{Evidencia experimental. Registros en \texttt{Documentacion/Ensayos\_G5/Datos} y receptor del banco.}
+La Figura~\ref{fig:actitud} anota la imagen física de la foto 1 con los ocho identificadores del catálogo que informó la FPGA. Reúne la captura, la pose nominal y la salida decodificada asociadas al mismo registro.
 
-\figurapendiente{fig:kpi}{Distribución de los indicadores por pose}{Mostrar error entre salidas evaluables, solicitudes válidas sobre total y latencia por bloques. Identificar muestras piloto y dejar identificada la serie confirmatoria pendiente.}{Elaboración propia. Fuente piloto en \texttt{Documentacion/Ensayos\_G5/DoE\_02}.}
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[c]{.54\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras/piloto_foto_01_asociaciones.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.44\linewidth}
+\small
+\textbf{Foto 1 del piloto mejorado}\\[.3em]
+Pose nominal $(X,Y,Z)$\\
+$(-10{,}24^\circ,\,6{,}81^\circ,\,251{,}67^\circ)$\\[.3em]
+Cuaternión FPGA $(w,x,y,z)$\\
+$(0{,}572296,\,0{,}004730,$\\
+$\phantom{(}0{,}106140,\,-0{,}813110)$\\[.3em]
+Cuaternión nominal de referencia\\
+$(0{,}577791,\,0{,}004196,$\\
+$\phantom{(}0{,}106855,\,-0{,}809149)$\\[.3em]
+Respuesta válida, ocho asociaciones.\\
+Discrepancia angular $0{,}782884^\circ$.
+\end{minipage}
+\caption{Resultado decodificado de la determinación de actitud en la foto 1 del piloto mejorado}
+\label{fig:actitud}
+\end{figure}
+
+La Figura~\ref{fig:kpi} muestra el error en las respuestas evaluables, el estado de las 100 solicitudes y el tiempo de procesamiento por etapa. Cada solicitud corresponde a una pose del piloto mejorado. El tiempo de adquisición y la comunicación se contabilizan por separado.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figuras/piloto_g5_indicadores.pdf}
+\caption{Error angular, validez y procesamiento por solicitud del piloto mejorado}
+\label{fig:kpi}
+\end{figure}
 
 \seccionconcabecera{Avance por objetivos}{Análisis preliminar de avance por objetivos específicos}
 Los requisitos y los procedimientos se encuentran en la matriz y en las fichas LAP. El diseño integral está implementado en la Arty Z7-10, con verificación digital y dos pilotos físicos. El banco produce registros vinculados con poses y resultados. Los requisitos de desempeño permanecen abiertos para la aceptación confirmatoria. El Cuadro~\ref{tab:kpi} muestra la lectura de los pilotos frente a criterios provisionales.
