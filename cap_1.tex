@@ -48,15 +48,19 @@ La Figura~\ref{fig:caja_negra_actitud} muestra las entradas y salidas de la func
 \subsection{Definición de Requerimientos y Especificaciones}
 \label{sec:cap1_requerimientos}
 
-Los requerimientos preliminares describen las capacidades indispensables para evaluar la factibilidad técnica. Se derivan de la función del rastreador y de la necesidad de comprobar su desempeño en condiciones controladas \citep{ECSSE10,ECSSE06,NASA_SEH_2016}.
+La determinación de actitud exige recibir una imagen, establecer correspondencias estelares y entregar una orientación interpretable. Para evaluar una arquitectura integral, también se necesita comprobar que la cadena se ejecuta en lógica programable y que la respuesta satisface las condiciones de calidad y tiempo del ensayo. El Cuadro~\ref{tab:requerimientos_cap1} traduce esas necesidades en obligaciones identificables y verificables \citep[seccs.~4.1--4.2 y apéndice C]{NASA_SEH_2016}.
+
+\input{requerimientos_cap1}
+
+\paragraph{Medidas de éxito (MOEs).} Las tres medidas expresan qué tan bien cumple la arquitectura su función en el entorno experimental. Cada una se vincula con un requerimiento de desempeño y establece la magnitud que se observará y el sentido de aceptación.
 
 \begin{enumerate}
-\item Adquirir la imagen digital y ejecutar en lógica programable las operaciones necesarias para identificar las estrellas y estimar la actitud.
-\item Entregar una estimación de actitud comparable con una referencia conocida e indicar si la determinación es válida.
-\item Operar dentro de los recursos disponibles y proporcionar una respuesta cuya calidad y tiempo puedan verificarse en un entorno experimental controlado.
+\item \textbf{Error angular de actitud (RD-01).} Raíz del error cuadrático medio (RMSE), en grados, del ángulo de rotación entre las actitudes estimadas y las de referencia, expresadas en un marco común. Se calcula sobre las soluciones válidas con referencia evaluable y se informa cuántas entran en el cálculo. El RMSE debe ser menor o igual que la tolerancia adoptada.
+\item \textbf{Porcentaje de determinaciones válidas (RD-02).} Porcentaje de solicitudes de ensayo que entregan un dato final de actitud marcado como válido, asociado a la solicitud y legible en el formato definido. Las respuestas inválidas y las solicitudes sin respuesta se contabilizan en el total. El porcentaje debe alcanzar el mínimo adoptado.
+\item \textbf{Latencia integral de respuesta (RD-03).} Tiempo en milisegundos desde que la arquitectura acepta una solicitud de adquisición en condiciones de operación hasta que entrega el resultado final de actitud o su estado de invalidez. Se contrasta el mayor tiempo observado de las respuestas verificables con el límite adoptado y se informa por separado la cantidad de solicitudes sin respuesta.
 \end{enumerate}
 
-La metodología establece los criterios de aceptación y la forma de comprobarlos. La factibilidad técnica se determina a partir de la evidencia de cumplimiento de los requerimientos aplicables \citep{ECSSE02,ECSSE03}.
+Los valores de aceptación se establecen antes del ensayo a partir de la exactitud requerida y de la incertidumbre de la referencia, la proporción admisible de solicitudes sin solución y el tiempo de respuesta requerido en el banco, respectivamente. Las tres medidas se interpretan conjuntamente, pues una latencia baja o un error bajo en las soluciones disponibles pueden coexistir con una proporción insuficiente de determinaciones válidas.
 
 \section{Objetivos}
 \subsection{Objetivo general}
