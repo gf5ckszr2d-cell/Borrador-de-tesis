@@ -1,0 +1,78 @@
+\begingroup
+\small
+\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{longtable}{@{}L{.10\linewidth}L{.25\linewidth}L{.17\linewidth}L{.23\linewidth}L{.17\linewidth}@{}}
+\caption{Matriz preliminar de requerimientos y criterios de aceptación}
+\label{tab:requerimientos_cap1}\\
+\toprule
+ID & Requerimiento técnico & Fundamento & Criterio de aceptación & Método de verificación \\
+\midrule
+\endfirsthead
+\caption[]{Matriz preliminar de requerimientos y criterios de aceptación (continuación)}\\
+\toprule
+ID & Requerimiento técnico & Fundamento & Criterio de aceptación & Método de verificación \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{Continúa en la página siguiente}\\
+\endfoot
+\bottomrule
+\endlastfoot
+RI-01 & Ejecutar en lógica programable las funciones de adquisición digital, procesamiento de imagen, identificación y estimación de actitud. &
+Frontera de integración de la investigación. &
+Todas las funciones desde la recepción del cuadro hasta la salida estable se ejecutan en lógica configurable. &
+Revisión del diseño implementado y prueba integrada con cámara. \\
+\addlinespace
+RF-01, RF-02 & Recibir el cuadro digital y poner sus datos a disposición de la cadena con correspondencia espacial. &
+Integridad de la entrada y compatibilidad de interfaz. &
+Trama, dimensiones y orden conformes a la especificación del perfil. &
+Prueba con cuadros conocidos y ensayo con cámara física. \\
+\addlinespace
+RF-03 & Registrar cada solicitud, sus evidencias y el estado final para reconstruir el resultado de la prueba. &
+Trazabilidad, ECSS-E-ST-10-02C Rev.~1 y plan de ensayos. &
+Cada solicitud ejecutada tiene un registro único, incluso si termina sin imagen o sin respuesta. &
+Inspección del registro y ensayo funcional. \\
+\addlinespace
+RF-04, RF-05 & Localizar fuentes y asociar observaciones con direcciones de referencia. &
+Dependencia de la solución respecto a las asociaciones. &
+Posiciones e identificaciones conformes a las referencias y tolerancias de los casos de prueba, pendientes de cierre. &
+Pruebas con entradas digitales conocidas y casos identificados de banco. \\
+\addlinespace
+RF-06 & Entregar la actitud tridimensional cuando exista una solución y señalar su validez. &
+Salida funcional de la cadena. &
+Actitud en formato y marco especificados, y estado explícito en casos no resolubles. &
+Pruebas con casos de solución conocida y casos de rechazo. \\
+\addlinespace
+RF-06, EF-06 (K1) & Mantener la discrepancia de actitud dentro de la tolerancia aprobada. &
+Concordancia angular de banco, LAP-01. &
+RMSE $\leq 1^\circ$ entre salidas válidas y evaluables. Umbral e incertidumbre pendientes de cierre. &
+Comparación angular en marco común y análisis de la referencia. \\
+\addlinespace
+RF-01, RF-05, RF-06 (K2) & Producir una solución válida en la proporción de solicitudes establecida. &
+Disponibilidad de la cadena integrada, LAP-02. &
+$\geq 80\,\%$ de todas las solicitudes ejecutadas. Umbral y regla de decisión pendientes de aprobación. &
+Ensayo físico y análisis del registro íntegro del lote. \\
+\addlinespace
+RF-07, EF-05 (K3) & Completar el procesamiento dentro de la asignación temporal posterior a la captura. &
+Presupuesto de procesamiento, LAP-03. &
+$\leq 5$~ms por corrida con medida verificable, desde cuadro disponible hasta resultado. Umbral y cobertura pendientes de cierre. &
+Instrumentación por ciclos y comprobación de eventos de inicio y fin. \\
+\addlinespace
+RT-01 & Entregar el resultado estable dentro del presupuesto de latencia integral. &
+Tiempo de respuesta por solicitud. Antecedente del proyecto. &
+Meta histórica $<100$~ms desde la aceptación de la solicitud. Criterio, cobertura y tratamiento de solicitudes sin respuesta pendientes de aprobación. &
+Medición desde disparo aceptado hasta resultado. Análisis de peor caso si se exige una cota. \\
+\addlinespace
+RI-02 & Alojar la cadena en la FPGA y cumplir las restricciones temporales de su implementación. &
+Capacidad física y reloj de la configuración objetivo. &
+Cada clase de recurso dentro de capacidad, con holguras de establecimiento y retención no negativas en los caminos restringidos. &
+Informes posruteo, revisión de restricciones e inspección de la versión ensayada. \\
+\addlinespace
+RV-01 & Verificar la configuración integrada en un banco óptico con escenas y orientación de referencia documentadas. &
+Comparación reproducible de imagen física, actitud y tiempo. &
+Evidencia asociada a la configuración y a cada solicitud del dominio aprobado. Incertidumbre de la referencia angular declarada. &
+Ensayo de laboratorio e inspección del expediente de verificación. \\
+\end{longtable}
+\endgroup

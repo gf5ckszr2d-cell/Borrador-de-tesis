@@ -1,43 +1,124 @@
 \section{Estado del arte}
 \label{sec:estado_arte}
+
+La revisión examina qué funciones integra cada sistema, dónde se ejecutan y qué demuestran sus ensayos. Se consideran equipos comerciales con documentación del fabricante, desarrollos académicos con una cadena funcional y trabajos que trasladan operaciones específicas a FPGA. Los bancos de prueba se revisan por el tipo de estímulo y la referencia que proporcionan.
+
 \subsection{Soluciones comerciales de referencia}
 
-El MAI-SS Space Sextant sirve como referencia de integración funcional. Su ficha describe identificación autónoma, salida de cuaterniones e interfaces de comunicación. La documentación comercial permite caracterizar las prestaciones declaradas, pero deja indeterminada la asignación interna de las operaciones \citep{MAISS2017}. Ese nivel de detalle es suficiente para seleccionar un equipo como unidad funcional y limitado para estudiar el efecto de cada etapa de procesamiento.
+El MAI-SS Space Sextant es un instrumento autocontenido que identifica estrellas sin una actitud previa, en modo \textit{lost-in-space}, y entrega cuaterniones a 4~Hz. El fabricante declara una exactitud de 4 segundos de arco transversalmente al eje óptico y de 27 segundos de arco alrededor de este. El ST-16RT2 de Rocket Lab también integra el catálogo y el procesamiento, y calcula una solución \textit{lost-in-space} por cuadro. Su ficha v3.1 declara 2~Hz en la configuración estándar, hasta 5~Hz y exactitudes RMS de 5 y 55 segundos de arco, respectivamente, en los ejes transversal y axial. Las fichas identifican funciones e interfaces y dejan sin especificar la asignación de cada etapa a circuitos o software \citep{MAISS2017,RocketLab2024}.
 
-\subsection{Propuestas académicas y de bajo costo}
+El Auriga-CP adopta una distribución diferente. Su cabezal óptico se comunica por SpaceWire con la computadora de la nave, que hospeda el catálogo y el software de procesamiento. Sodern declara una frecuencia de operación de hasta 10~Hz condicionada al procesador anfitrión y un tiempo típico de 4~s para la primera solución sin actitud previa. Este último valor mide la adquisición inicial y se informa aparte de la frecuencia de salida \citep{Sodern2019}. Los tres casos ilustran fronteras de integración distintas y sirven como referencias funcionales. Sus cifras pertenecen a instrumentos y modos de operación específicos.
 
-\citet{SamaanTheil2011} integraron una cámara y una computadora PC/104 para SHEFEX, y contrastaron su procesamiento con imágenes simuladas y observaciones nocturnas. \citet{PedrottyEtAl2020} demostraron su algoritmo abierto sobre varias computadoras de placa única y cámaras comerciales. La ejecución en software facilita adaptar la cadena a combinaciones de equipos y examinar alternativas de algoritmo. Estas experiencias muestran que el uso de componentes comerciales admite particiones con prioridades diferentes, por ejemplo, portabilidad, autonomía y acceso al código.
+\subsection{Propuestas académicas de determinación de actitud mediante identificación estelar}
 
-\subsection{Arquitecturas basadas en FPGA y co-diseño hardware/software}
+Para la misión SHEFEX, \citet{SamaanTheil2011} implementaron en una computadora PC/104 el control de cámara, el procesamiento de imagen, la identificación y la estimación de actitud. Compararon los algoritmos con imágenes simuladas y probaron la cadena con el módulo de ingeniería bajo el cielo nocturno. En la sección dedicada a esos ensayos informan más del 90\,\% de éxito de la cadena integral. Los autores calibraron la cámara y estudiaron el efecto del error de centroide sobre la actitud con datos simulados. La exactitud angular de esa simulación y el éxito observado en cielo corresponden a evidencias diferentes y están ligados a los casos de la misión.
 
-\citet[seccs. 4.2 y 5]{MarinBang2020} implementaron detección, formación de características y búsqueda de patrones en FPGA, con estímulos de un conjunto de imágenes y control desde Python en Pynq-Z1. El cálculo adicional de actitud se plantea como ampliación del hardware o tarea de un procesador. La tasa indicada para identificación tiene una frontera diferente a la tasa de entrega de cuaterniones desde cámara física. \citet{PanousopoulosEtAl2024} enfocaron la aceleración en la cadena de imagen sobre un SoC FPGA, con evaluación de representaciones numéricas y variantes de paralelismo. La partición mantiene el software como entorno para las operaciones superiores y concentra los recursos de lógica en las etapas con alta carga de píxeles.
+\citet{PedrottyEtAl2020} desarrollaron una cadena abierta de software y la ejecutaron en computadoras de placa única y en un equipo de escritorio. Con imágenes archivadas procedentes de la Estación Espacial Internacional midieron tiempos de solución de unos 0,25~s en el equipo Windows, 1,5~s en Odroid y 2,0~s en Raspberry Pi~3. El conjunto de referencia de ese ensayo presentaba un sesgo documentado de aproximadamente $-0{,}235^\circ$ en uno de sus ejes inerciales. En una demostración separada con cámaras físicas observaron tasas cercanas a 2~Hz y 0,3~Hz, según la cámara, sin una referencia de actitud para cuantificar el error en ese ensayo. Ambas investigaciones muestran que una arquitectura software puede integrar la cadena y que la solidez de la comprobación angular depende de la referencia disponible.
 
-\citet{CarmeliBenMoshe2023} documentan un camino basado en descriptores y una red de mapas autoorganizados para identificar estrellas. Su tabla de tiempos atribuye al procesador HPS la corrección de no uniformidad indicada como NUC y reporta por separado lectura, agrupamiento y reconocimiento. Los tiempos de reconocimiento y memoria del algoritmo corresponden a su implementación y a su conjunto de patrones. Su frontera de salidas de línea de visión es distinta a la del cuaternión usado en este trabajo.
+\subsection{Arquitecturas basadas en FPGA y codiseño hardware/software}
+
+Una forma de aprovechar la lógica programable es especializar los circuitos que operan sobre cada píxel, como el umbralizado y el agrupamiento, mientras un procesador ejecuta las operaciones de control y búsqueda. \citet[seccs.~3 y 5.4]{PanousopoulosEtAl2024} aceleraron el preprocesamiento y el cálculo de centroides en la lógica de un sistema en chip con FPGA (SoC FPGA), con variantes de aritmética y paralelismo. Mantuvieron en el procesador las operaciones de nivel superior para facilitar su adaptación e informaron cerca de 41~ms por cuadro para la cadena de procesamiento integrada, frente a 365~ms en su referencia software. Esta comparación es interna al estudio y corresponde a su carga de trabajo. En una cadena con adquisición física, \citet[seccs.~4 y 5]{KuwaharaEtAl2012} verificaron el sensor de RISING-2 en campo, con centroides y parte de la identificación en circuitos dedicados. El cálculo final del cuaternión y la búsqueda complementaria se ejecutaron en un núcleo PowerPC dentro del dispositivo. La ubicación física del núcleo en la FPGA mantiene el carácter de codiseño.
+
+\citet[seccs.~4.2--4.3]{MarinBang2020} trasladaron a circuitos de FPGA la detección, la extracción de características y la búsqueda de patrones. Con imágenes transferidas desde el procesador, reportaron una operación de identificación del orden de 50~Hz y un retardo de 21~ms para la configuración de base de datos que seleccionaron. El circuito entrega correspondencias y el artículo plantea el cálculo de actitud como bloque adicional. \citet[seccs.~2.3 y 4]{CarmeliBenMoshe2023} distribuyeron la detección y el agrupamiento en lógica, y la corrección de imagen y el tratamiento de candidatos en un procesador ARM. El reconocimiento mediante un mapa autoorganizado reportó alrededor de 870~$\mu$s. El artículo también informa 27,64~ms para una frontera que termina en una línea de visión y consigna la exposición por separado. Las dos mediciones tienen alcances distintos de la entrega de una actitud tridimensional desde cámara física.
+
+En una arquitectura íntegramente implementada en lógica programable, tanto la adquisición digital como la identificación y el cálculo de la rotación se ejecutan en circuitos dedicados. Un procesador que calcule cualquiera de estas funciones para cada cuadro, aunque esté integrado en el mismo chip, configura una arquitectura híbrida. Esta distinción importa al interpretar antecedentes cercanos. En \textit{StarSense}, la documentación describe una placa FPGA que reúne lectura, procesamiento e interfaz, y el esquema de su implementación asigna los algoritmos sobre la imagen a un núcleo MicroBlaze \citep[secc.~4.4.4 y apéndice A]{Sarpotdar2018}. En sentido complementario, la patente CN121558000B describe la realización del estimador de actitud en lógica a partir de coordenadas de estrellas ya asociadas. Su alcance comienza con esas correspondencias y cubre el cálculo matricial \citep{ZhaoLiu2026}. Asimismo, \citet{Maia2024} planteó una topología que entrega la actitud desde la FPGA, pero la realización evaluada verificó la interfaz del sensor y una tasa de adquisición de 10 cuadros por segundo. La distinción entre chip, bloque y cadena completa permite reconocer estos aportes según el alcance demostrado.
+
+La decisión de conservar algunas funciones en software responde a compromisos específicos. El flujo de píxeles admite operaciones repetidas y segmentadas, mientras que una búsqueda de patrones puede depender del número de candidatos, la tolerancia y los accesos al catálogo. En hardware, la capacidad y los puertos de memoria limitan el acceso concurrente y la réplica de operadores ocupa recursos lógicos y aritméticos. En la estimación, el formato numérico y las operaciones de normalización o resolución matricial afectan simultáneamente el error y los ciclos de ejecución. La cota temporal exige especificar los límites de entrada y de búsqueda, instrumentar la cadena y verificar las restricciones del circuito implementado \citep{RijlaarsdamEtAl2020,MarinBang2020,PanousopoulosEtAl2024,ZhaoLiu2026}. Los antecedentes sustentan decisiones de diseño y sus resultados dependen del problema y de la configuración que cada investigación evalúa.
 
 \subsection{Validación mediante simulación de escenas estelares}
 
-Las pruebas con imágenes inyectadas aíslan la aritmética y facilitan un cotejo exacto. Una escena mostrada ante la cámara incorpora óptica, exposición, sincronización, cuantización y geometría del montaje. La observación del cielo nocturno incorpora fuentes astronómicas y condiciones ambientales con menor control sobre la repetibilidad. Estas modalidades atienden preguntas diferentes sobre el sensor \citep{SengilStambouli2021,SamaanTheil2011}.
+La simulación digital inyecta imágenes o datos conocidos en software o en un circuito bajo prueba. Permite repetir casos, añadir perturbaciones controladas y comprobar resultados intermedios. Sengil y Stambouli describen también la alternativa de observar una pantalla con un sensor físico, aunque su aporte implementado es un generador digital de imágenes a partir de un catálogo. Schulz et al. reutilizaron estímulos sintéticos en implementaciones software e híbridas para comprobar su comportamiento bajo una interfaz común \citep{SengilStambouli2021,SchulzEtAl2021}.
 
-\begin{table}[htbp]\centering\small
-\caption{Partición de la cadena en trabajos representativos}
-\label{tab:comparacion_estado_arte}
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}L{.19\linewidth}YYYYY@{}}
-\toprule
-Referencia & Adquisición & Preprocesa\-miento & Detección y centroide & Identificación & Actitud \\
-\midrule
-MAI-SS & HW sensor & ND & ND & ND & ND. Cuaternión declarado \\
-Samaan y Theil & HW sensor y SW & SW & SW & SW & SW \\
-Pedrotty et al. & HW sensor y SW & SW & SW & SW & SW \\
-Marin y Bang & Imágenes de ensayo, SW de apoyo & HW FPGA & HW FPGA & HW FPGA & Bloque adicional propuesto \\
-Panousopoulos et al. & HW sensor y SoC & HW/SW según variante & HW/SW según variante & SW en cadena de referencia & Alcance del acelerador centrado en imagen \\
-Carmeli y Ben-Moshe & HW sensor & HW y HPS & HW & Red SOM en la arquitectura & Salidas de línea de visión evaluadas \\
-Prototipo G5 & HW sensor y PL & PL & PL & PL & PL \\
-\bottomrule
-\end{tabularx}
-\par\smallskip{\footnotesize HW = hardware. SW = software. ND = asignación interna sin detalle en la fuente.}
-\end{table}
+En el laboratorio, una escena generada digitalmente y observada por una cámara física incorpora la formación de imagen, el sensor y la adquisición. \citet[seccs.~5--6]{SatoEtAl2018} documentaron un montaje con pantalla y cámara sobre una plataforma orientable en un cuarto oscuro. Alimentaron la pantalla con escenas correspondientes a actitudes de referencia y compararon dos modos de operación. Para identificación y cálculo de actitud reportaron 213~ms en modo convencional y 3,03~ms en seguimiento. Son tiempos de esas dos etapas, en modos con información previa diferente. El montaje constituye un antecedente directo de ensayo funcional de una cadena estimulada ópticamente en laboratorio.
+
+La simulación óptica calibrada añade una caracterización de la escena proyectada, del sistema óptico y de la incertidumbre que estos introducen. \citet{RufinoEtAl2013} emplearon una pantalla LCD y óptica colimadora para que el campo presentado se observara como si estuviera a distancia infinita. Analizaron el rendimiento del simulador y ensayaron adquisición autónoma y seguimiento con un instrumento físico. En otra modalidad, los ensayos de Samaan y Theil y de Pedrotty et al. utilizaron estrellas reales, con menor control sobre la repetición exacta de la escena \citep{SamaanTheil2011,PedrottyEtAl2020}. En esta tesis, un banco de pantalla y cámara permite verificar la respuesta de una implementación real ante configuraciones reproducibles. La interpretación angular quedará limitada por la calibración, la referencia de orientación y su incertidumbre. La inferencia se circunscribe al dominio de ensayo de laboratorio. La cualificación para operación espacial requeriría un programa de verificación ambiental y funcional con requisitos de misión propios.
 
 \subsection{Síntesis crítica y brecha identificada}
 
-El Cuadro~\ref{tab:comparacion_estado_arte} muestra que conviene comparar etapas, fronteras de medición y tipo de evidencia antes de comparar cifras. La literatura documenta implementaciones en FPGA y alternativas híbridas. Este estudio examina una realización específica que cierra el procesamiento en PL y la somete a imágenes físicas bajo un protocolo reproducible. La contribución reside en documentar qué recursos, tiempos y limitaciones presenta esa integración, con una referencia de banco explícita.
+El Cuadro~\ref{tab:comparacion_estado_arte} distingue frecuencias de salida, retardos de procesamiento y tiempos hasta una solución inicial. La comparación cuantitativa exige que coincidan los eventos de inicio y fin, el modo de operación, la carga procesada y la definición de éxito. Asimismo, un error angular por eje, una discrepancia de rotación tridimensional y un porcentaje de identificaciones correctas responden a preguntas diferentes.
+
+\begingroup
+\small
+\setstretch{1.02}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}L{.16\linewidth}L{.22\linewidth}L{.18\linewidth}L{.20\linewidth}L{.16\linewidth}@{}}
+\caption{Arquitectura, alcance y evidencia de los antecedentes seleccionados}
+\label{tab:comparacion_estado_arte}\\
+\toprule
+Referencia & Arquitectura y distribución de funciones & Alcance y prestación informada & Evaluación y entorno & Límite de la evidencia \\
+\midrule
+\endfirsthead
+\caption[]{Comparación de antecedentes (continuación)}\\
+\toprule
+Referencia & Arquitectura y distribución de funciones & Alcance y prestación informada & Evaluación y entorno & Límite de la evidencia \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{Continúa en la página siguiente}\\
+\endfoot
+\bottomrule
+\endlastfoot
+MAI-SS y ST-16RT2 \citep{MAISS2017,RocketLab2024} &
+Instrumentos con procesamiento interno. &
+Salida de actitud a 4~Hz y hasta 5~Hz, respectivamente. &
+Prestaciones declaradas por los fabricantes. &
+Partición interna sin detalle público en las fichas. \\
+\addlinespace
+Auriga-CP \citep{Sodern2019} &
+Cabezal óptico y software en la computadora de la nave. &
+Hasta 10~Hz, condicionado al anfitrión. Primera solución típica en 4~s. &
+Ficha técnica del fabricante. &
+Desempeño ligado al procesador y al modo. \\
+\addlinespace
+\citet{SamaanTheil2011} &
+Cámara y procesamiento software en PC/104. &
+Cadena hasta actitud. Más del 90\,\% de éxito en los ensayos nocturnos de la sección 4. &
+Imágenes simuladas y módulo de ingeniería bajo cielo real. &
+Evaluación angular de la simulación y éxito físico con bases distintas. \\
+\addlinespace
+\citet{PedrottyEtAl2020} &
+Cámaras y computadoras de propósito general con software abierto. &
+Cadena hasta actitud. Aprox. 2~Hz y 0,3~Hz de salida con dos cámaras. &
+Imágenes archivadas con referencia y prueba física separada con cielo real. &
+La demostración física de tasa carece de referencia angular. \\
+\addlinespace
+\citet{MarinBang2020} &
+Lógica dedicada hasta correspondencias. Procesador para transferir estímulos. &
+Identificación del orden de 50~Hz. Retardo informado de 21~ms para el caso seleccionado. &
+Imágenes digitales transferidas al circuito en una placa de pruebas. &
+La salida hardware ensayada consiste en correspondencias. \\
+\addlinespace
+\citet{PanousopoulosEtAl2024} &
+SoC FPGA. Imagen y centroides acelerados, operaciones superiores en software. &
+Aprox. 41~ms de procesamiento por cuadro en codiseño. &
+Comparación de implementaciones para la carga de trabajo del artículo. &
+Dato dependiente de resolución, partición y carga. \\
+\addlinespace
+\citet{CarmeliBenMoshe2023} &
+SoC FPGA. Agrupamiento en lógica y ejecución de funciones en ARM. &
+870~$\mu$s de reconocimiento. 27,64~ms hasta línea de visión. &
+Plataforma física y medición de tiempos por etapa. &
+Salida evaluada de línea de visión. Exposición separada. \\
+\addlinespace
+\citet{KuwaharaEtAl2012} y \citet{Sarpotdar2018} &
+Lógica para etapas de entrada y software en núcleos embebidos PowerPC o MicroBlaze. &
+Cadenas con cuaternión mediante procesamiento mixto. &
+Prueba de campo en RISING-2 y desarrollo y calibración de StarSense. &
+La integración en el chip incluye ejecución de software. \\
+\addlinespace
+CN121558000B \citep{ZhaoLiu2026} &
+Estimación de actitud en lógica programable. &
+De coordenadas asociadas a matriz de actitud. &
+Descripción de la arquitectura en patente. &
+Adquisición e identificación previa fuera de su frontera. \\
+\addlinespace
+\citet{SatoEtAl2018} y \citet{RufinoEtAl2013} &
+Sensor y banco óptico. Sato et al. emplean un procesador embebido. &
+Evaluación física del instrumento. Sato et al. miden identificación más estimación. &
+Pantalla observada por cámara. Rufino et al. incorporan colimación. &
+Resultados dependientes del estímulo y la referencia de cada banco. \\
+\end{longtable}
+\endgroup
+
+La evidencia más cercana se reparte entre cadenas completas verificadas con procesadores, bloques acelerados en lógica y bancos ópticos que permiten comprobar un instrumento con cámara real. Dentro de las fuentes analizadas, queda por documentar conjuntamente la asignación de todas las operaciones a lógica programable, desde la interfaz digital del sensor hasta la actitud, y el cumplimiento verificable de requerimientos fijados para un mismo prototipo y un mismo dominio experimental. Para resolver esta brecha de integración y verificación se requiere diseñar una realización completa, explicitar sus criterios de aceptación y comprobarlos con un banco físico y registros de implementación asociados a la misma configuración.
