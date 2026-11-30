@@ -2,22 +2,34 @@
 \label{cap:metodologia}
 
 \section{Enfoque metodológico}
-La investigación es aplicada y utiliza mediciones cuantitativas sobre un prototipo para evaluar una solución de ingeniería. La unidad experimental es una solicitud nueva al banco. Los pilotos exploran condiciones de funcionamiento y orientan el diseño factorial. El experimento confirmatorio debe comprobar los criterios que se fijen antes de su ejecución.
+La investigación desarrolla una solución de ingeniería y verifica su desempeño mediante pruebas cuantitativas en laboratorio. Se adopta el flujo de diseño y realización del \textit{NASA Systems Engineering Handbook}. La unidad experimental es una solicitud nueva de adquisición. Las pruebas de desarrollo se usan para integrar y depurar el diseño. Las pruebas de aceptación se interpretan con criterios aprobados para la configuración ensayada \citep[seccs.~4.1--4.4 y 5.1--5.4]{NASA_SEH_2016}.
 
-\subsection{Adaptación del marco ECSS}
-La planificación de actividades, los hitos documentales y las bases de configuración se organizan a partir de ECSS-M-ST-10C Rev.~1 \citep{ECSSM10}. Se aplica el enfoque de tareas y entregables de ingeniería de sistemas de ECSS-E-ST-10C Rev.~1, con referencia a los anexos D y N sobre planificación y trazabilidad de requisitos \citep{ECSSE10}. La especificación de requisitos adopta el propósito y contenido del capítulo 4 y anexo A de ECSS-E-ST-10-06C \citep{ECSSE06}. Se mantiene una relación verificable entre necesidad, requisito, realización y evidencia.
+\begin{table}[htbp]
+\centering\small
+\caption{Aplicación de los procesos de ingeniería de sistemas a la tesis}
+\label{tab:procesos_nasa}
+\begin{tabularx}{\linewidth}{@{}L{.32\linewidth}Y@{}}
+\toprule
+Proceso & Aplicación y evidencia \\
+\midrule
+Expectativas y requisitos (4.1--4.2) & Delimitar el uso en laboratorio, la frontera de la arquitectura y las tres medidas de éxito. Registrar requisitos, fundamento, condiciones y criterios de aceptación. \\
+Descomposición y diseño (4.3--4.4) & Asignar funciones a bloques, definir interfaces y seleccionar una realización compatible con recursos, representación numérica y temporización. \\
+Implementación e integración (5.1--5.2) & Comprobar por unidades, integrar desde la captura hasta la actitud y registrar la versión de hardware y datos de referencia. \\
+Verificación y validación (5.3--5.4) & Verificar los requisitos mediante inspección, análisis y ensayos. Evaluar la utilidad de las respuestas dentro del escenario de laboratorio definido. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-La estrategia de comprobación adapta la cláusula 4.1.3 y los anexos A y B de ECSS-E-ST-10-02C Rev.~1 para plan y control de verificación \citep{ECSSE02}. Las fichas LAP toman como referencia la organización de especificación e informe de prueba de los anexos B y C de ECSS-E-ST-10-03C Rev.~1 \citep{ECSSE03}. Para la PL se usan como referencia las actividades de especificación, diseño, implementación y verificación de ECSS-E-ST-20-40C, incluida la selección de aplicabilidad por tipo de dispositivo descrita en 5.1.2 \citep{ECSSE2040}. En el alcance académico se aplican revisiones de diseño, ensayos reproducibles y control de versiones. La cualificación ambiental, la aceptación de equipos para vuelo, las revisiones formales de un proyecto espacial y el aseguramiento de producto quedan fuera del ensayo.
+El Cuadro~\ref{tab:procesos_nasa} organiza la secuencia. Si una prueba detecta una desviación, se conserva su resultado, se identifica el requisito o la interfaz afectada y se repiten las comprobaciones pertinentes después de corregir el diseño. Los cambios de requisitos se registran como cambios de línea base, con su fundamento y una nueva verificación. Esta trazabilidad sigue el enfoque de gestión de requisitos y de configuración del manual \citep[seccs.~6.2 y 6.5]{NASA_SEH_2016}.
 
-\figurapendiente{fig:ecss}{Adaptación del ciclo de ingeniería y verificación}{Representar requisito, diseño, implementación, verificación por componente y prueba de banco. Mostrar los productos trazables de cada actividad y la realimentación por incidencias.}{Elaboración propia con base en los estándares citados en esta sección.}
+\subsection{Aplicación complementaria de ECSS}
+Se usan ECSS-E-ST-10C Rev.~1, anexo N, para vincular requisitos y evidencia, y ECSS-E-ST-10-06C, sección~8.2, para revisar su formulación. El plan de verificación y su registro se organizan con los anexos A y B de ECSS-E-ST-10-02C Rev.~1. Los anexos B y C de ECSS-E-ST-10-03C Rev.~1 orientan la especificación y el procedimiento de los ensayos \citep{ECSSE10,ECSSE06,ECSSE02,ECSSE03}.
 
 \subsection{Elemento evaluado y objetivo TRL 4}
-El elemento es el montaje integrado OV7670 y Arty Z7-10, desde la configuración de cámara hasta el cuaternión y la validez en PL, para una prueba con escenas G5 en laboratorio. El monitor, el anfitrión y el PS habilitan el banco. El objetivo de madurez es TRL~4, atendiendo a la identificación del elemento y a la evidencia de verificación funcional de ECSS-E-AS-11C y ECSS-E-HB-11A, en especial las secciones 5.2.2 y 5.3.4 del manual \citep{ECSSAS11,ECSSHB11}. El expediente deberá reunir requisitos funcionales preliminares, diseño del montaje, plan aplicado y resultados trazables de sus funciones integradas. La factibilidad es la pregunta de investigación, ECSS organiza la evidencia, TRL expresa madurez, los KPI cuantifican el desempeño y el prototipo produce las observaciones.
-
-\figurapendiente{fig:trl}{Evidencia prevista para la evaluación TRL 4}{Relacionar definición del elemento, requisitos, montaje, plan y resultados. Indicar qué documentos aporta el piloto y cuáles se completan con la evaluación confirmatoria.}{Elaboración propia basada en ECSS-E-HB-11A, sección 5.3.4.}
+El elemento evaluado es el montaje de laboratorio que integra la cámara OV7670 y la cadena de adquisición, procesamiento e inferencia de actitud en la lógica programable de la Arty Z7-10. El monitor y el equipo anfitrión proporcionan estímulos y registro. El objetivo TRL~4 corresponde a la verificación funcional del montaje integrado en laboratorio. Su evaluación exige reunir la definición del elemento y del montaje, los requisitos funcionales preliminares, el diseño, el plan de ensayo aplicado y los informes que acrediten el funcionamiento conjunto \citep[secc.~5.3.4]{ECSSHB11}. Los ensayos de adquisición de la revisión anterior acreditan esa etapa en su propia configuración. La evaluación del montaje integral requiere evidencia desde el sensor hasta la actitud.
 
 \section{Propuesta de solución}
-Se adoptó una arquitectura por cuadro. La cámara se inicializa desde la lógica, la BRAM conserva la imagen, y las etapas posteriores consumen registros de menor dimensión. La captura y la proyección del patrón permiten observar los compromisos de una interfaz real. La decisión de conservar un cuadro completo facilita verificar la luminancia byte a byte, reinyectar imágenes en simulación y reconstruir el vínculo entre captura y actitud. Su costo directo es la ocupación de BRAM y la espera hasta completar un cuadro.
+Se adoptó una arquitectura por cuadro. La cámara se inicializa desde la lógica, la BRAM conserva la imagen, y las etapas posteriores consumen registros de menor dimensión. La captura y la proyección del patrón permiten observar los compromisos de una interfaz real. La decisión de conservar un cuadro completo facilita verificar la luminancia byte a byte, reinyectar imágenes en simulación y reconstruir el vínculo entre captura y actitud. Esta decisión requiere memoria BRAM y completar el cuadro antes del procesamiento.
 
 \section{Arquitectura general del prototipo}
 \label{sec:arquitectura}
@@ -39,9 +51,8 @@ Estimación de actitud & Vectores asociados a cuaternión y validez & Inicio, fi
 \end{tabularx}
 \end{table}
 
-\texttt{top\_star\_tracker} coordina \texttt{top\_captura\_centroide}, el identificador y TRIAD. Como se esquematiza en la Figura~\ref{fig:integral}, el control superior espera el resultado de centroides, inicia identificación, inicia actitud y luego da acceso a los emisores de imagen, centroides, coincidencias y actitud. El PS proporciona el disparo mediante GPIO EMIO y retransmite datos al puerto USB. La PC configura el estímulo, recibe las tramas y calcula los indicadores. Los rayos, las asociaciones y el cuaternión de salida se calculan en PL. La preparación de ROM y del bitstream se hace fuera de línea.
+\texttt{top\_star\_tracker} coordina \texttt{top\_captura\_centroide}, el identificador y TRIAD. El control superior espera el resultado de centroides, inicia identificación, inicia actitud y luego da acceso a los emisores de imagen, centroides, coincidencias y actitud. El PS proporciona el disparo mediante GPIO EMIO y retransmite datos al puerto USB. La PC configura el estímulo, recibe las tramas y calcula los indicadores. Los rayos, las asociaciones y el cuaternión de salida se calculan en PL. La preparación de ROM y del bitstream se hace fuera de línea.
 
-\figurapendiente{fig:integral}{Arquitectura integral del Star Tracker en FPGA}{Dibujar las cinco etapas del Cuadro~\ref{tab:etapas}, BRAM, lista de centroides, ROM y cuaternión. Delimitar cámara, PL, PS y PC. Identificar líneas de control y la ruta de telemetría.}{Elaboración propia. Base en el XPR activo y en los diagramas de integración de identificación y actitud.}
 
 \section{Selección de plataforma y componentes}
 La placa Arty Z7-10 incorpora el Zynq XC7Z010-1CLG400C \citep{DigilentArtyZ7}. El proyecto Vivado de referencia usa el reloj de proceso de 125 MHz. Se eligió OV7670 por su interfaz DVP y el acceso SCCB a sus registros. La escena se presenta en un monitor Samsung G5 curvo. La cámara permanece fija sobre su soporte. Los cambios de orientación se producen al rotar matemáticamente las direcciones del patrón. El antecedente Nexys A7 documenta una fase de adquisición anterior.
@@ -49,12 +60,31 @@ La placa Arty Z7-10 incorpora el Zynq XC7Z010-1CLG400C \citep{DigilentArtyZ7}. E
 \section{Diseño de la etapa de adquisición de imagen}
 \texttt{i2c\_configuracion} coordina \texttt{ov7670\_init\_config} y \texttt{i2c\_master}. La ROM de inicialización fija el perfil de cámara. \texttt{ov7670\_xclk\_gen} genera la referencia nominal de 24 MHz con MMCM. El sensor devuelve su PCLK. \texttt{captura}, \texttt{captura\_y} y \texttt{guardar\_imagen} reciben datos de ocho bits con HREF y VSYNC, sincronizan la solicitud, seleccionan luminancia y escriben el cuadro. La BRAM separa PCLK del dominio de lectura a 125 MHz. \texttt{sincronizador\_cdc} transfiere señales de control entre dominios. Se verifica la secuencia SCCB, la selección de bytes, la dimensión, la suma de comprobación y la recuperación ante una captura incompleta.
 
-\figurapendiente{fig:timing}{Secuencia SCCB, XCLK y captura DVP}{Mostrar bloqueo del MMCM, solicitud, VSYNC, HREF, PCLK, alternancia Y/crominancia, escritura y señal de disponibilidad en PL. Indicar los cruces de reloj.}{Elaboración propia con trazas del banco XSim y del observador de adquisición.}
+
+El Algoritmo~\ref{alg:adquisicion_luminancia} adapta el procedimiento de la revisión inicial a las dimensiones del perfil utilizado. La Figura~\ref{fig:captura_antecedente} documenta la máquina de estados de aquella revisión.
+
+\begin{algorithm}[htbp]
+\caption{Adquisición y almacenamiento de un cuadro de luminancia}
+\label{alg:adquisicion_luminancia}
+\small
+\begin{enumerate}
+\item Con la cámara configurada y el reloj estable, aceptar la solicitud y sincronizarla al dominio de captura.
+\item Esperar el inicio del cuadro. Durante cada línea activa, muestrear el bus con \texttt{PCLK} y seleccionar los bytes de luminancia según el orden YUYV.
+\item Escribir cada muestra en la dirección correspondiente a su fila y columna. Reiniciar la fase de selección al comenzar cada línea.
+\item Comprobar la integridad del cuadro antes de anunciar su disponibilidad a la etapa siguiente.
+\end{enumerate}
+\end{algorithm}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.81\linewidth,height=.50\textheight,keepaspectratio]{figuras/capture.png}
+\caption{Máquina de estados para la extracción de luminancia en la revisión de adquisición}
+\label{fig:captura_antecedente}
+\end{figure}
 
 \section{Diseño de la etapa de preprocesamiento de imagen}
-La extracción Y reduce los datos de imagen entregados al detector. En la variante QVGA evaluada, el cuadro activo tiene $320\times240$ muestras, $76\,800$ bytes y 17 bits de dirección. La Figura~\ref{fig:memoria} sitúa las interfaces de lectura y escritura. Después de la escritura, \texttt{umbral\_posicion} recorre las direcciones y reconstruye las coordenadas. El top consultado usa umbral de luminancia 45. El umbral fija un perfil de segmentación y su efecto depende del brillo, exposición y fondo. Se cotejan direcciones y máscaras de entrada conocidas mediante simulación. La comparación con imágenes físicas exige conservar los ajustes de cámara y los bytes recibidos.
+La extracción Y reduce los datos de imagen entregados al detector. En la variante QVGA evaluada, el cuadro activo tiene $320\times240$ muestras, $76\,800$ bytes y 17 bits de dirección. Después de la escritura, \texttt{umbral\_posicion} recorre las direcciones y reconstruye las coordenadas. El top consultado usa umbral de luminancia 45. El umbral fija un perfil de segmentación y su efecto depende del brillo, exposición y fondo. Se cotejan direcciones y máscaras de entrada conocidas mediante simulación. La comparación con imágenes físicas exige conservar los ajustes de cámara y los bytes recibidos.
 
-\figurapendiente{fig:memoria}{Organización de la memoria de cuadro}{Mostrar direcciones por filas, puertos con relojes distintos, lectura registrada y coordinación de escritura, procesamiento y envío.}{Elaboración propia. Base en \texttt{bram\_imagen.vhd} y \texttt{top\_captura\_centroide.vhd}.}
 
 \section{Diseño de la etapa de detección de estrellas}
 \texttt{deteccion\_centroides} coordina el recorrido y el agrupamiento. \texttt{agrupar\_pixeles} usa vecindad de ocho, etiquetas, información de líneas y acumulación por grupo. El tamaño de los registros y las memorias es finito. La conectividad permite unir regiones que cruzan filas, y la limitación por área descarta componentes ajenos al tamaño esperado. La comprobación considera uniones, componentes aislados, borde, regiones densas y tabla de grupos. Se registra el desborde para interpretar cuadros que superen la capacidad.
@@ -62,7 +92,6 @@ La extracción Y reduce los datos de imagen entregados al detector. En la varian
 \section{Cálculo de centroides}
 \texttt{calcular\_centroides} recibe área, suma de luminancia y momentos por grupo. Los acumuladores de momentos son de 32 bits y la suma de luminancia entregada tiene 25 bits. La división secuencial escala el numerador según la Ec.~\eqref{eq:centroide} para obtener coordenadas sin signo de 17 bits con ocho fraccionales. Los registros contienen coordenadas, área e intensidad. \texttt{lista\_estrellas} conserva hasta 64 entradas y comunica el conteo y el desborde. La división se contrasta con un modelo de referencia y se comprueba la lista ante lectura indexada y exceso de capacidad. La validación óptica del error de centroide requiere una referencia medida en píxeles.
 
-\figurapendiente{fig:detector}{Flujo del etiquetado y cálculo de centroides}{Mostrar vecinos consultados, fusión de etiquetas, acumulación, descarte por área, divisor y lista indexada. Indicar dónde se puede producir un desborde.}{Elaboración propia basada en el RTL del subsistema de detección.}
 
 \section{Generación de patrones estelares}
 \label{sec:banco}
@@ -72,7 +101,15 @@ La configuración nominal del modo concentrado usa distancia de 190 mm, focales 
 
 Los ajustes del modelo establecen una referencia nominal. Para cuantificar la incertidumbre de esa referencia se debe medir la posición relativa, repetir el montaje, estimar intrínsecos y distorsión y verificar la proyección con puntos independientes. La presentación en pantalla introduce efectos de muestreo, brillo y curvatura. El ensayo fija los controles de cámara, el brillo, la iluminación y la estabilización antes de cada disparo.
 
-\figurapendiente{fig:banco}{Montaje de laboratorio y generación de escenas}{Mostrar cámara y soporte fijos, monitor curvo, ejes de pose, distancia medida, cableado y panel de control. Añadir un esquema de la intersección rayo a pantalla e identificar el sistema que produce la referencia.}{Fotografía y esquema propio. Fuentes de geometría en \texttt{Documentacion/Geometria\_patron} y generador G5.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.73\linewidth,height=.42\textheight,keepaspectratio]{figuras/montaje.png}
+\caption{Montaje utilizado para la prueba física de adquisición en la revisión anterior}
+\label{fig:montaje_adquisicion_historico}
+\end{figure}
+
+La Figura~\ref{fig:montaje_adquisicion_historico} conserva la evidencia del montaje anterior con Nexys A7 y captura QQVGA. Documenta el procedimiento de adquisición física que precedió al banco de actitud descrito en esta sección.
 
 \section{Gestión de catálogo o patrones de referencia}
 Las direcciones estelares astronómicas, como las de Hipparcos, sirven para describir el fundamento de un rastreador. La prueba G5 emplea una ROM de 48 direcciones sintéticas e índices del catálogo compatibles con la semilla y el patrón mostrado. \texttt{catalogo\_estelar\_g5\_pkg} y \texttt{pares\_estelares\_g5\_pkg} empaquetan las referencias y los pares de búsqueda. La tabla reportada contiene 322 pares organizados en intervalos angulares de $0{,}25^\circ$. La preparación es externa y queda fijada en el bitstream. Se cotejan los ID y la separación calculada con los archivos generados, y se registra el perfil de calibración para evitar tablas incongruentes con la geometría.
@@ -92,12 +129,10 @@ Las direcciones estelares astronómicas, como las de Hipparcos, sirven para desc
 \end{enumerate}
 \end{algorithm}
 
-\figurapendiente{fig:id}{Búsqueda de correspondencias por pares}{Mostrar la lista ordenada, cálculo de rayos, cubetas de pares, dos órdenes del ancla, prueba de consistencia y selección final.}{Elaboración propia. Fuente en los diagramas de identificación de \texttt{06\_preparar\_banco}.}
 
 \section{Estimación funcional de actitud}
 \texttt{calcular\_actitud\_triad} construye dos bases ortonormales según la Ec.~\eqref{eq:triad}, transforma cámara a referencia y obtiene el cuaternión. El RTL usa productos vectoriales, operaciones de raíz y división y normalización en punto fijo. \texttt{normalizar\_vector4} y \texttt{dividir\_sin\_signo} forman parte del camino numérico. La validación interna usa correspondencias adicionales y un límite de residuo para descartar soluciones inconsistentes. Cada componente transmitida es un entero con signo de 32 bits escalado por $2^{15}$. La señal de fin permite distinguir un resultado inválido de una toma aún en curso. Los casos de prueba incluyen la identidad, poses giradas y asociaciones insuficientes o incoherentes.
 
-\figurapendiente{fig:triad}{Arquitectura del estimador TRIAD}{Canalizar correspondencias, selección de dos vectores, normalización, rotación, cuaternión y validación por residuo. Mostrar dónde se conserva el punto fijo.}{Elaboración propia. Fuente en los diagramas de actitud de \texttt{06\_preparar\_banco}.}
 
 \section{Diseño experimental}
 El DoE-02 plantea un factorial completo $3\times3\times4$ con niveles $-15^\circ,0^\circ,15^\circ$ en $X$, $-24^\circ,0^\circ,24^\circ$ en $Y$ y $0^\circ,90^\circ,180^\circ,270^\circ$ en $Z$. Las 36 condiciones se repiten en seis rondas, una vez por ronda y en orden aleatorio reproducible, para 216 peticiones. El DoE-01 había previsto 180 peticiones. La revisión usa la variación piloto para estimar 207 peticiones bajo independencia y un margen de cinco puntos porcentuales para la tasa. Redondear a seis réplicas equilibra las celdas. La estimación de tamaño es provisional por dependencia intrapose e incertidumbre de la referencia. Para un piso inferencial se deberá fijar la regla de intervalo antes de la corrida.
@@ -107,22 +142,33 @@ Los factores son los tres ejes de pose. La ronda permite bloquear cambios tempor
 
 \seccionconcabecera{Requerimientos del prototipo}{Requerimientos y especificaciones del prototipo}
 \label{sec:requisitos}
-Los identificadores de la matriz conservan el enlace con los LAP vigentes. Las comprobaciones de integridad, asociación, temporización y recursos amplían el diagnóstico y preservan su versión de evidencia. Los límites K1--K3 son propuestas del plan de aceptación. Se justifican como precisión funcional del banco, piso inicial de disponibilidad y presupuesto de cómputo posterior a captura. Su aprobación y alcance deben registrarse antes del factorial. Las metas de diseño anteriores de 0,1 grados RMS y 100 ms desde solicitud tienen alcance y origen distintos.
+La matriz vincula los identificadores del Cuadro~\ref{tab:requerimientos_cap1} con el método de verificación y el registro esperado. Los criterios de $1^\circ$ RMS y $80\,\%$ son propuestas de aceptación del banco. Su aprobación depende de la incertidumbre de la referencia y de la regla de decisión para la proporción. El límite integral de latencia requiere un presupuesto propio y aprobación previa al ensayo de aceptación.
 
 \input{matriz_verificacion}
 
-\section{Métricas de evaluación}
-Se define $K_1=\sqrt{\sum_{i=1}^{N_v}e_i^2/N_v}$ en grados y $K_2=100N_v/N$ en porcentaje. Una salida se considera válida si está marcada como tal y se dispone de una trama íntegra para esa solicitud. Las salidas válidas sin referencia utilizable se reportan como faltantes para la métrica de error. En ese caso el denominador de K1 es el número de discrepancias evaluables y se informa junto con $N_v$.
+\section{Medición de las medidas de éxito}
+Para RD-01 se calcula el error angular $e_i$ con la Ec.~\eqref{eq:error}, se convierte a grados y se obtiene $\sqrt{\sum_i e_i^2/N_e}$, con $N_e$ igual al número de respuestas válidas con referencia utilizable. Se informan $N_e$ y los casos sin referencia. Para RD-02 se calcula $100N_v/N$, donde $N_v$ es el número de solicitudes con respuesta íntegra, asociada y marcada como válida, y $N$ es el total de solicitudes ejecutadas. Se informa el conteo por condición. Si se utiliza una regla inferencial, se fija previamente el tratamiento de las réplicas por pose.
 
-Para K3 se suman los ciclos de centroides, identificación y TRIAD y se dividen entre $125\cdot10^6$ Hz. Cinco milisegundos equivalen a 625\,000 ciclos. Se informa la cobertura $N_t/N$ y se incluyen resultados inválidos que entregan contadores. La latencia de adquisición va desde el inicio instrumentado de captura hasta cuadro disponible en BRAM. La latencia extremo a extremo interna se define desde la solicitud hasta que se dispone del resultado de actitud, e incluye la espera anterior al inicio del intervalo de captura. El tiempo extremo a extremo observado en PC incluye, además, serialización, puente y recepción. La frecuencia de actualización es el número de resultados por unidad de tiempo bajo un régimen definido. Su medición requiere conocer solapes, esperas y retorno a disponibilidad para la siguiente solicitud.
+Para RD-03 se registran en una base de tiempo común el instante en que la lógica acepta el disparo y el instante en que está disponible el resultado de actitud o la invalidez. La resta incluye la espera al inicio del cuadro, su adquisición y el procesamiento. Se informa el máximo observado y la cobertura del registro. Las solicitudes sin respuesta se registran con su condición de vencimiento. Para cerrar el requisito deben contar con evidencia temporal suficiente. Una cota garantizada requiere justificar el peor caso para el dominio definido.
+
+Como diagnóstico se conserva el tiempo de procesamiento posterior a la disponibilidad del cuadro. El criterio provisional de 5~ms de LAP 03 corresponde a la suma instrumentada de ciclos de centroides, identificación y TRIAD. Se registra aparte de RD-03 y de la latencia observada en la computadora, que incluye comunicación y recepción.
 
 \section{Procedimiento de implementación}
 Se verificaron primero las interfaces de adquisición y acceso a cuadro. Después se integraron detección, identificación y TRIAD con pruebas unitarias o de subsistema. Vivado elaboró, sintetizó, colocó y ruteó la jerarquía. El análisis temporal separó setup y hold e identificó la cobertura de restricciones. La preparación de cada prueba física vincula el BIT, el XSA cuando corresponde, el ejecutable del puente y las fuentes de los paquetes. Se conservan huellas de los bitstreams de los dos pilotos. Los bancos XSim permiten comprobar entradas exactas y contar ciclos sin sustituir los ensayos físicos.
 
+La Figura~\ref{fig:sim_captura_historica} muestra una traza del banco funcional de adquisición de la revisión QQVGA. La prueba de integración se retoma con las dimensiones del perfil QVGA y con estímulos conocidos desde la entrada digital. Se contrasta la secuencia de escritura, la disponibilidad del cuadro y el contenido leído con la referencia del banco de simulación.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figuras/tb_global_captura_bram.png}
+\caption{Simulación de captura y escritura en memoria de la revisión de adquisición}
+\label{fig:sim_captura_historica}
+\end{figure}
+
 \section{Procedimiento de validación funcional}
 La PC presenta y confirma la pose, espera la estabilización y solicita una foto. La recepción preserva STY1, STC1, STM1 y STQ3 según versión. Los cuatro registros se vinculan por número de foto y la aplicación guarda pose, incidencias y resultados por ID. El cálculo angular compara cuaterniones normalizados en el mismo marco. Se valida integridad y asociación de tramas antes de informar un KPI. Después de cerrar la matriz, cada LAP conserva las condiciones, el conteo de solicitudes, las mediciones disponibles, las desviaciones y la decisión de aceptación.
 
-\section{Criterio de avance de la implementación}
+\section{Decisión de factibilidad y evaluación de madurez}
 \label{sec:dictamen}
 El análisis de factibilidad comienza verificando la frontera de PL y la cadena integrada con cámara física. A continuación contrasta los requisitos críticos de funcionamiento, temporización y desempeño con la matriz y los LAP congelados. Una evidencia que cubra un requisito en sus condiciones permite registrarlo como cumplido. Una medición fuera del criterio en una prueba aplicable se registra como incumplimiento, con alcance e incidencia. Una prueba ausente, parcial o sin referencia suficiente queda pendiente y mantiene abierto el juicio que dependa de ella. La madurez se revisa por las evidencias del elemento de laboratorio, conforme al Cuadro~\ref{tab:trl}. El cierre de la aceptación requiere identificar qué configuración y qué dominio experimental resuelve la pregunta.
 

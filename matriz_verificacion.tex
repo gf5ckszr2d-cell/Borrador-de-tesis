@@ -1,18 +1,19 @@
-\begin{table}[htbp]\centering\small
-\caption{Trazabilidad de requisitos, verificación e indicadores}
+\begin{table}[htbp]
+\centering\small
+\caption{Trazabilidad de los requerimientos y sus métodos de verificación}
 \label{tab:verificacion}
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}L{.125\linewidth}YYL{.175\linewidth}YY@{}}
+\begin{tabularx}{\linewidth}{@{}L{.14\linewidth}YYY@{}}
 \toprule
-ID & Requerimiento & KPI o indicador & Criterio & Método & Evidencia esperada \\
+ID & Criterio de verificación & Método & Registro esperado \\
 \midrule
-RF-06, EF-06 & Estimar actitud & K1, RMSE angular & $\leq1^\circ$ entre salidas evaluables & LAP 01, comparación en marco común & Pose, cuaterniones, error y cobertura \\
-RF-01, RF-05,\newline RF-06 & Adquirir, identificar y resolver & K2, disponibilidad de actitud & $\geq80\,\%$ de todas las peticiones & LAP 02, banco físico & Registro de cada petición y causa de fallo \\
-RF-07, EF-05 & Completar el procesamiento & K3, latencia PL & $\leq5$ ms por corrida con medición & LAP 03, contadores a 125 MHz & Ciclos por etapa y cobertura \\
-Adquisición & Entregar cuadro completo y trazable & Integridad de imagen & Dimensión y payload del perfil. Suma válida & Testbench y banco físico & Bytes Y8 y tramas vinculadas \\
-Centroides e ID & Entregar salidas coherentes en entradas conocidas & Conteo, centroide, IDs & Coincidencia con vectores del caso de prueba & Simulación y revisión de aritmética & Referencia, lista e incidencias \\
-Diseño físico & Alojar la cadena en PL y operar a 125 MHz & LUT, FF, BRAM, DSP y holguras & Dentro de capacidad. WNS y WHS $\geq 0$ para caminos restringidos & Análisis posruteo e inspección & Utilización, timing, DRC, CDC y configuración \\
+RI-01 & Cadena desde la adquisición digital hasta la actitud ejecutada en PL. & Inspección del diseño y ensayo integrado. & Asignación funcional y registros de entrada y salida. \\
+RF-01 & Cuadro íntegro conforme al perfil de adquisición. & Prueba RTL y prueba con cámara. & Dimensiones, secuencia de muestras y trazas. \\
+RF-05 & Correspondencias acordes con las entradas conocidas. & Ensayo con imágenes de referencia. & Identificadores esperados y obtenidos. \\
+RF-06 & Salida en el marco definido y validez explícita. & Casos con solución conocida y casos de rechazo. & Actitud, marco y estado final. \\
+RD-01 & RMSE angular dentro de tolerancia. Propuesta $\leq1^\circ$. & Comparación en marco común. & Error por solicitud evaluable y cobertura. \\
+RD-02 & Proporción dentro del criterio de aceptación. Propuesta $\geq80\,\%$. & Prueba de banco. & Conteo completo del lote y estados. \\
+RD-03 & Latencia integral dentro del límite aprobado. Límite pendiente. & Ensayo con marcas temporales de aceptación y fin. & Intervalos, máximo observado y solicitudes sin respuesta. \\
+RI-02 & Recursos dentro de capacidad y cierre de las restricciones temporales del diseño. & Análisis posruteo e inspección. & Informes de utilización, temporización y cobertura de restricciones. \\
 \bottomrule
 \end{tabularx}
-\par\smallskip{\footnotesize Los tres primeros criterios proceden de las fichas LAP y tienen estado provisional. Las filas descriptivas son comprobaciones complementarias sin un ID nuevo de requisito.}
 \end{table}
