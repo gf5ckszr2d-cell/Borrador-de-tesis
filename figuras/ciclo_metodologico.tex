@@ -1,0 +1,22 @@
+\begingroup
+\setlength{\unitlength}{1mm}
+\definecolor{metodotinta}{RGB}{28,62,82}
+\newcommand{\etapametodo}[4]{%
+  \put(#1,#2){\color{metodotinta}\framebox(52,18){%
+    \parbox{49mm}{\centering\small\bfseries #3\par
+      \normalfont\footnotesize #4}}}}
+\begin{picture}(140,73)
+\etapametodo{2}{52}{1. Definir requisitos}{Escenario de laboratorio y criterios de aceptación}
+\etapametodo{84}{52}{2. Diseñar la arquitectura}{Funciones, interfaces y representación numérica}
+\etapametodo{84}{23}{3. Integrar el prototipo}{Cadena en FPGA desde la cámara hasta el cuaternión}
+\etapametodo{2}{23}{4. Verificar y validar}{Contraste con los requisitos y evaluación en el banco G5}
+\put(54,61){\vector(1,0){30}}
+\put(110,52){\vector(0,-1){11}}
+\put(84,32){\vector(-1,0){30}}
+\put(28,23){\line(0,-1){16}}
+\put(28,7){\line(1,0){110}}
+\put(138,7){\line(0,1){40}}
+\put(138,47){\vector(-1,0){27}}
+\put(82,10){\makebox(0,0)[b]{\footnotesize Ante una desviación, corregir y repetir la prueba.}}
+\end{picture}
+\endgroup
