@@ -2,6 +2,8 @@
 \small
 \setstretch{1.0}
 \setlength{\parskip}{0pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.16}
 \begin{longtable}{@{}L{.10\textwidth}L{.17\textwidth}L{.32\textwidth}L{.32\textwidth}@{}}
@@ -18,7 +20,7 @@ ID & Función & Requerimiento & Fundamento \\
 \endfoot
 RI-01 & Integración íntegra en PL & Ejecutar las cinco etapas operativas en lógica programable, desde la interfaz digital hasta el resultado terminal. & Alcance de la investigación; la integración en un SoC no implica ejecución íntegra en PL \citep[seccs.~4.3--4.4]{NASA_SEH_2016}. \\ \addlinespace[2pt]
 RF-01 & Adquisición digital & Recibir y conservar el cuadro Y8 ordenado; señalizar imposibilidad de adquisición. & La posición de las muestras determina las coordenadas de imagen \citep{OmniVisionOV7670_2005}. \\ \addlinespace[2pt]
-RF-02 & Preprocesamiento & Obtener candidatos por luminancia conservando coordenadas y valores. & Segmentación de las fuentes respecto del fondo \citep{Liebe2002}. \\ \addlinespace[2pt]
+RF-02 & Preproce\-samiento & Obtener candidatos por luminancia conservando coordenadas y valores. & Segmentación de las fuentes respecto del fondo \citep{Liebe2002}. \\ \addlinespace[2pt]
 RF-03 & Detección y centroides & Agrupar fuentes y entregar coordenadas subpíxel, cantidad y estado ante ausencia o desborde. & Direcciones observadas dependientes de la localización de centroides \citep{Liebe2002}. \\ \addlinespace[2pt]
 RF-05 & Identificación & Asociar observaciones con ID de catálogo sin duplicación; rechazar hipótesis inadmisibles. & Correspondencias geométricas necesarias para resolver la rotación \citep{MortariEtAl2004,MarkleyCrassidis2014}. \\ \addlinespace[2pt]
 RF-06 & Estimación y validez & Estimar un cuaternión en el marco y formato definidos, diferenciando aceptación y rechazo. & TRIAD y representación interpretable de actitud \citep{ShusterOh1981,MarkleyCrassidis2014}. \\ \addlinespace[2pt]
