@@ -45,8 +45,16 @@ jobs:
               'proyeccion central sobre un plano virtual',
               'estimacion de actitud y discrepancia angular',
               'matriz consolidada de requerimientos',
-              'seleccion de conceptos y componentes',
-              'matriz morfologica',
+              'arquitectura funcional de la cadena en pl',
+              'organizacion funcional del banco experimental',
+              'matriz morfologica de conceptos funcionales',
+              'recursos nominales de alternativas de plataforma',
+              'comparacion documental de sensores de imagen',
+              'unidades rtl de referencia por funcion',
+              'flujo de identificacion por pares en la revision',
+              'interfaces y representaciones del perfil',
+              'plan complementario de verificacion digital',
+              'procedimiento de calibracion y contraste',
               'lap-02: disponibilidad de determinaciones validas',
           ]
           found = []

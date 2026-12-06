@@ -40,3 +40,9 @@
 - Se completan los fundamentos de marcos, rotaciones y cuaterniones, óptica y flujo digital de imágenes, segmentación, correspondencias e identificación, estimación TRIAD y verificación de desempeño. Los valores particulares se conservan en metodología.
 - Se amplían lógica combinacional y secuencial, FSM, organización de memorias, latencia y aritmética de punto fijo; se incorporan fundamentos de CDC y figuras conceptuales de proyección y sincronización, con referencias técnicas UG473 y UG949. Se conservan todas las etiquetas de ecuaciones existentes.
 - Se prepara una revisión visual automatizada de páginas seleccionadas en CI para suplir la indisponibilidad del entorno local.
+
+## Fase 2 — Capítulo 3 y anexos técnicos
+
+- Se consolida la selección cualitativa, matriz morfológica y alternativas de partición, plataforma, sensor y banco; se documentan capacidades DS190/DS180 y datos del fabricante del G5, sin puntuaciones ni comparación de prestaciones no ensayada.
+- Se explicitan las cinco etapas en la organización de 3.5 y se incorporan esquemas funcionales de arquitectura y banco. Se ajusta la atribución del antecedente de 10 Hz a la cadena híbrida de von Wielligh, manteniendo RD-03a en 10 ms. Se conservan cálculos existentes y se explicitan las tolerancias internas sin convertirlas en criterios independientes de K1.
+- Se completan matrices en Anexo A y contenidos de referencia B–G, preservando rutas y revisiones. Se incorporan dos diagramas existentes del repositorio técnico sin alterar RTL. Se amplían los procedimientos LAP del Anexo I y se conserva DOE H (216 solicitudes). Se actualiza FIGURAS_PENDIENTES.md con las evidencias solicitadas a Codex y su destino.

@@ -1,18 +1,73 @@
 \appendix
-% Estructura de anexos de la línea base. A--G, I--J requieren complementación técnica en fase 2; H contiene el diseño confirmatorio, no resultados.
+% Los anexos distinguen especificaciones, evidencia de desarrollo y registros de aceptación.
 \begingroup
 \let\cleardoublepage\clearpage
 \chapter{Selección de conceptos y componentes}\label{anx:seleccion}
-Se reserva la documentación de la matriz morfológica y matrices de selección de alternativas de arquitectura, plataforma y sensor conforme a los criterios técnicos de la sección de diseño de la arquitectura. No se incluyen puntuaciones ni comparaciones sin antecedentes verificables.
+\input{anexo_seleccion}
 
 \chapter{Jerarquía de módulos RTL}\label{anx:rtl}
-La revisión pública de referencia se localiza en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva}{Tesis\_definitiva (commit 28888116)}. La estructura se complementará con la jerarquía del bitstream seleccionado, sus unidades superiores y la asignación funcional PL/PS. No se presupone que toda revisión corresponda al mismo bitstream.
+La revisión pública de referencia se localiza en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva}{Tesis\_definitiva (commit 28888116)}. El proyecto XPR contiene fuentes incorporadas en \texttt{sources\_1/new} y \texttt{sources\_1/imports/fuentes}; las restricciones y el diseño de bloques documentan las conexiones. El Cuadro~\ref{tab:jerarquia_ref} organiza las unidades de referencia por función. Los nombres no sustituyen la jerarquía elaborada del bitstream de aceptación.
+
+\begin{table}[H]\centering\small
+\caption{Unidades RTL de referencia por función}
+\label{tab:jerarquia_ref}
+\begin{tabularx}{\linewidth}{@{}L{.24\linewidth}YY@{}}
+\toprule
+Función & Unidades principales & Evidencia o interfaz \\
+\midrule
+Control integral & \texttt{top\_star\_tracker}, \texttt{top\_captura\_centroide} & Secuencia de adquisición, procesamiento y salida \\
+Adquisición & \texttt{captura}, \texttt{captura\_y}, \texttt{guardar\_imagen}, \texttt{bram\_imagen}, \texttt{i2c\_configuracion}, \texttt{ov7670\_init\_config} & DVP, SCCB, XCLK, cuadro Y8 \\
+Preprocesamiento & \texttt{umbral\_posicion} & Lectura de BRAM y máscara \\
+Detección y centroides & \texttt{deteccion\_centroides}, \texttt{agrupar\_pixeles}, \texttt{calcular\_centroides}, \texttt{lista\_estrellas} & Lista de coordenadas y estado \\
+Identificación & \texttt{star\_identifier}, paquetes \texttt{g5\_ray\_lut\_pkg}, catálogo y pares & Observaciones y asociaciones \\
+Actitud & \texttt{attitude\_triad}, \texttt{normalize4}, \texttt{unsigned\_iterative\_divider}, \texttt{attitude\_math\_pkg} & Cuaternión y validez \\
+Registro y cruces & Emisores de tramas, \texttt{uart\_tx}, \texttt{sincronizador\_cdc} & Señales auxiliares y telemetría \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La revisión de implementación debe conservar la jerarquía elaborada, versión de fuentes y asignación PL/PS del bitstream confirmatorio. La tabla se complementará por inspección de ese proyecto, no mediante inferencia a partir de nombres de fichero.
+% CODEX B: exportar jerarquía elaborada de Vivado con top, instancia, entidad, archivo y función; identificar bitstream, SHA y asignación PL/PS.
 
 \chapter{Diagramas de submódulos y máquinas de estados}\label{anx:diagramas}
-Ubicación para los diagramas seleccionados de adquisición, procesamiento e integración. Se incorporarán únicamente los que permitan explicar fronteras y decisiones de diseño, con referencia a la versión correspondiente.
+En las revisiones archivadas de identificación y actitud se conservan diagramas del diseño RTL. Las Figs.~\ref{fig:rtl_id_ref} y \ref{fig:rtl_actitud_ref} ilustran los caminos de datos de esas etapas; corresponden a la revisión documentada, no a la comprobación de una nueva configuración.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\linewidth]{figuras/rtl_id_flujo_ref.png}
+\caption{Flujo de identificación por pares en la revisión archivada}
+\label{fig:rtl_id_ref}
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar/01_identificacion/diagramas/00_flujo.png}{repositorio técnico, 01\_identificacion, commit 28888116}.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figuras/rtl_actitud_flujo_ref.png}
+\caption{Flujo de estimación TRIAD en la revisión archivada con salida STQ2}
+\label{fig:rtl_actitud_ref}
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar/04_actitud/diagramas/00_flujo.png}{repositorio técnico, 04\_actitud, commit 28888116}.}
+\end{figure}
+
+La versión STQ3 incorpora contadores de ciclos al registro de actitud, como se indica en el Anexo~\ref{anx:interfaces}. Se reserva la incorporación de los diagramas de estado representativos que correspondan a la revisión confirmatoria: control de adquisición con recuperación, agrupamiento, identificación y estimación. La política finita de adquisición se describe en la Sección~\ref{sec:politica_adquisicion}.
+% CODEX C: recuperar diagramas vectoriales o legibles del bitstream de aceptación; distinguir la versión STQ2/STQ3 y no presentar el timeout como implementado sin evidencia.
 
 \chapter{Memorias, formatos numéricos e interfaces}\label{anx:interfaces}
-Se organiza la especificación de memorias, anchos, escalas, interfaces, dominios de reloj y cruces CDC. Los cálculos de la Sección~\ref{sec:etapas} constituyen el fundamento; las tablas de señales y estados se completarán con la revisión de referencia. El \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Ensayos_G5/Informes/latencia_fpga.md}{registro de latencia STQ3 (commit 28888116)} explica qué intervalos cubren los contadores actuales.
+Se organiza la especificación de memorias, anchos, escalas, interfaces, dominios de reloj y cruces CDC. Los cálculos de la Sección~\ref{sec:etapas} constituyen el fundamento; las tablas de señales y estados se completarán con la revisión de referencia. El \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Ensayos_G5/Informes/latencia_fpga.md}{registro de latencia STQ3 (commit 28888116)} explica qué intervalos cubren los contadores actuales. La revisión pública documenta el siguiente perfil de entradas y salidas; los parámetros exactos se contrastarán con la revisión confirmatoria.
+\begin{table}[H]\centering\small
+\caption{Interfaces y representaciones del perfil de referencia}
+\label{tab:interfaces_ref}
+\begin{tabularx}{\linewidth}{@{}L{.25\linewidth}YY@{}}
+\toprule
+Dato o interfaz & Representación nominal & Control y alcance \\
+\midrule
+Imagen DVP & YUV 4:2:2, bus de 8 bits; QVGA & PCLK, HREF y VSYNC; configuración SCCB \\
+Cuadro de luminancia & $320\times240$, Y8; dirección de 17 bits & Propiedad de la BRAM y cuadro disponible \\
+Lista de fuentes & Hasta 64 centroides; coordenadas con 8 bits fraccionales & Conteo, intensidad, área y desborde \\
+Identificación & Hasta 8 observaciones; ROM de 48 direcciones y 322 pares & Conteo, ID e hipótesis de correspondencias \\
+Cuaternión & Cuatro enteros con escala $2^{15}$ & Estado de validez y resultado terminal \\
+Diagnóstico & STY1, STC1, STM1, STQ2/STQ3 & Asociación por foto, suma de comprobación y ciclos en STQ3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Los parámetros numéricos del Cuadro~\ref{tab:interfaces_ref} describen la revisión pública de referencia y no sustituyen la extracción de anchos, señales, ROM y configuración del bitstream de aceptación.
 \paragraph{Evidencias de verificación de RD-03 y RD-03a.} En la configuración de bitstream y sensor destinada al DOE, se necesita identificar:
 \begin{enumerate}
 \item Perfil efectivo OV7670 y trazas de VSYNC/HREF/PCLK: período de cuadro y duración de captura, espera desde aceptación hasta primer VSYNC, duraciones por cuadro y recaptura, comportamiento ante cuadro incompleto y política finita de reintentos y vencimientos. Identificar marcas de $t_0,t_1,t_2,t_3$ y verificar un intento inicial, como máximo un reintento adicional, rechazo de cuadros incompletos, timeout y estado explícito de invalidez al agotarse la política. La configuración de ambos parámetros se congela previo al DOE.
@@ -21,13 +76,43 @@ Se organiza la especificación de memorias, anchos, escalas, interfaces, dominio
 Estas evidencias permiten verificar la integridad y terminación de las transacciones, contrastar el presupuesto de procesamiento de 10 ms y caracterizar adquisición y respuesta integral por separado.
 
 \chapter{Verificación digital complementaria}\label{anx:verifdigital}
-Se organizarán los bancos XSim, vectores de entrada, salidas esperadas y resultados por etapa y de integración. La documentación principal conserva las evidencias disponibles; las pruebas adicionales y una simulación representativa de cadena completa deberán vincularse con su configuración. No se crean resultados de simulación en esta fase.
+Las pruebas digitales verifican funciones con entradas conocidas y estados esperados. Las evidencias archivadas de \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar}{Integracion\_estelar} incluyen bancos de identificación y actitud y reportes de implementación. La simulación de adquisición histórica se conserva en la Sección~\ref{sec:politica_adquisicion}. El Cuadro~\ref{tab:plan_digital} establece casos representativos para la revisión de aceptación; no acredita su ejecución.
+
+\begin{table}[H]\centering\small
+\caption{Plan complementario de verificación digital}
+\label{tab:plan_digital}
+\begin{tabularx}{\linewidth}{@{}L{.22\linewidth}YY@{}}
+\toprule
+Bloque & Casos representativos & Comparación y evidencia \\
+\midrule
+Adquisición & Cuadro íntegro; incompleto; recaptura; timeout sin VSYNC & Conteo de bytes, direcciones, estado terminal y límites de intentos \\
+Segmentación y centroides & Fondo; fuente única; unión diagonal; borde; desborde & Máscara, centroides cuantizados y estado \\
+Identificación & Patrón conocido; observaciones insuficientes; asociaciones incompatibles & ID esperados; decisión de aceptación/rechazo \\
+Actitud & Giro conocido; par degenerado; residuo incompatible & Cuaternión, norma, signo equivalente y estado \\
+Cadena completa & Estímulo DVP conocido y caso de rechazo & Marcas $t_0$ a $t_3$, resultados intermedios y ciclos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Para cada caso se conserva el estímulo, la respuesta de referencia, la versión de RTL, el banco de prueba, las señales seleccionadas, el resultado y el registro de aceptación. La evidencia representativa de cadena completa debe mostrar las fronteras de medición y el estado de salida; no se exige incorporar una forma de onda por cada módulo.
+% CODEX E: suministrar tabla de casos con ruta y resultado, imagen legible de simulación integral, registros de ciclo, y pruebas de timeout; preservar estímulos y scripts.
 
 \chapter{Informes de implementación FPGA}\label{anx:implementacion}
-Se incorporarán reportes Vivado de utilización, DRC, timing, cobertura de restricciones y CDC del mismo bitstream que se empleará en aceptación. Los resultados parciales de distintas revisiones se presentan separadamente en el capítulo de resultados.
+El repositorio conserva informes de utilización, ruteo, CDC y temporización en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar/05_actitud_posruteo}{05\_actitud\_posruteo (commit 28888116)}. Estos informes sustentan el estado de desarrollo, con las cifras y condiciones expuestas en el capítulo de resultados. Para aceptación se utiliza el conjunto de un único bitstream identificado: resumen de utilización, DRC, timing con caminos restringidos y cobertura de entradas y salidas, estado de ruteo y revisión CDC. El informe debe identificar fecha, dispositivo, versión de Vivado, reloj, XDC, SHA del RTL y huella del archivo BIT. Los resultados de revisiones distintas se conservan separados.
+% CODEX F: aportar informes de la versión confirmatoria y explicar las excepciones CDC/XDC con evidencia, sin modificar resultados anteriores.
 
 \chapter{Calibración y configuración experimental}\label{anx:calibracion}
-El banco debe documentar geometría, calibración óptica, comprobación independiente de la referencia, alineación de marcos, incertidumbre expandida, perfil del sensor, iluminación, patrón, catálogo y posición. La descripción funcional y los valores nominales se encuentran en la Sección~\ref{sec:banco}; la caracterización confirmatoria no se acredita hasta disponer de los registros.
+El banco documenta la geometría, la calibración óptica, la comprobación independiente de la referencia y el perfil de adquisición. La descripción funcional y los valores nominales se encuentran en la Sección~\ref{sec:banco}; el informe geométrico de la revisión pública se conserva en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Geometria_patron/Informe_geometrico.pdf}{Documentacion/Geometria\_patron}. El modelo nominal no acredita por sí solo la referencia angular física.
+
+\section{Procedimiento de calibración y contraste}
+\begin{enumerate}
+\item Identificar los instrumentos, la resolución activa, configuración del monitor y sensor, distancia y fijaciones. Medir la posición de la cámara respecto al centro de la superficie y sus ejes; registrar la repetibilidad.
+\item Obtener observaciones de un patrón de control de geometría conocida. Estimar intrínsecos y distorsión con una calibración independiente de la evaluación de actitud \citep{Zhang1998}. Conservar imágenes, coordenadas y resultados del ajuste.
+\item Verificar las direcciones de referencia de puntos distribuidos en el campo mediante su posición física en la pantalla y la geometría medida. Comprobar la convención de ejes y la correspondencia de la pose nominal mediante puntos de control distintos de los utilizados para ajustar el modelo. Los casos de ajuste no sustituyen los casos de validación.
+\item Estimar incertidumbre de la referencia y de la discrepancia angular: incluir resolución, medición de distancia y alineación, calibración, repetibilidad y dependencias entre observaciones; documentar modelo, propagación e incertidumbre expandida del RMSE \citep{JCGM100_2008,JCGM106_2012}.
+\item Congelar perfil óptico y digital, catálogo, versión del generador y posición del banco. Registrar desviaciones; una modificación de geometría o parámetros requiere revisar la calibración antes de aceptación.
+\end{enumerate}
+La caracterización confirmatoria se incorpora con los datos y el informe de calibración; la aceptación de RD-01 exige que la incertidumbre permita decidir respecto al límite.
+% CODEX G: recuperar fotos reales del montaje G5 con escala, datos de calibración y archivos del generador y sus versiones; suministrar tablas de medición, sin sustituir datos físicos por valores nominales.
 
 \chapter{Diseño de experimentos (DOE)}\label{anx:doe}
 \section{Diseño factorial confirmatorio}
@@ -59,16 +144,37 @@ Congelar bitstream y parámetros operativos, incluidos número máximo de intent
 Aplicar RD-01, RD-02, RD-03 y el límite de procesamiento de RD-03a. Informar RMSE e incertidumbre, $N_e$, $N_f$, $N_v$, $p_f$, $p_v$; tiempo por frontera, máximo observado, distribución y cobertura; resultados por condición y ronda. Para RD-02 se requieren al menos 195 determinaciones válidas de 216. Los dos lotes piloto emparejados no sustituyen esta prueba. La ordenación aleatoria y los registros confirmatorios quedarán vinculados con el Anexo~\ref{anx:registros}.
 
 \chapter{Protocolos de aceptación en laboratorio (LAP)}\label{anx:lap}
-Los siguientes esquemas fijan la correspondencia con los requerimientos. Se completarán con fichas de ejecución, identificación de instrumentos y versión, formatos de registro y acta antes de su aplicación; no se presentan como protocolos ejecutados.
+Los protocolos definen la secuencia de aceptación y el registro común por solicitud del Anexo~\ref{anx:doe}. Antes de la ejecución se identifica responsable, fecha, configuración congelada, instrumentos y versión de software de registro; se verifica la calibración y se consigna la semilla de aleatorización. Cada protocolo conserva incidencias, archivos originales y decisión con fundamento. Las actas y los resultados se incorporarán después de ejecutarlos.
 
 \section{LAP-01: exactitud angular}\label{anx:lap01}
-Condiciones: referencia calibrada, incertidumbre caracterizada, marco común y DOE identificado. Procedimiento: adquirir, verificar integridad, comparar cuaterniones normalizados y calcular discrepancia y RMSE sobre todas las estimaciones angulares evaluables, sin descartar errores superiores a un grado ni filtrar por la clasificación de LAP-02; registrar las causas de ausencia de estimación. Aceptación RD-01: RMSE $\leq1^\circ$, con incertidumbre que permita decidir y cobertura informada.
+\textbf{Objetivo:} verificar RD-01 mediante el RMSE angular. \textbf{Condiciones:} referencia calibrada, incertidumbre caracterizada, marco común y DOE identificado.
+\begin{enumerate}
+\item Vincular la pose de referencia y la respuesta de cada solicitud mediante su ID y comprobar integridad.
+\item Decodificar y normalizar los cuaterniones evaluables, aplicar la Ec.~\eqref{eq:error} y registrar la discrepancia individual en grados.
+\item Calcular el RMSE conforme a la Ec.~\eqref{eq:medidas_implementadas} con todas las estimaciones angulares evaluables, incluidos errores superiores a un grado e identificaciones incorrectas comprobadas. Registrar las causas de ausencia de estimación; no filtrar por LAP-02.
+\item Informar número de casos evaluables, cobertura, incertidumbre del RMSE y resultado frente al criterio.
+\end{enumerate}
+\textbf{Aceptación:} RMSE $\leq1^\circ$ con incertidumbre que permita decidir y cobertura informada. Si no hay casos evaluables o la incertidumbre impide decidir, se declara evidencia insuficiente.
 
 \section{LAP-02: disponibilidad de determinaciones válidas}\label{anx:lap02}
-Condiciones: lote de 216 solicitudes, configuración y condiciones internas de aceptación justificadas y congeladas, referencia de correspondencias cuando sea contrastable. Procedimiento: clasificar cada ID según integridad y asociación de la respuesta, estimación interpretable, bandera válida y conformidad con los criterios internos. Contrastar las correspondencias cuando sea posible; excluir las identificaciones incorrectas comprobadas de $N_v$ y registrarlas como falsas aceptaciones. Registrar separadamente casos sin contraste externo, indeterminados, rechazos y ausencias, así como la cobertura del contraste. Aceptación RD-02: $p_v\geq90\,\%$ ($N_v\geq195$); reportar $p_f$ aparte. La discrepancia angular se registra y evalúa a través de LAP-01.
+\textbf{Objetivo:} verificar RD-02 mediante la proporción de determinaciones válidas. \textbf{Condiciones:} 216 solicitudes, configuración y condiciones internas de aceptación justificadas y congeladas, referencia de correspondencias cuando sea contrastable.
+\begin{enumerate}
+\item Registrar por ID integridad y asociación de las tramas, estimación interpretable, bandera interna y evidencia de las condiciones de aceptación.
+\item Contrastar los ID informados con las correspondencias de referencia cuando sean contrastables. Clasificar como falsa aceptación una identificación incorrecta comprobada; no contarla en $N_v$.
+\item Registrar rechazos, ausencias, indeterminados y casos sin contraste externo, con cobertura del contraste. Aplicar la definición de validez de RD-02 sin otro umbral angular individual.
+\item Calcular $p_v$ y $p_f$ con el denominador fijo de 216 solicitudes conforme a la Ec.~\eqref{eq:medidas_implementadas}.
+\end{enumerate}
+\textbf{Aceptación:} $p_v\geq90\,\%$ ($N_v\geq195$); reportar $p_f$ aparte. La discrepancia angular se registra y evalúa mediante LAP-01.
 
 \section{LAP-03: desempeño temporal}\label{anx:lap03}
-Condiciones: perfil operativo, reloj, política finita de reintentos y presupuesto de procesamiento, establecidos antes del ensayo. Medir eventos del Cuadro~\ref{tab:eventos_tiempo}; registrar tiempos de proceso, integral y comunicación separados, así como vencimientos, cobertura y frecuencia efectiva. Verificar RD-03 mediante la captura íntegra al primer intento, la recuperación con un único reintento, el rechazo de cuadros incompletos y la emisión de invalidez ante agotamiento de intentos o timeout, y RD-03a mediante el criterio de 10 ms para cada cuadro íntegro; caracterizar la adquisición y el tiempo integral. No confundir el máximo observado con una cota garantizada.
+\textbf{Objetivo:} verificar RD-03a y el control temporal RD-03. \textbf{Condiciones:} perfil operativo, reloj, número de intentos (uno inicial y como máximo un reintento) y timeout congelados.
+\begin{enumerate}
+\item Instrumentar los eventos del Cuadro~\ref{tab:eventos_tiempo} en una base temporal común. Comprobar el reloj y registrar las marcas por solicitud, incluidos rechazos.
+\item Verificar RD-03 mediante casos de captura íntegra, cuadro incompleto recuperado, agotamiento de intentos y ausencia de sincronización que vence el timeout. Confirmar estado terminal explícito y que no se entrega un cuadro incompleto. Los casos de fallo inducido se registran aparte del DOE de orientación.
+\item Calcular $T_{\rm proc}$ para cada cuadro íntegro, desde disponibilidad en memoria hasta resultado terminal; contrastar los ciclos y conservar cobertura de medición.
+\item Caracterizar $T_{\rm esp}$, $T_{\rm adq}$, $T_{\rm int}$ y $T_{\rm ext}$ por separado; informar máximo, distribución, frecuencia efectiva, ausencias y causas.
+\end{enumerate}
+\textbf{Aceptación:} para RD-03a, $T_{\rm proc}\leq10$ ms en cada cuadro íntegro, incluido rechazo de procesamiento. Para RD-03, toda transacción concluye con estado terminal conforme a la política congelada. El máximo observado no es una cota garantizada.
 
 \chapter{Registros y evidencias experimentales}\label{anx:registros}
 Los registros piloto se describen en el \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Ensayos_G5/README.md}{repositorio técnico (commit 28888116)}, junto con la documentación de protocolos y los datos agregados de desarrollo. Los registros confirmatorios, actas y archivos asociados por solicitud se organizarán con el plan del Anexo~\ref{anx:doe}. No se incorporan observaciones ficticias.

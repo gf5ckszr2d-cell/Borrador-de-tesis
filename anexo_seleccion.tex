@@ -1,0 +1,91 @@
+\section{Criterios y matriz morfológica}
+La selección considera primero las obligaciones del alcance (RI-01, RF-01 a RF-06) y la posibilidad de verificar los presupuestos de recursos y tiempo (RI-02, RI-03, RD-03a). Entre configuraciones que pueden satisfacerlas se valoran la compatibilidad de interfaces, la reproducibilidad de los ensayos, la disponibilidad de componentes y herramientas y el esfuerzo de integración. Se utiliza una selección cualitativa sustentada en documentación y antecedentes de realización; no se asignan puntuaciones a equipos no ensayados.
+
+\begin{table}[H]\centering\small
+\caption{Matriz morfológica de conceptos funcionales}
+\label{tab:morfologica}
+\begin{tabularx}{\linewidth}{@{}L{.23\linewidth}YYY@{}}
+\toprule
+Función & Alternativa A & Alternativa B & Concepto adoptado \\
+\midrule
+Adquisición & Flujo directo por píxel & Cuadro completo en memoria & Cuadro en BRAM \\
+Preprocesamiento & Intensidad y umbral fijo & Umbral adaptativo & Luminancia Y y umbral fijado por configuración \\
+Detección y posición & Componentes y momentos & Ajuste gaussiano de fuente & Componentes de ocho vecinos y momentos ponderados \\
+Identificación & Búsqueda por invariantes de pares & Figuras de varias estrellas (p. ej. pirámide) & Pares indexados y comprobación entre asociaciones \\
+Estimación de actitud & TRIAD con dos pares & QUEST con varios pares & TRIAD y residuo de correspondencias \\
+Aritmética & Punto flotante & Punto fijo & Punto fijo con ampliaciones de precisión \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Las opciones son conceptos, no variantes comparadas experimentalmente. Las fuentes de los algoritmos y sus compromisos se encuentran en \citet{Liebe2002,MortariEtAl2004,ShusterOh1981,PanousopoulosEtAl2024,RijlaarsdamEtAl2020}. Se escoge el conjunto de la última columna para materializar la cadena con datos intermedios trazables, operaciones acotables y representación adecuada para circuitos. La combinación no se presenta como óptimo global.
+
+\section{Partición de la arquitectura}
+\begin{table}[H]\centering\small
+\caption{Evaluación de conceptos de partición funcional}
+\label{tab:seleccion_particion}
+\begin{tabularx}{\linewidth}{@{}L{.22\linewidth}YYY@{}}
+\toprule
+Concepto & Integración y control & Verificación de la cadena & Decisión \\
+\midrule
+Software en procesador & Instrucciones y memoria del procesador & Modelo funcional y mediciones de software & Fuera de RI-01 \\
+Codiseño PL/PS & Circuitos para parte de operaciones; cálculo por cuadro en PS & Medición de etapas y transferencias & Fuera de RI-01 \\
+Cadena íntegra en PL & Circuitos de captura, procesamiento, asociaciones y rotación & Inspección RTL, XSim, reportes posruteo y ensayos físicos & Adoptado; PS auxiliar permitido \\
+\bottomrule
+\end{tabularx}
+\end{table}
+La exclusión de las dos primeras variantes responde a la pregunta de investigación y no implica un juicio de menor exactitud, velocidad o eficiencia energética. La arquitectura seleccionada debe demostrar su funcionamiento y cierre de implementación en el dispositivo utilizado.
+
+\section{Selección de plataforma}
+\begin{table}[H]\centering\small
+\caption{Recursos nominales de alternativas de plataforma}
+\label{tab:seleccion_fpga}
+\begin{tabularx}{\linewidth}{@{}L{.29\linewidth}rrrY@{}}
+\toprule
+Plataforma & LUT & BRAM 36 Kb & DSP & Procesador integrado \\
+\midrule
+Arty Z7-10 (XC7Z010) & 17\,600 & 60 & 80 & ARM Cortex-A9 \\
+Arty Z7-20 (XC7Z020) & 53\,200 & 140 & 220 & ARM Cortex-A9 \\
+Nexys A7-100T (XC7A100T) & 63\,400 & 135 & 240 & No PS dedicado \\
+\bottomrule
+\end{tabularx}
+{\footnotesize Fuente: DS190, tabla 1; DS180, tabla 4; documentación de Digilent \citep{AMDDS190,AMD_DS180_2020,AMDUG474,DigilentNexysA7,DigilentArtyZ7}.}
+\end{table}
+Las tres familias admiten circuitos implementados en lógica programable con Vivado. La Arty Z7-10 permite utilizar el PS para disparo y comunicación auxiliar y dispone de un proyecto VHDL, restricciones y evidencias de integración del montaje elegido. La Nexys A7 se utilizó en una etapa anterior de adquisición; una migración exigiría adaptar las interfaces y verificar nuevamente la realización. La Z7-20 ofrecería mayor capacidad nominal; no se dispone de un ensayo comparativo del diseño en ella. Se selecciona la Z7-10 por continuidad del montaje y de las herramientas disponibles, condicionada a las verificaciones RI-02 y RI-03.
+
+Para una imagen QVGA de luminancia, $614\,400$ bits constituyen el almacenamiento útil mínimo de un cuadro. A modo de dimensionamiento, a una organización de $4096\times9$ bits por bloque RAM de 36 Kb corresponden $\lceil 76\,800/4096\rceil=19$ bloques para una memoria de ocho bits por muestra \citep{AMDUG473}. El número real depende de la inferencia, configuración de puertos y demás memorias del diseño; no equivale a su utilización total.
+
+\section{Selección del sensor}
+\begin{table}[H]\centering\small
+\caption{Comparación documental de sensores de imagen}
+\label{tab:seleccion_sensor}
+\begin{tabularx}{\linewidth}{@{}L{.19\linewidth}L{.25\linewidth}YY@{}}
+\toprule
+Sensor & Resolución nativa nominal & Salida y configuración & Consideración de integración \\
+\midrule
+OV7670 & VGA, $640\times480$ & DVP, YUV 4:2:2, SCCB & Perfil QVGA y secuencia de registros implementados. \\
+OV2640 & UXGA, $1600\times1200$ & Salida paralela YUV y control SCCB & Alternativa con escalado; verificar módulo, interfaz y configuración. \\
+OV5640 & $2592\times1944$ & DVP o MIPI, formatos YUV y RAW & Alternativa con mayor resolución nativa; adaptar formato y soporte. \\
+\bottomrule
+\end{tabularx}
+{\footnotesize Fuente: fichas de OV7670, OV5640 y documentación del módulo OV2640 \citep{OmniVisionOV7670_2005,OmniVisionAppNote,SipeedOV2640,OmniVisionOV5640}.}
+\end{table}
+La OV7670 reúne las señales y el formato para reconstruir un cuadro de luminancia con el módulo de captura existente; el perfil fijado permite controlar brillo, exposición y ganancia. Se selecciona por compatibilidad funcional y disponibilidad en el banco. Las resoluciones nativas de las alternativas no implican que deban operar a esas resoluciones ni permiten inferir mejor exactitud angular. Su empleo exigiría caracterizar óptica, niveles eléctricos, temporización y ajustes, además de verificar la interfaz.
+
+\section{Selección del entorno y herramientas}
+\begin{table}[H]\centering\small
+\caption{Evaluación de alternativas de estímulo y registro}
+\label{tab:seleccion_banco}
+\begin{tabularx}{\linewidth}{@{}L{.23\linewidth}YYL{.23\linewidth}@{}}
+\toprule
+Alternativa & Alcance de comprobación & Condición relevante & Aplicación \\
+\midrule
+Inyección digital & Circuitos y algoritmos con datos conocidos & No incluye formación óptica de imagen & Verificación XSim \\
+Pantalla y cámara & Adquisición física y respuesta integrada & Geometría finita, calibración y repetibilidad & Banco adoptado \\
+Simulador colimado & Escenas ópticas con rayos aproximadamente a infinito & Requiere óptica y alineación adicionales & Antecedente, no realizado \\
+Cielo nocturno & Observación estelar real & Escena e iluminación no controladas por el ensayo & Fuera del dominio \\
+\bottomrule
+\end{tabularx}
+\end{table}
+La comparación se apoya en los antecedentes de banco óptico \citep{SatoEtAl2018,RufinoEtAl2013,Haraguchi2024} y el objetivo de ensayos repetibles. El monitor Samsung Odyssey G5 LS27AG550ELXPE del banco tiene resolución nativa $2560\times1440$, curvatura 1000R y área activa nominal de $596{,}736\times335{,}664$ mm \citep{SamsungG5}. Estos son datos de fabricante; la geometría efectiva se comprueba en la calibración. Se emplean el generador de escenas G5, la cámara sobre soporte estable y la PC de registro. La herramienta Vivado proporciona síntesis, implementación y análisis de restricciones del dispositivo seleccionado; XSim permite verificar RTL con estímulos reproducibles. El software auxiliar registra las tramas y calcula indicadores de ensayo, sin intervención en la determinación operativa de actitud.
+
+La elección no implica capacidad de simulación óptica de infinito ni acredita una referencia de actitud calibrada por la selección de los instrumentos. La comprobación geométrica y su incertidumbre forman parte del Anexo~\ref{anx:calibracion}.
