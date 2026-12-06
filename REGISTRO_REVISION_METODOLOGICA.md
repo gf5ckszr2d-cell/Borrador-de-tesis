@@ -34,3 +34,9 @@
 - Se refuerza la problemática desde la distribución funcional y los límites de integración, sin presumir ventajas universales de FPGA. Se delimita modo de identificación, dominio y objeto de estudio; se distingue latencia de procesamiento y restricciones de implementación. Se conserva la pregunta, los objetivos y los criterios de aceptación.
 - Se incorporan antecedentes de von Wielligh et al. (cadena completa híbrida a 10 Hz, resumen publicado), Komarovskis (ESTCube-2, alcance parcial) y Haraguchi (banco HIL óptico). Se acota expresamente la brecha de integración y verificación, no de novedad universal.
 - La comprobación técnica de asignación PL/PS se vincula a los Anexos B/D y al bitstream de aceptación; no se requieren simulaciones nuevas para la introducción.
+
+## Fase 2 — Capítulo 2
+
+- Se completan los fundamentos de marcos, rotaciones y cuaterniones, óptica y flujo digital de imágenes, segmentación, correspondencias e identificación, estimación TRIAD y verificación de desempeño. Los valores particulares se conservan en metodología.
+- Se amplían lógica combinacional y secuencial, FSM, organización de memorias, latencia y aritmética de punto fijo; se incorporan fundamentos de CDC y figuras conceptuales de proyección y sincronización, con referencias técnicas UG473 y UG949. Se conservan todas las etiquetas de ecuaciones existentes.
+- Se prepara una revisión visual automatizada de páginas seleccionadas en CI para suplir la indisponibilidad del entorno local.

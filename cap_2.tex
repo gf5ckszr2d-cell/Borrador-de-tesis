@@ -6,36 +6,67 @@
 La determinación de actitud estima cómo se orienta un cuerpo respecto a otro marco. El control utiliza esa estimación, la referencia de apuntamiento y un modelo dinámico para ordenar actuadores. El rastreador aporta una observación de orientación al ADCS. En un sistema espacial, sus salidas pueden combinarse con propagación inercial y otras mediciones para cubrir intervalos de poca visibilidad o de rápido movimiento \citep{MarkleyCrassidis2014}.
 
 \subsection{Marcos, rotaciones y cuaterniones}
+Un marco de referencia especifica una base ortonormal orientada y permite expresar las componentes de una dirección. En determinación de actitud se emplea un marco inercial o de referencia $R$, un marco del cuerpo $B$ y un marco de cámara $C$. Las observaciones se expresan inicialmente en $C$; las direcciones de catálogo se expresan en $R$. Si la orientación fija de la cámara respecto al cuerpo se conoce, puede componerse con la estimación de cámara para obtener la actitud del cuerpo. La traslación no interviene en la transformación de una dirección entre bases; en un banco óptico finito, sin embargo, la posición relativa de pantalla y cámara sí modifica los rayos observados.
+
 Se utiliza la convención $\mathbf v_R=\mathbf R_{RC}\mathbf v_C$, con $C$ como marco de cámara y $R$ como marco de referencia. Una rotación cumple $\mathbf R^\top\mathbf R=\mathbf I$ y $\det\mathbf R=1$. Un cuaternión unitario $\mathbf q=(w,\mathbf s)$ representa la misma rotación mediante
 \begin{equation}
 \mathbf R=(w^2-\mathbf s^\top\mathbf s)\mathbf I+
 2\mathbf s\mathbf s^\top+2w[\mathbf s]_\times ,
 \label{eq:rotacionq}
 \end{equation}
-donde $[\mathbf s]_\times\mathbf v=\mathbf s\times\mathbf v$. Los cuaterniones $\mathbf q$ y $-\mathbf q$ representan la misma orientación. Los ángulos de Euler describen una orientación mediante giros sucesivos cuyo significado depende del orden y de los ejes elegidos. La comparación de actitudes se realiza mediante una rotación relativa \citep{MarkleyCrassidis2014}.
+donde $[\mathbf s]_\times\mathbf v=\mathbf s\times\mathbf v$. La condición unitaria es $w^2+\mathbf s^\top\mathbf s=1$. Para un giro de ángulo $\phi$ alrededor del eje unitario $\mathbf n$, $w=\cos(\phi/2)$ y $\mathbf s=\mathbf n\sin(\phi/2)$. La inversa de una rotación unitaria es el cuaternión conjugado $(w,-\mathbf s)$; los cuaterniones $\mathbf q$ y $-\mathbf q$ representan la misma orientación. La composición de giros no es conmutativa: si $\mathbf R_{CB}$ expresa componentes desde el cuerpo hacia la cámara, $\mathbf R_{RB}=\mathbf R_{RC}\mathbf R_{CB}$. Los ángulos de Euler describen una orientación mediante giros sucesivos cuyo significado depende del orden y de los ejes elegidos. La comparación de actitudes se realiza mediante una rotación relativa \citep{MarkleyCrassidis2014}.
 
 
 \section{Star Tracker}
 Un rastreador estelar obtiene una imagen, localiza fuentes con respuesta puntual, asocia las observaciones con direcciones conocidas y estima una rotación. Un modo sin actitud inicial (\textit{lost-in-space}) debe resolver las asociaciones a partir de la escena y del catálogo. En seguimiento puede limitar la búsqueda usando la estimación previa. El número de fuentes, su separación y el error de centroide limitan qué rotaciones son observables. Una sola dirección fija dos grados de libertad y permite un giro indeterminado sobre esa misma línea \citep{MarkleyCrassidis2014,MortariEtAl2004}.
+
+Una cadena funcional de rastreo estelar comprende la adquisición del cuadro, la preparación de intensidades, la localización de fuentes y sus centroides, la identificación mediante correspondencias y el cálculo de una actitud. Cada etapa transforma el tipo de información: de muestras luminosas a coordenadas, de coordenadas a rayos, de rayos a direcciones asociadas y de pares de direcciones a una rotación. En ausencia de suficientes observaciones no colineales o de una hipótesis consistente, la solución debe señalizar su invalidez. La descomposición es funcional y no determina el número de módulos físicos que la realizan \citep{Liebe2002,RijlaarsdamEtAl2020}.
 
 La abertura, la exposición y la sensibilidad del sensor determinan qué fuentes producen una señal distinguible del fondo. La calidad de las posiciones medidas en la imagen condiciona las etapas de identificación y estimación de actitud \citep{MarinBang2020,Liebe2002}.
 
 \section{FPGA en Sistemas Embebidos Aeroespaciales}
 
 \subsection{Recursos digitales y partición del SoC}
+Una FPGA contiene bloques de lógica configurable, una red de interconexión, recursos de memoria, aritmética dedicada, interfaces de entrada/salida y distribución de reloj. La descripción HDL especifica el comportamiento de circuitos; durante la síntesis se transforma en una red de recursos del dispositivo, y la ubicación y el ruteo asignan físicamente esos recursos e interconexiones.
+
 Las LUT implementan funciones lógicas y pueden configurarse como memorias pequeñas en recursos compatibles. Los FF conservan estados entre flancos de reloj. La BRAM almacena cuadros, listas o tablas con interfaces síncronas. Los bloques DSP aportan estructuras de multiplicación y acumulación que pueden reducir la lógica distribuida utilizada por operaciones vectoriales \citep{AMDUG474,AMDUG479}. En un sistema en chip con FPGA, un procesador ejecuta instrucciones y la lógica programable implementa circuitos concurrentes. Esta distinción permite identificar dónde se realiza cada operación \citep{AMDUG585}.
 
-\subsection{Latencia, rendimiento y punto fijo}
-Un \textit{pipeline} segmenta una operación en etapas registradas. Una vez lleno, su intervalo de iniciación determina con qué frecuencia admite entradas nuevas. El tiempo entre entrada y salida de una muestra es su latencia. Si una etapa contiene un bucle de búsqueda dependiente de los datos, el tiempo puede variar aun con reloj y RTL idénticos. El cierre temporal comprueba el período de reloj para los caminos restringidos. No determina por sí solo cuántos ciclos necesita un algoritmo ni la tasa óptica de actualización \citep{AMD_UG906_2025,PanousopoulosEtAl2024}.
+\subsection{Lógica combinacional, secuencial y control}
+Una función combinacional depende de las entradas actuales, $y=f(x)$; el resultado se estabiliza tras un retardo de propagación. La lógica secuencial conserva información entre flancos, por lo que su salida depende además del estado. Una máquina de estados finitos se representa mediante
+\begin{equation}
+s_{k+1}=F(s_k,x_k),\qquad y_k=G(s_k,x_k),
+\label{eq:fsm}
+\end{equation}
+donde $s_k$ es el estado almacenado. En un modelo de Moore, las salidas dependen únicamente de $s_k$. Las señales de inicio, disponibilidad, ocupado, fin y error permiten coordinar bloques con duraciones diferentes. Un contador de ciclos permite delimitar intervalos o implementar vencimientos. El diseño RTL separa habitualmente el camino de datos (operadores, registros y memoria) del control que decide cuándo habilitarlos \citep{AMDUG474,AMDUG585}.
 
-En un formato de punto fijo con $F$ bits fraccionales, el entero codificado $k$ representa $k2^{-F}$. Redondear al entero más cercano introduce un error máximo local de $2^{-F-1}$ en ausencia de desborde. Una multiplicación inicialmente suma los bits fraccionales de sus operandos. El diseñador debe decidir dónde ampliar, redondear, saturar o recortar. En conversiones y productos encadenados interesa comparar el resultado con un modelo numérico de mayor precisión bajo la misma entrada \citep{PanousopoulosEtAl2024}.
+\subsection{Memorias digitales y flujo de datos}
+Una memoria con $D$ palabras de $b$ bits requiere $Db$ bits y $\lceil\log_2 D\rceil$ bits de dirección. La ROM almacena constantes o tablas; la RAM admite escritura y lectura. Las memorias distribuidas son apropiadas para conjuntos pequeños de datos y las BRAM reúnen mayor capacidad por bloque. En una RAM síncrona, la dirección y las habilitaciones se presentan con relación al reloj, y las salidas pueden incluir registros adicionales. Una memoria de dos puertos permite accesos independientes; disponer de dos puertos no garantiza coherencia si se accede simultáneamente a una misma dirección, por lo que el control debe establecer la propiedad del dato o impedir colisiones \citep[cap.~1]{AMDUG473}.
+
+En procesamiento de imágenes puede emplearse un flujo directo de muestras, que reduce almacenamiento pero exige respetar el ritmo de entrada, o una memoria de cuadro, que separa adquisición de cálculo y permite acceder repetidamente a los píxeles. La capacidad, el número de puertos y la latencia de lectura condicionan el número de operaciones que pueden efectuarse en paralelo.
+
+\subsection{Latencia, rendimiento y punto fijo}
+Un \textit{pipeline} segmenta una operación en etapas registradas. Una vez lleno, su intervalo de iniciación determina con qué frecuencia admite entradas nuevas. El tiempo entre entrada y salida de una muestra es su latencia. Si una etapa contiene un bucle de búsqueda dependiente de los datos, el tiempo puede variar aun con reloj y RTL idénticos. En un dominio a frecuencia $f_{\rm clk}$, un intervalo que abarca $C$ ciclos dura $C/f_{\rm clk}$, mientras que el caudal ideal de una etapa con intervalo de iniciación $II$ es $f_{\rm clk}/II$ entradas por segundo. Las esperas, pausas y dependencias pueden reducir el caudal efectivo. El cierre temporal comprueba que los caminos analizados respetan los tiempos de establecimiento y retención de los registros. No determina por sí solo cuántos ciclos necesita un algoritmo ni la tasa óptica de actualización \citep{AMD_UG906_2025,PanousopoulosEtAl2024}.
+
+En un formato de punto fijo con $F$ bits fraccionales, el entero codificado $k$ representa $k2^{-F}$. Para un total de $B$ bits con signo en complemento a dos, el rango es $[-2^{B-F-1},\,2^{B-F-1}-2^{-F}]$ y el paso de cuantización es $2^{-F}$. En un formato sin signo, el rango es $[0,\,2^{B-F}-2^{-F}]$. Redondear al entero más cercano introduce un error máximo local de $2^{-F-1}$ en ausencia de desborde. Una multiplicación inicialmente suma los bits fraccionales de sus operandos. El diseñador debe decidir dónde ampliar, redondear, saturar o recortar. En conversiones y productos encadenados interesa comparar el resultado con un modelo numérico de mayor precisión bajo la misma entrada \citep{PanousopoulosEtAl2024}.
+
+\subsection{Dominios de reloj y sincronización}
+Un dominio de reloj comprende los registros que evolucionan de acuerdo con una misma señal de reloj. Cuando una señal pasa entre relojes sin relación temporal garantizada, puede cambiar cerca del flanco de muestreo y provocar metaestabilidad. Un sincronizador de dos registros en serie para un nivel de un solo bit reduce la probabilidad de propagar ese estado; no garantiza capturar un pulso demasiado breve ni transferir simultáneamente todos los bits de una palabra. Para eventos se pueden usar cambios de estado con confirmación o ensanchamiento de pulso, y para palabras se requieren protocolos de transferencia que preserven su coherencia, como un intercambio de solicitud y reconocimiento o una FIFO asíncrona \citep{AMDUG949}.
+
+\begin{figure}[htbp]\centering
+\input{figuras/teoria_cdc}
+\caption{Cruce conceptual de una señal de nivel entre dominios mediante dos registros de sincronización}
+\label{fig:teoria_cdc}
+\end{figure}
+En la Fig.~\ref{fig:teoria_cdc} los registros receptores se actualizan con el reloj de destino. La sincronización temporal de datos debe acompañarse de restricciones de reloj y revisión de estructuras CDC; su correcta implementación es una cuestión diferente del cierre de temporización dentro de cada dominio.
 
 \section{Sensores CMOS para Captura de Imágenes}
-Cada píxel integra fotocarga durante una exposición. El sensor convierte esa señal en un valor digital. La ganancia, la saturación, el ruido y el nivel de fondo condicionan qué fuentes pueden distinguirse. Una interfaz digital de imagen entrega los datos y las señales de sincronización que permiten reconstruir las filas y los cuadros \citep{OmniVisionOV7670_2005}.
+Cada píxel integra fotocarga durante una exposición. El sensor convierte esa señal en un valor digital. La ganancia, la saturación, el ruido y el nivel de fondo condicionan qué fuentes pueden distinguirse. La resolución espacial limita la separación de fuentes que pueden distinguirse y el tiempo de exposición influye en la señal y el ruido. Una interfaz digital de imagen paralela (DVP) entrega los datos y las señales de sincronización que permiten reconstruir las filas y los cuadros \citep{OmniVisionOV7670_2005}.
+
+En interfaces con reloj de píxel, PCLK marca el muestreo de los bytes de datos, HREF delimita las líneas activas y VSYNC identifica las fronteras de cuadro según el perfil y las polaridades configurados. La transmisión incluye intervalos de borrado en los que no se reciben muestras activas. El período de cuadro y el intervalo efectivo de transferencia de datos no son necesariamente iguales. La configuración del sensor puede realizarse a través de una interfaz serial independiente; en dispositivos con salida YUV, las muestras de luminancia y crominancia se empaquetan en secuencias de bytes cuya interpretación depende del formato seleccionado \citep{OmniVisionOV7670_2005,OmniVisionAppNote}.
 
 \section{Procesamiento Digital de Imágenes}
 \subsection{Muestreo de luminancia y almacenamiento}
-Una imagen de luminancia representa cada píxel mediante un valor de intensidad. Si cada valor ocupa un byte, un cuadro de ancho $W$ y alto $H$ requiere $WH$ bytes. En una disposición por filas, el píxel $(u,v)$ ocupa la posición $a(u,v)=vW+u$, con $0\le u<W$ y $0\le v<H$.
+Una imagen es una función discreta $I(u,v)$ obtenida al muestrear espacialmente y cuantificar una señal óptica. Una imagen de luminancia representa cada píxel mediante un valor de intensidad. La cuantización limita el rango de valores que pueden representarse; en una codificación sin signo de $b$ bits existen $2^b$ niveles posibles. Si cada valor ocupa un byte, un cuadro de ancho $W$ y alto $H$ requiere $WH$ bytes. En una disposición por filas, el píxel $(u,v)$ ocupa la posición $a(u,v)=vW+u$, con $0\le u<W$ y $0\le v<H$.
 
 \subsection{Proyección y calibración}
 Según el modelo de cámara central, y omitiendo distorsión para expresar el caso básico, un punto $(X_C,Y_C,Z_C)$, $Z_C>0$, se proyecta como
@@ -43,17 +74,29 @@ Según el modelo de cámara central, y omitiendo distorsión para expresar el ca
 u=f_x X_C/Z_C+c_x,\qquad v=f_y Y_C/Z_C+c_y .
 \label{eq:proyeccion}
 \end{equation}
-$f_x,f_y$ son las focales en píxeles y $(c_x,c_y)$ es el punto principal. La expresión se invierte hasta un factor de escala. El rayo unitario se obtiene normalizando $[(u-c_x)/f_x,(v-c_y)/f_y,1]^\top$ con la convención de ejes elegida. La calibración estima intrínsecos y, cuando corresponde, distorsión. La transformación entre el marco de cámara y un marco externo se describe mediante parámetros extrínsecos \citep{Zhang1998}.
+$f_x,f_y$ son las focales en píxeles y $(c_x,c_y)$ es el punto principal. La expresión se invierte hasta un factor de escala. El rayo unitario se obtiene normalizando $[(u-c_x)/f_x,(v-c_y)/f_y,1]^\top$ con la convención de ejes elegida. Para un sensor rectangular con punto principal centrado, sin distorsión y píxeles de focales $f_x,f_y$ en unidades de píxel, las aperturas angulares horizontal y vertical se aproximan por
+\begin{equation}
+\theta_h=2\arctan\!\left(\frac{W}{2f_x}\right),\qquad
+\theta_v=2\arctan\!\left(\frac{H}{2f_y}\right).
+\label{eq:fov_teoria}
+\end{equation}
+La Fig.~\ref{fig:teoria_proyeccion} representa un corte horizontal del modelo. La posición del punto principal, la relación de escala por eje y la distorsión deben considerarse al convertir posiciones de píxel a direcciones.
+\begin{figure}[htbp]\centering
+\input{figuras/teoria_proyeccion}
+\caption{Proyección central sobre un plano virtual de imagen y recuperación del rayo observado}
+\label{fig:teoria_proyeccion}
+\end{figure}
+La calibración estima intrínsecos y, cuando corresponde, distorsión. La transformación entre el marco de cámara y un marco externo se describe mediante parámetros extrínsecos \citep{Zhang1998}.
 
 \subsection{Segmentación y centroide}
-La umbralización conserva los píxeles que satisfacen una condición de intensidad. Con conectividad de ocho vecinos, dos píxeles que se tocan por un vértice pueden pertenecer a la misma región. Para un componente $\mathcal C$ se estima la posición subpíxel con momentos espaciales \citep{MarinBang2020,PanousopoulosEtAl2024}:
+La imagen de una fuente puntual presenta una distribución de energía sobre varios píxeles por el sistema óptico, el muestreo y, eventualmente, el movimiento durante la exposición. La segmentación distingue la respuesta de la fuente del fondo, por ejemplo mediante una máscara $M(u,v)=1$ si $I(u,v)\geq\tau$ y $0$ en otro caso. Un umbral alto puede suprimir fuentes débiles; uno bajo puede incluir ruido y unir regiones. Con conectividad de cuatro vecinos se agrupan los píxeles que comparten lado; con ocho vecinos también se consideran los contactos diagonales. La identificación de componentes conexos permite separar regiones para estimar una posición por fuente \citep{Liebe2002,PanousopoulosEtAl2024}. Para un componente $\mathcal C$ se estima la posición subpíxel con momentos espaciales \citep{MarinBang2020,PanousopoulosEtAl2024}:
 \begin{equation}
 \bar u=\frac{\sum_{(u,v)\in\mathcal C} u\,w(u,v)}{\sum_{\mathcal C}w(u,v)},
 \qquad
 \bar v=\frac{\sum_{(u,v)\in\mathcal C} v\,w(u,v)}{\sum_{\mathcal C}w(u,v)} .
 \label{eq:centroide}
 \end{equation}
-El peso $w$ es la contribución luminosa definida por el algoritmo. Un denominador no nulo es condición de cálculo. La saturación y una región recortada por el borde pueden sesgar los momentos. También puede haber falsos positivos, fuentes fusionadas o fuentes ausentes. Por ello un conteo de centroides no establece por sí mismo la calidad de las asociaciones.
+El peso $w$ es la contribución luminosa definida por el algoritmo; para un centroide no ponderado se utiliza $w=1$, mientras que un centro de intensidad puede usar luminancia o intensidad corregida según el nivel de fondo. Los momentos de orden cero y uno pueden acumularse durante el recorrido de la región y dividirse al finalizar, en lugar de conservar todos sus píxeles. La estimación subpíxel asigna una coordenada no necesariamente entera. El ruido, la saturación y la elección de la región inciden en la precisión de posición. Un denominador no nulo es condición de cálculo. La saturación y una región recortada por el borde pueden sesgar los momentos. También puede haber falsos positivos, fuentes fusionadas o fuentes ausentes. Por ello un conteo de centroides no establece por sí mismo la calidad de las asociaciones.
 
 \section{Identificación Estelar}
 \subsection{Direcciones y restricciones geométricas}
@@ -64,7 +107,11 @@ d^2=\|\mathbf a-\mathbf b\|^2=2-2\cos\theta ,
 \end{equation}
 donde $\theta$ es su separación. Esta invariante a la rotación permite consultar pares candidatos y compararlos mediante tolerancias. La consistencia entre varias parejas reduce las ambigüedades de una sola distancia \citep{MortariEtAl2004}.
 
+El reconocimiento por pares o figuras de varias estrellas aprovecha invariantes geométricas que no dependen de la actitud. Una tolerancia admite discrepancias de medida y cuantización, pero su amplitud afecta el número de hipótesis y el riesgo de coincidencias accidentales. La identificación debe preservar la correspondencia uno a uno entre observaciones y referencias y comprobar la consistencia de la hipótesis antes de resolver la rotación. Las estrategias de búsqueda y selección de hipótesis tienen costos diferentes de almacenamiento y cálculo \citep{RijlaarsdamEtAl2020,MortariEtAl2004}.
+
 \subsection{Estimación de actitud y discrepancia angular}
+Dadas correspondencias unitarias $\mathbf b_i$ en cámara y $\mathbf r_i$ en referencia, una estimación de rotación puede formularse a partir del problema de Wahba, que busca minimizar $\frac12\sum_i a_i\|\mathbf r_i-\mathbf R_{RC}\mathbf b_i\|^2$ para pesos no negativos $a_i$ y $\mathbf R_{RC}\in SO(3)$. TRIAD ofrece una construcción determinista mediante dos observaciones no colineales y no equivale, en general, a la solución óptima ponderada para múltiples observaciones \citep{ShusterOh1981,MarkleyCrassidis2014}.
+
 TRIAD forma una base para cada marco usando dos direcciones unitarias no colineales. Si en un marco se observan $\mathbf a_1,\mathbf a_2$, entonces $\mathbf t_1=\mathbf a_1$, $\mathbf t_2=(\mathbf a_1\times\mathbf a_2)/\|\mathbf a_1\times\mathbf a_2\|$ y $\mathbf t_3=\mathbf t_1\times\mathbf t_2$. Para bases $\mathbf T_C$ y $\mathbf T_R$ constituidas por esas columnas,
 \begin{equation}
 \mathbf R_{RC}=\mathbf T_R\mathbf T_C^\top .
@@ -81,4 +128,4 @@ Se obtiene $e$ en radianes. El valor absoluto elimina la ambigüedad de signo y 
 La verificación comprueba si un sistema satisface requerimientos especificados mediante ensayos, análisis, inspección o revisión del diseño. En un entorno controlado se pueden repetir observaciones y documentar las condiciones bajo las que se obtuvo cada resultado. Al comparar la actitud estimada con una referencia, la discrepancia observada puede incluir contribuciones de ambas mediciones. La incertidumbre de la referencia es, por tanto, parte de la interpretación del resultado \citep{ECSSE02,JCGM100_2008}.
 
 \subsection{Medidas de desempeño y evidencia experimental}
-Una medida de desempeño cuantifica una propiedad necesaria para satisfacer una expectativa de uso; una medida técnica de seguimiento permite observar la evolución de un parámetro crítico frente a su presupuesto \citep[secc.~4.2.1.2.5]{NASA_SEH_2016}. La discrepancia angular medida frente al generador depende de la referencia y de la realización óptica; no debe confundirse con la discrepancia de una regresión digital. La incertidumbre de calibración, la resolución de la referencia y la repetibilidad deben documentarse para interpretar una tolerancia \citep{JCGM100_2008}. Una señal de validez interna comprueba condiciones del algoritmo, no necesariamente la correspondencia con la orientación externa.
+Una medida de desempeño cuantifica una propiedad necesaria para satisfacer una expectativa de uso; una medida técnica de seguimiento permite observar la evolución de un parámetro crítico frente a su presupuesto \citep[secc.~4.2.1.2.5]{NASA_SEH_2016}. La discrepancia angular medida frente al generador depende de la referencia y de la realización óptica; no debe confundirse con la discrepancia de una regresión digital. La incertidumbre de calibración, la resolución de la referencia y la repetibilidad deben documentarse para interpretar una tolerancia \citep{JCGM100_2008}. Una señal de validez interna comprueba condiciones del algoritmo, no necesariamente la correspondencia con la orientación externa. Es útil separar la exactitud (magnitud de la discrepancia de rotación), la disponibilidad (proporción de solicitudes que producen una determinación válida según el protocolo) y el tiempo de procesamiento (intervalo definido por dos eventos verificables). La latencia integral incorpora además las esperas y transferencias previas y, según la frontera de medición, la comunicación. Exactitud, disponibilidad y latencia requieren reglas de medición propias; un resultado de una medida no sustituye a otro. La formulación de criterios de aceptación y la configuración particular del banco se desarrollan en el Capítulo~\ref{cap:metodologia}.

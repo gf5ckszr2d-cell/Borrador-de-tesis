@@ -27,6 +27,42 @@ jobs:
           latexmk -pdf -outdir=build -interaction=nonstopmode -halt-on-error -file-line-error main.tex
           pdfinfo build/main.pdf
           pdftotext -layout build/main.pdf build/main.txt
+      - name: Vista de revisión documental
+        if: success()
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib, subprocess, unicodedata
+          pages = pathlib.Path('build/main.txt').read_text(encoding='utf-8').split('\f')
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
+          anchors = [
+              'contexto e identificacion de la problematica',
+              'von wielligh',
+              'arquitectura, alcance y evidencia de los antecedentes',
+              'alcance y delimitaciones',
+              'modelo de caja negra para la determinacion',
+              'cruce conceptual de una senal de nivel',
+              'proyeccion central sobre un plano virtual',
+              'estimacion de actitud y discrepancia angular',
+              'matriz consolidada de requerimientos',
+              'seleccion de conceptos y componentes',
+              'matriz morfologica',
+              'lap-02: disponibilidad de determinaciones validas',
+          ]
+          found = []
+          for anchor in anchors:
+              matches = [i+1 for i,p in enumerate(pages) if i>17 and anchor in norm(p)]
+              if matches:
+                  number=matches[0]
+                  if number not in found: found.append(number)
+          for i in found:
+              subprocess.run(['pdftoppm','-f',str(i),'-l',str(i),'-singlefile','-scale-to','900','-jpeg','-jpegopt','quality=72','build/main.pdf',f'build/preview-{i}'],check=True)
+              data=base64.b64encode(pathlib.Path(f'build/preview-{i}.jpg').read_bytes()).decode()
+              print(f'PDF_PREVIEW_PAGE {i}')
+              for j in range(0,len(data),2400):
+                  print(f'PDF_PREVIEW_CHUNK {i} {j//2400} {data[j:j+2400]}')
+          print('PDF_PREVIEW_END')
+          PY
       - name: PDF y registro de compilación
         if: always()
         uses: actions/upload-artifact@v4
