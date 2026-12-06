@@ -89,3 +89,26 @@ Cielo nocturno & Observación estelar real & Escena e iluminación no controlada
 La comparación se apoya en los antecedentes de banco óptico \citep{SatoEtAl2018,RufinoEtAl2013,Haraguchi2024} y el objetivo de ensayos repetibles. El monitor Samsung Odyssey G5 LS27AG550ELXPE del banco tiene resolución nativa $2560\times1440$, curvatura 1000R y área activa nominal de $596{,}736\times335{,}664$ mm \citep{SamsungG5}. Estos son datos de fabricante; la geometría efectiva se comprueba en la calibración. Se emplean el generador de escenas G5, la cámara sobre soporte estable y la PC de registro. La herramienta Vivado proporciona síntesis, implementación y análisis de restricciones del dispositivo seleccionado; XSim permite verificar RTL con estímulos reproducibles. El software auxiliar registra las tramas y calcula indicadores de ensayo, sin intervención en la determinación operativa de actitud.
 
 La elección no implica capacidad de simulación óptica de infinito ni acredita una referencia de actitud calibrada por la selección de los instrumentos. La comprobación geométrica y su incertidumbre forman parte del Anexo~\ref{anx:calibracion}.
+
+\section{Dimensionamiento comparativo de perfiles de imagen}
+\begin{table}[H]\centering\small
+\caption{Efecto del perfil de imagen sobre el almacenamiento y el recorrido}\label{tab:dimension_perfil}
+\begin{tabularx}{\linewidth}{@{}L{.24\linewidth}rrrr@{}}
+\toprule
+Perfil & Píxeles & Bits Y8 & BRAM 36 kbit$^\ast$ & Tiempo$^\dagger$ \\
+\midrule
+QQVGA ($160\times120$) & 19\,200 & 153\,600 & 5 & 0,1536 ms \\
+QVGA ($320\times240$) & 76\,800 & 614\,400 & 19 & 0,6144 ms \\
+VGA ($640\times480$) & 307\,200 & 2\,457\,600 & 75 & 2,4576 ms \\
+\bottomrule
+\end{tabularx}
+{\footnotesize $^\ast$ Organización de $4096\times9$ bits; no equivale al informe de utilización.
+$^\dagger$ Recorrido ideal de una muestra por ciclo a 125 MHz; no incluye otras operaciones.\par}
+\end{table}
+
+El perfil QQVGA fue suficiente para desarrollar la adquisición, pero ofrece menos muestras espaciales por escena. QVGA cuadruplica el número de muestras y conserva un cuadro de tamaño manejable dentro de la capacidad nominal de la Z7-10. VGA cuadruplica nuevamente ese volumen y, en la organización de memoria considerada, requeriría 75 bloques solo para la imagen, frente a los 60 nominales de la plataforma. No se descarta la resolución VGA para cualquier arquitectura: podría emplear otro esquema de memoria, compresión o flujo, que no corresponde a la realización seleccionada. El Cuadro~\ref{tab:dimension_perfil} explica la elección de QVGA como compromiso de resolución y recursos; su aptitud para resolver las fuentes se verifica en el banco.
+
+
+\section{Relación entre criterios funcionales y principios algorítmicos}
+La memoria de cuadro permite repetir recorridos y desacoplar los relojes de captura y proceso. El flujo directo exige mantener el ritmo del sensor o desacoplar productores y consumidores; una memoria externa requiere controlador y transferencias verificadas. En localización, el umbral fijo y componentes de ocho vecinos permiten expresar regiones mediante sumas ponderadas; el umbral adaptativo y el ajuste paramétrico son alternativas para otros modelos de fondo. La búsqueda por pares conserva invariantes geométricas e incorpora consistencia entre múltiples asociaciones; los patrones triangulares y de cuatro estrellas también permiten desambiguación, con distinta estructura de búsqueda \citep{MortariEtAl2004,RijlaarsdamEtAl2020}. TRIAD admite dos direcciones no colineales; QUEST aprovecha múltiples observaciones. La aritmética de punto fijo facilita explicitar anchos y escalas, sin garantizar por sí sola exactitud física \citep{ShusterOh1981,MarkleyCrassidis2014}. La combinación adoptada se comprueba por los requisitos, no por una evaluación comparativa de desempeño entre algoritmos.
+

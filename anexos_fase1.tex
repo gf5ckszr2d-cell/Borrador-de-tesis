@@ -29,6 +29,49 @@ Registro y cruces & Emisores de tramas, \texttt{uart\_tx}, \texttt{sincronizador
 La revisión de implementación debe conservar la jerarquía elaborada, versión de fuentes y asignación PL/PS del bitstream confirmatorio. La tabla se complementará por inspección de ese proyecto, no mediante inferencia a partir de nombres de fichero.
 % CODEX B: exportar jerarquía elaborada de Vivado con top, instancia, entidad, archivo y función; identificar bitstream, SHA y asignación PL/PS.
 
+\section{Consulta del código fuente de cada etapa}
+El Cuadro~\ref{tab:rtl_archivos} permite consultar los archivos de la revisión técnica 28888116 desde sus nombres enlazados. Los enlaces apuntan a código versionado y, cuando procede, a una declaración o secuencia de estados relevante. Las etapas del capítulo 3 son fronteras funcionales; una entidad puede participar en más de una, y el nombre del archivo no tiene que coincidir con el de la etapa. En particular, la lógica de recuperación acotada deberá cotejarse con el bitstream de aceptación; no se atribuye el timeout a los módulos de captura archivados.
+
+\begingroup\small\setstretch{1.0}\setlength{\parskip}{0pt}
+\begin{longtable}{@{}L{.39\textwidth}L{.54\textwidth}@{}}
+\caption{Archivos VHDL de referencia y función asociada}\label{tab:rtl_archivos}\\
+\toprule
+Archivo (enlace al repositorio técnico) & Función y punto de consulta \\
+\midrule
+\endfirsthead
+\toprule
+Archivo (enlace al repositorio técnico) & Función y punto de consulta \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/captura.vhd\#L40}{\texttt{captura.vhd}} & Control de solicitud y configuración; línea 40 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/captura_y.vhd\#L81}{\texttt{captura\_y.vhd}} & Selección de Y; fases y sincronía; línea 81 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/guardar_imagen.vhd\#L128}{\texttt{guardar\_imagen.vhd}} & Dirección, conteo y liberación de cuadro; línea 128 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/bram_imagen.vhd}{\texttt{bram\_imagen.vhd}} & Memoria de cuadro; acceso por reloj. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/i2c_configuracion.vhd}{\texttt{i2c\_configuracion.vhd}} & Control de inicio y operaciones de registros. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/ov7670_init_config.vhd}{\texttt{ov7670\_init\_config.vhd}} & Secuencia de configuración. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/i2c_master.vhd}{\texttt{i2c\_master.vhd}} & Transacciones serie. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/ov7670_xclk_gen.vhd}{\texttt{ov7670\_xclk\_gen.vhd}} & Generación de XCLK. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/sincronizador_cdc.vhd}{\texttt{sincronizador\_cdc.vhd}} & Cruce de eventos de control. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/imports/fuentes/umbral_posicion.vhd\#L55}{\texttt{umbral\_posicion.vhd}} & Recorrido y comparación; espera de consumidor; línea 55 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/imports/fuentes/agrupar_pixeles.vhd\#L263}{\texttt{agrupar\_pixeles.vhd}} & Etiquetas, raíces y momentos; línea 263 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/imports/fuentes/calcular_centroides.vhd\#L143}{\texttt{calcular\_centroides.vhd}} & Filtrado por área y divisiones enteras; línea 143 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/imports/fuentes/lista_estrellas.vhd\#L46}{\texttt{lista\_estrellas.vhd}} & Formato de registro; lista y desborde; línea 46 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/imports/fuentes/deteccion_centroides.vhd\#L54}{\texttt{deteccion\_centroides.vhd}} & Control de preparación de grupos y lista; línea 54 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/star_identifier.vhd\#L260}{\texttt{star\_identifier.vhd}} & Rayos, pares, hipótesis y emisión; línea 260 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/g5_star_catalog_pkg.vhd\#L12}{\texttt{g5\_star\_catalog\_pkg.vhd}} & Geometría y 48 direcciones; línea 12 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/g5_pair_lookup_pkg.vhd\#L7}{\texttt{g5\_pair\_lookup\_pkg.vhd}} & 322 pares y límites de intervalos; línea 7 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/g5_ray_lut_pkg.vhd\#L8}{\texttt{g5\_ray\_lut\_pkg.vhd}} & Tabla de inversa de raíz; línea 8 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/attitude_triad.vhd\#L78}{\texttt{attitude\_triad.vhd}} & Bases, matriz, cuaternión, residuo; línea 78 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/normalize4.vhd}{\texttt{normalize4.vhd}} & Normalización de vectores y cuaternión. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/unsigned_iterative_divider.vhd}{\texttt{unsigned\_iterative\_divider.vhd}} & División iterativa. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/attitude_math_pkg.vhd}{\texttt{attitude\_math\_pkg.vhd}} & Funciones aritméticas en punto fijo. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/imports/fuentes/top_captura_centroide.vhd\#L54}{\texttt{top\_captura\_centroide.vhd}} & Interfaz entre adquisición y proceso; línea 54 de referencia. \\ \addlinespace[2pt]
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sources_1/new/top_star_tracker.vhd\#L100}{\texttt{top\_star\_tracker.vhd}} & Control de cadena y telemetría; línea 100 de referencia. \\ \addlinespace[2pt]
+\end{longtable}
+\endgroup
+
 \chapter{Diagramas de submódulos y máquinas de estados}\label{anx:diagramas}
 En las revisiones archivadas de identificación y actitud se conservan diagramas del diseño RTL. Las Figs.~\ref{fig:rtl_id_ref} y \ref{fig:rtl_actitud_ref} ilustran los caminos de datos de esas etapas; corresponden a la revisión documentada, no a la comprobación de una nueva configuración.
 

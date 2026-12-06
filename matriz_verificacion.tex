@@ -1,27 +1,32 @@
-\begin{table}[H]
-\centering
+\begingroup
 \small
 \setstretch{1.0}
 \setlength{\parskip}{0pt}
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\caption{Trazabilidad de los requerimientos y sus métodos de verificación}\label{tab:verificacion}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.105\linewidth}*{3}{>{\raggedright\arraybackslash}X}@{}}
+\renewcommand{\arraystretch}{1.16}
+\begin{longtable}{@{}L{.10\textwidth}L{.34\textwidth}L{.23\textwidth}L{.24\textwidth}@{}}
+\caption{Criterios, métodos y evidencias de verificación}\label{tab:verificacion}\\
 \toprule
-ID & Método & Protocolo y evidencia & Regla de decisión \\
+ID & Criterio de aceptación & Método & Evidencia \\
 \midrule
-RI-01 & Inspección y ensayo integrado & Jerarquía RTL; trazabilidad de interfaces & Asignación íntegra y salida de cadena sin cálculo externo. \\
-RF-01 & Ensayo RTL y físico & Pruebas adquisición; STY1 & Dimensiones, secuencia y estados conformes. \\
-RF-02 & Ensayo RTL & Pruebas umbral; referencia digital & Candidatos y posiciones conformes. \\
-RF-03 & Ensayo RTL y contraste físico & Pruebas centroides y STC1 & Coordenadas y manejo de límites conformes. \\
-RF-05 & Prueba RTL y contraste & Pruebas de identificación y STM1 & Correspondencias esperadas; rechazo definido. \\
-RF-06 & Ensayo RTL e integrado & TRIAD y STQ3 & Modelo de aritmética RTL y rechazo conforme. \\
-RD-01 & Ensayo físico & LAP-01; referencia calibrada y errores & RMSE $\leq1^\circ$ e incertidumbre. \\
-RD-02 & Ensayo físico & LAP-02; registro completo y contraste & $p_v\geq90\,\%$; integridad, aceptación interna y contraste disponible. \\
-RD-03 & Inspección y ensayo & LAP-03; marcas, integridad y vencimiento & Estado terminal; rechazo, intentos y timeout. \\
-RD-03a & Contadores y análisis & LAP-03; ciclos, cobertura y peor caso & Cada proceso $\leq10$ ms. \\
-RI-02 & Inspección y análisis & Utilización, DRC y bitstream & Recursos y DRC conformes. \\
-RI-03 & Análisis posruteo & Timing, XDC y CDC & Setup, hold y cobertura conformes. \\
+\endfirsthead
+\toprule
+ID & Criterio de aceptación & Método & Evidencia \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endfoot
+RI-01 & Asignación completa a PL. PS/PC solo para configuración previa, catálogo/bitstream, disparo, estímulo, transporte y registro. & Inspección de RTL, jerarquía e interfaces; ensayo integrado. & Anexos~\ref{anx:rtl} y \ref{anx:verifdigital}. \\ \addlinespace[2pt]
+RF-01 & Dimensiones, orden y contenido Y8 conformes; cuadro incompleto o desbordado no se entrega como íntegro. & Ensayo RTL y captura física. & STY1; Anexos~\ref{anx:interfaces} y \ref{anx:verifdigital}. \\ \addlinespace[2pt]
+RF-02 & Candidatos y coordenadas coincidentes con referencia digital; incluir borde y cuadro vacío. & Ensayo RTL; comparación de máscara y luminancia. & Vectores de prueba; Anexo~\ref{anx:verifdigital}. \\ \addlinespace[2pt]
+RF-03 & Coordenadas conformes a aritmética cuantizada, conteo correcto y manejo explícito de casos límite. & Ensayo RTL y contraste físico. & STC1; Anexos~\ref{anx:interfaces} y \ref{anx:verifdigital}. \\ \addlinespace[2pt]
+RF-05 & ID correctos en casos de referencia; rechazo de casos definidos como ambiguos o insuficientes. & Ensayo RTL e integrado. & STM1 y catálogo congelado; Anexo~\ref{anx:verifdigital}. \\ \addlinespace[2pt]
+RF-06 & Cuaternión, norma, convención y estado conformes al modelo cuantizado; rechazo de geometría degenerada. & Regresión XSim y ensayo integrado. & STQ3; Anexos~\ref{anx:interfaces} y \ref{anx:verifdigital}. \\ \addlinespace[2pt]
+RD-01 & $\mathrm{RMSE}\leq1^\circ$; incluir todos los errores evaluables. Considerar incertidumbre y cobertura. & Ensayo físico y análisis de incertidumbre \citep{JCGM100_2008,JCGM106_2012}. & LAP-01 (Anexo~\ref{anx:lap}); Anexo~\ref{anx:calibracion}. \\ \addlinespace[2pt]
+RD-02 & $p_v=100N_v/N\geq90\,\%$; $N=216$, $N_v\geq195$. Integridad, asociación, aceptación interna y contraste de ID cuando sea posible. & Ensayo físico por solicitud; no contar falsas aceptaciones comprobadas. & LAP-02; DOE (Anexos~\ref{anx:lap} y \ref{anx:doe}). \\ \addlinespace[2pt]
+RD-03 & Un estado terminal por solicitud; descartar cuadro incompleto; intentos y timeout congelados; rechazo al agotarse la política. & Inspección y simulación de rutas normal y de fallo; ensayo físico. & LAP-03; Sección~\ref{sec:politica_adquisicion}; Anexo~\ref{anx:interfaces}. \\ \addlinespace[2pt]
+RD-03a & $T_{\rm proc}=t_3-t_2\leq10$ ms en cada solicitud con cuadro íntegro, incluso si termina rechazada. & Contadores, eventos de frontera y análisis de peor caso; XSim. & LAP-03; STQ3; Anexo~\ref{anx:interfaces}. \\ \addlinespace[2pt]
+RI-02 & $\leq17\,600$ LUT, $35\,200$ registros, 60 BRAM de 36 kbit y 80 DSP (respectivos límites); E/S, reloj y ruteo conformes. & Inspección de implementación y DRC. & Utilización y bitstream; Anexo~\ref{anx:implementacion}. \\ \addlinespace[2pt]
+RI-03 & WNS y WHS no negativos; cobertura de E/S y CDC, excepciones justificadas; 8 ns para proceso a 125 MHz. & Análisis posruteo e inspección de restricciones. & Timing, XDC y DRC del bitstream; Anexo~\ref{anx:implementacion}. \\ \addlinespace[2pt]
+\end{longtable}
+\endgroup

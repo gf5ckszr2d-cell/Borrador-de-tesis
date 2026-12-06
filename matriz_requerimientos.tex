@@ -1,27 +1,32 @@
-\begin{table}[H]
-\centering
+\begingroup
 \small
 \setstretch{1.0}
 \setlength{\parskip}{0pt}
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\caption{Matriz consolidada de requerimientos técnicos}\label{tab:consolidada}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.105\linewidth}*{3}{>{\raggedright\arraybackslash}X}@{}}
+\renewcommand{\arraystretch}{1.16}
+\begin{longtable}{@{}L{.10\textwidth}L{.17\textwidth}L{.32\textwidth}L{.32\textwidth}@{}}
+\caption{Especificación y fundamento de los requerimientos técnicos}\label{tab:consolidada}\\
 \toprule
-ID & Clase y capacidad & Fuente y fundamento & Criterio de aceptación \\
+ID & Función & Requerimiento & Fundamento \\
 \midrule
-RI-01 & Integración PL & Alcance de la investigación & Cinco etapas operativas en PL; auxiliares externos delimitados. \\
-RF-01 & Funcional: adquisición & Perfil OV7670; geometría & Cuadro íntegro y ordenado; fallo señalizado. \\
-RF-02 & Funcional: preparación & Observación de fuentes & Candidatos concordantes con referencia digital. \\
-RF-03 & Funcional: centroides & Geometría y cuantización & Coordenadas, conteo y estados límite conformes. \\
-RF-05 & Funcional: identificación & Correspondencias estelares & ID esperados; rechazo de casos definidos. \\
-RF-06 & Funcional: actitud & TRIAD y convención de salida & Cuaternión y estado conformes al modelo cuantizado. \\
-RD-01 & Calidad: exactitud & \citet{Padro2012,Opromolla2017}; incertidumbre & RMSE $\leq1^\circ$, referencia comprobada. \\
-RD-02 & Calidad: disponibilidad & \citet{SamaanTheil2011}; utilidad externa & $p_v\geq90\,\%$; $N_v\geq195$ de 216; validez verificada. \\
-RD-03 & Control de adquisición & Interfaz y recuperación & Estado terminal; integridad y recuperación acotada. \\
-RD-03a & Tiempo de proceso & Presupuesto de ciclos & $T_{\rm proc}\leq10$ ms. \\
-RI-02 & Capacidad física & DS190 & Recursos disponibles y DRC conformes. \\
-RI-03 & Restricciones temporales & Vivado/XDC; dominios & WNS/WHS y cobertura conformes. \\
+\endfirsthead
+\toprule
+ID & Función & Requerimiento & Fundamento \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endfoot
+RI-01 & Integración íntegra en PL & Ejecutar las cinco etapas operativas en lógica programable, desde la interfaz digital hasta el resultado terminal. & Alcance de la investigación; la integración en un SoC no implica ejecución íntegra en PL \citep[seccs.~4.3--4.4]{NASA_SEH_2016}. \\ \addlinespace[2pt]
+RF-01 & Adquisición digital & Recibir y conservar el cuadro Y8 ordenado; señalizar imposibilidad de adquisición. & La posición de las muestras determina las coordenadas de imagen \citep{OmniVisionOV7670_2005}. \\ \addlinespace[2pt]
+RF-02 & Preprocesamiento & Obtener candidatos por luminancia conservando coordenadas y valores. & Segmentación de las fuentes respecto del fondo \citep{Liebe2002}. \\ \addlinespace[2pt]
+RF-03 & Detección y centroides & Agrupar fuentes y entregar coordenadas subpíxel, cantidad y estado ante ausencia o desborde. & Direcciones observadas dependientes de la localización de centroides \citep{Liebe2002}. \\ \addlinespace[2pt]
+RF-05 & Identificación & Asociar observaciones con ID de catálogo sin duplicación; rechazar hipótesis inadmisibles. & Correspondencias geométricas necesarias para resolver la rotación \citep{MortariEtAl2004,MarkleyCrassidis2014}. \\ \addlinespace[2pt]
+RF-06 & Estimación y validez & Estimar un cuaternión en el marco y formato definidos, diferenciando aceptación y rechazo. & TRIAD y representación interpretable de actitud \citep{ShusterOh1981,MarkleyCrassidis2014}. \\ \addlinespace[2pt]
+RD-01 & Exactitud angular & Mantener el RMSE angular de todas las estimaciones íntegras y evaluables en $\leq1^\circ$. & Orden de magnitud documentado en bancos ópticos y simulación \citep{Padro2012,Opromolla2017}; umbral adoptado para el dominio experimental, no una norma universal. \\ \addlinespace[2pt]
+RD-02 & Disponibilidad & Obtener determinaciones válidas y susceptibles de contraste externo en $\geq90\,\%$ de solicitudes programadas. & Antecedente de tasa end-to-end superior al 90\,\% en cielo nocturno \citep[p.~477]{SamaanTheil2011}; criterio de disponibilidad del ensayo. \\ \addlinespace[2pt]
+RD-03 & Control temporal & Delimitar y comprobar la integridad de cada adquisición; finalizar con un único resultado o rechazo en plazo finito. & Sincronización de cuadros y recuperación de una captura incompleta \citep{OmniVisionAppNote}. \\ \addlinespace[2pt]
+RD-03a & Tiempo de procesamiento & Producir un resultado terminal en PL en $\leq10$ ms tras disponer del cuadro íntegro. & Asignación del 10\,\% de un período de referencia de 100 ms (10 Hz en una arquitectura híbrida); presupuesto computacional, no tasa exigida al sensor \citep{MarinBang2020,PanousopoulosEtAl2024,VonWiellighEtAl2019}. \\ \addlinespace[2pt]
+RI-02 & Capacidad física & Ajustar la realización a los recursos del XC7Z010-1CLG400C. & Límites físicos del dispositivo \citep[tabla 1]{AMDDS190}. \\ \addlinespace[2pt]
+RI-03 & Cierre temporal & Satisfacer las restricciones temporales aplicables a relojes y dominios definidos. & Conformidad de temporización y restricciones del diseño \citep{AMD_UG903_2025,AMD_UG906_2025}. \\ \addlinespace[2pt]
+\end{longtable}
+\endgroup

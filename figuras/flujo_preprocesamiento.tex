@@ -1,0 +1,24 @@
+\begingroup
+\setlength{\unitlength}{1mm}
+\definecolor{flujotinta}{RGB}{28,62,82}
+\small
+\begin{picture}(140,92)
+\put(23,78){\color{flujotinta}\framebox(94,11){\parbox{91mm}{\centering\footnotesize Cuadro íntegro: inicializar dirección, fila y columna}}}
+\put(70,78){\vector(0,-1){5}}
+\put(23,61){\color{flujotinta}\framebox(94,12){\parbox{91mm}{\centering\footnotesize Presentar dirección y esperar lectura BRAM}}}
+\put(70,61){\vector(0,-1){5}}
+\put(23,44){\color{flujotinta}\framebox(94,12){\parbox{91mm}{\centering\footnotesize Comparar $Y$ con el umbral; conservar $Y,u,v$}}}
+\put(70,44){\vector(0,-1){5}}
+\put(23,27){\color{flujotinta}\framebox(94,12){\parbox{91mm}{\centering\footnotesize Entregar muestra; esperar señal de listo}}}
+\put(70,27){\vector(0,-1){5}}
+\put(23,10){\color{flujotinta}\framebox(94,12){\parbox{91mm}{\centering\footnotesize ¿Última dirección?}}}
+\put(70,10){\vector(0,-1){4}}
+\put(73,7){\makebox(0,0)[l]{\scriptsize Sí}}
+\put(70,2){\makebox(0,0)[c]{\scriptsize Fin de recorrido}}
+\put(117,16){\line(1,0){18}}
+\put(135,16){\line(0,1){51}}
+\put(135,67){\vector(-1,0){18}}
+\put(130,43){\makebox(0,0)[r]{\scriptsize No}}
+\put(130,37){\makebox(0,0)[r]{\scriptsize avanzar}}
+\end{picture}
+\endgroup

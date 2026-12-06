@@ -1,0 +1,32 @@
+\begingroup
+\setlength{\unitlength}{1mm}
+\definecolor{flujotinta}{RGB}{28,62,82}
+\small
+\begin{picture}(140,104)
+\put(15,90){\color{flujotinta}\framebox(76,11){\parbox{73mm}{\centering\footnotesize Recibir solicitud; cámara configurada}}}
+\put(53,90){\vector(0,-1){5}}
+\put(15,73){\color{flujotinta}\framebox(76,12){\parbox{73mm}{\centering\footnotesize Esperar frontera de cuadro}}}
+\put(53,73){\vector(0,-1){5}}
+\put(15,56){\color{flujotinta}\framebox(76,12){\parbox{73mm}{\centering\footnotesize Capturar bytes Y; escribir BRAM}}}
+\put(53,56){\vector(0,-1){5}}
+\put(15,39){\color{flujotinta}\framebox(76,12){\parbox{73mm}{\centering\footnotesize ¿Cuadro íntegro?}}}
+\put(53,39){\vector(0,-1){6}}
+\put(56,36){\makebox(0,0)[l]{\scriptsize Sí}}
+\put(15,20){\color{flujotinta}\framebox(76,13){\parbox{73mm}{\centering\footnotesize Publicar cuadro y esperar liberación}}}
+\put(53,20){\vector(0,-1){5}}
+\put(15,3){\color{flujotinta}\framebox(76,12){\parbox{73mm}{\centering\footnotesize Terminar adquisición}}}
+\put(91,45){\vector(1,0){8}}
+\put(95,48){\makebox(0,0)[c]{\scriptsize No}}
+\put(99,36){\color{flujotinta}\framebox(39,18){\parbox{36mm}{\centering\footnotesize ¿Reintento disponible y plazo vigente?}}}
+\put(118,54){\line(0,1){27}}
+\put(118,81){\vector(-1,0){27}}
+\put(121,64){\makebox(0,0)[l]{\scriptsize Sí}}
+\put(118,36){\vector(0,-1){8}}
+\put(121,32){\makebox(0,0)[l]{\scriptsize No}}
+\put(99,14){\color{flujotinta}\framebox(39,14){\parbox{36mm}{\centering\footnotesize Rechazo terminal}}}
+\put(91,79){\line(1,0){7}}
+\put(98,79){\line(0,-1){57}}
+\put(98,22){\vector(1,0){1}}
+\put(101,71){\makebox(0,0)[l]{\scriptsize Timeout}}
+\end{picture}
+\endgroup
