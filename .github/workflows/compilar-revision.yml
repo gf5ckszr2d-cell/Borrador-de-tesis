@@ -15,14 +15,20 @@ jobs:
       - name: Instalar TeX Live
         run: |
           sudo apt-get update
-          sudo apt-get install -y texlive-latex-extra texlive-lang-spanish texlive-science texlive-fonts-recommended latexmk
-      - name: Compilar
-        run: latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error main.tex
+          sudo apt-get install -y texlive-latex-extra texlive-lang-spanish texlive-science texlive-fonts-recommended latexmk poppler-utils
+      - name: Compilar desde cero
+        run: |
+          mkdir -p build
+          latexmk -pdf -outdir=build -interaction=nonstopmode -halt-on-error -file-line-error main.tex
+          pdfinfo build/main.pdf
+          pdftotext -layout build/main.pdf build/main.txt
       - name: PDF y registro de compilación
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: tesis-revision
           path: |
-            main.pdf
-            main.log
-            main.blg
+            build/main.pdf
+            build/main.log
+            build/main.blg
+            build/main.txt
