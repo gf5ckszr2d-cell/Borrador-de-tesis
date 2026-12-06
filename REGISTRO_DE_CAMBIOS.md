@@ -25,3 +25,12 @@
 2. Precisar el estado de las metas históricas de 100 ms y 0,1° RMS. Los 5 ms post-BRAM y el RMSE frente a pose nominal son magnitudes de alcance diferente.
 3. Confirmar perfil óptico, trazabilidad del bitstream, incertidumbre de la pose de referencia y criterios para faltantes de imagen o telemetría.
 4. Completar los LAP confirmatorios y el expediente TRL después de ejecutar el factorial. El piloto deja evidencia de integración física para las poses ensayadas.
+
+
+## Actualización del 6 de diciembre de 2026 — DOE final
+- Se incorporaron las 216 mediciones de la revisión técnica c382ff60, con bitstream SHA-256 d1ee696aaa698d1e4bdace825e4df4852ae2823ecac127f8d475dd7c88da98af.
+- Se actualizaron metodología, resultados, conclusiones, resumen, abstract y los anexos G–J. Se conservan los pilotos como históricos. Se documenta el anclaje interior según el informe técnico, no como inspección de una fuente RTL no publicada.
+- Se mantienen los criterios de aceptación previamente fijados (1°, 90 %, 10 ms); el nuevo porcentaje 66,67 % dentro de 1° es descriptivo, no modifica K2. Se distingue conformidad numérica de aceptación formal.
+- Quedan como evidencias de cierre los registros individuales de correspondencias, incertidumbre de referencia, respuesta ante fallo y los informes de implementación del mismo bitstream. Las 100 tomas aleatorias adicionales son opcionales y se analizarán por separado si se realizan.
+
+- Se desarrolló el tamaño del factorial y la caracterización de precisión de una muestra complementaria de 100 orientaciones aleatorias con referencia al manual estadístico NIST/SEMATECH; no se presenta como cálculo previo a la elección del investigador.

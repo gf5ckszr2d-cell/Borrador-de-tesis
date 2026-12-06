@@ -16,6 +16,12 @@ Rama de tesis: `revision-metodologia-requerimientos`. Implementación: `gf5ckszr
 
 Los originales y las limitaciones permanecen en [evidencias/codex/lote-01](evidencias/codex/lote-01/MANIFIESTO.md). No se atribuyen al commit técnico 28888116 ni al bitstream confirmatorio.
 
+## DOE final incorporado (6 de diciembre de 2026)
+
+Fuente: [campaña de 216 solicitudes](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/c382ff604ac11de418d9bc86e3cf58b9919049ab/Documentacion/Ensayos_G5/DoE_02/Resultado_final). SHA-256 BIT: d1ee696aaa698d1e4bdace825e4df4852ae2823ecac127f8d475dd7c88da98af. Los resultados agregados ya fueron incorporados; no repetir el DOE ni modificar criterios para obtener un resultado distinto. Las 100 tomas aleatorias adicionales son opcionales.
+
+Cuando el investigador autorice un lote de cierre, recuperar únicamente evidencia existente del bitstream final: fuentes RTL efectivas del anclaje interior, registros individuales de correspondencias y tramas para LAP-02, documentos/imágenes y datos del ajuste geométrico para LAP-01, y evidencia de terminación ante fallo si está disponible. Si falta evidencia, indicar concretamente qué falta; no inventar datos ni iniciar simulaciones o cambios de RTL sin autorización.
+
 ## Siguiente evidencia técnica indispensable — en espera de autorización y configuración final
 
 Si el investigador confirma que la implementación de aceptación está congelada y pide ejecutar el siguiente encargo, recuperar **solo los informes finales de Vivado que ya existan** del mismo dispositivo, proyecto y bitstream:

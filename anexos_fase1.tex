@@ -166,7 +166,7 @@ El banco documenta la geometría, la calibración óptica, la comprobación inde
 \item Estimar incertidumbre de la referencia y de la discrepancia angular: incluir resolución, medición de distancia y alineación, calibración, repetibilidad y dependencias entre observaciones; documentar modelo, propagación e incertidumbre expandida del RMSE \citep{JCGM100_2008,JCGM106_2012}.
 \item Congelar perfil óptico y digital, catálogo, versión del generador y posición del banco. Registrar desviaciones; una modificación de geometría o parámetros requiere revisar la calibración antes de aceptación.
 \end{enumerate}
-La caracterización confirmatoria se incorpora con los datos y el informe de calibración; la aceptación de RD-01 exige que la incertidumbre permita decidir respecto al límite.
+El perfil registrado en la campaña final se identifica mediante los metadatos del Anexo~\ref{anx:registros}. Se utilizó el patrón g5-concentrado-48-s530-d24-v4, versión 21, a distancia nominal de 190 mm, con focales de 548,4 y 555,5 px y desplazamientos de presentación de $-6{,}6$ y $+8{,}6$ mm. El ajuste vertical parte del desplazamiento de $-4{,}72$ px medido en la foto de calibración 16, según el instructivo del banco. La corrección de registro se aplica en el generador, manteniendo fija la cámara; no se deduce de ella un desplazamiento físico del soporte. El informe y las imágenes de calibración, las resoluciones de los instrumentos y los residuos de control permitirán caracterizar la incertidumbre sin utilizar la salida de actitud del DUT como referencia.
 % CODEX G: recuperar fotos reales del montaje G5 con escala, datos de calibración y archivos del generador y sus versiones; suministrar tablas de medición, sin sustituir datos físicos por valores nominales.
 
 \chapter{Diseño de experimentos (DOE)}\label{anx:doe}
@@ -193,13 +193,13 @@ Pitch ($^\circ$)&Yaw ($^\circ$)&$0^\circ$&$90^\circ$&$180^\circ$&$270^\circ$\\
 \end{table}
 
 \section{Preparación y ejecución}
-Congelar bitstream y parámetros operativos, incluidos número máximo de intentos y timeout; verificar las 36 poses y el modelo de referencia; caracterizar la incertidumbre; fijar semilla y orden aleatorio reproducible por ronda antes de iniciar y conservar la matriz de ejecución. Confirmar pose, esperar estabilización, emitir una solicitud y conservar un ID único. Registrar los intentos internos de captura bajo el mismo ID (uno inicial y como máximo un reintento); no sustituir solicitudes fallidas por otras fuera del plan. Las repeticiones investigativas se registran aparte. El registro incluye condición, ronda, orden, ID, pose, archivos, integridad y asociación de tramas, intentos, vencimiento, estado, condiciones de aceptación interna, coincidencias e ID, resultado y cobertura del contraste externo, clasificación LAP-02, cuaterniones, discrepancia, incertidumbre, marcas/ciclos y observaciones. No se atribuye ejecución al plan.
+Congelar bitstream y parámetros operativos, incluidos número máximo de intentos y timeout; verificar las 36 poses y el modelo de referencia; caracterizar la incertidumbre; fijar semilla y orden aleatorio reproducible por ronda antes de iniciar y conservar la matriz de ejecución. Confirmar pose, esperar estabilización, emitir una solicitud y conservar un ID único. Registrar los intentos internos de captura bajo el mismo ID (uno inicial y como máximo un reintento); no sustituir solicitudes fallidas por otras fuera del plan. Las repeticiones investigativas se registran aparte. El registro incluye condición, ronda, orden, ID, pose, archivos, integridad y asociación de tramas, intentos, vencimiento, estado, condiciones de aceptación interna, coincidencias e ID, resultado y cobertura del contraste externo, clasificación LAP-02, cuaterniones, discrepancia, incertidumbre, marcas/ciclos y observaciones. La campaña final del 6 de diciembre ejecutó las 216 solicitudes con semilla 261126, y conserva ID, condición, ronda, escena, estado, conteos, error nominal y ciclos. Los campos de contraste por ID estelar, incertidumbre y eventos de fallo no se acreditan únicamente con el JSONL agregado.
 
 \section{Análisis}
-Aplicar RD-01, RD-02, RD-03 y el límite de procesamiento de RD-03a. Informar RMSE e incertidumbre, $N_e$, $N_f$, $N_v$, $p_f$, $p_v$; tiempo por frontera, máximo observado, distribución y cobertura; resultados por condición y ronda. Para RD-02 se requieren al menos 195 determinaciones válidas de 216. Los dos lotes piloto emparejados no sustituyen esta prueba. La ordenación aleatoria y los registros confirmatorios quedarán vinculados con el Anexo~\ref{anx:registros}.
+Aplicar RD-01, RD-02, RD-03 y el límite de procesamiento de RD-03a. Informar RMSE e incertidumbre, $N_e$, $N_f$, $N_v$, $p_f$, $p_v$; tiempo por frontera, máximo observado, distribución y cobertura; resultados por condición y ronda. Para RD-02 se requieren al menos 195 determinaciones válidas de 216. Los dos lotes piloto emparejados no sustituyen esta prueba. La ordenación aleatoria y los registros de ejecución se vinculan en el Anexo~\ref{anx:registros}; los resultados se presentan en el Capítulo~\ref{cap:resultados}.
 
 \chapter{Protocolos de aceptación en laboratorio (LAP)}\label{anx:lap}
-Los protocolos definen la secuencia de aceptación y el registro común por solicitud del Anexo~\ref{anx:doe}. Antes de la ejecución se identifica responsable, fecha, configuración congelada, instrumentos y versión de software de registro; se verifica la calibración y se consigna la semilla de aleatorización. Cada protocolo conserva incidencias, archivos originales y decisión con fundamento. Las actas y los resultados se incorporarán después de ejecutarlos.
+Los protocolos definen la secuencia de aceptación y el registro común por solicitud del Anexo~\ref{anx:doe}. Antes de la ejecución se identifica responsable, fecha, configuración congelada, instrumentos y versión de software de registro; se verifica la calibración y se consigna la semilla de aleatorización. Cada protocolo conserva incidencias, archivos originales y decisión con fundamento. Los resultados observados del DOE final se incorporaron al Capítulo~\ref{cap:resultados}; la decisión de cada LAP se fundamenta en la suficiencia de su evidencia específica.
 
 \section{LAP-01: exactitud angular}\label{anx:lap01}
 \textbf{Objetivo:} verificar RD-01 mediante el RMSE angular. \textbf{Condiciones:} referencia calibrada, incertidumbre caracterizada, marco común y DOE identificado.
@@ -232,5 +232,21 @@ Los protocolos definen la secuencia de aceptación y el registro común por soli
 \textbf{Aceptación:} para RD-03a, $T_{\rm proc}\leq10$ ms en cada cuadro íntegro, incluido rechazo de procesamiento. Para RD-03, toda transacción concluye con estado terminal conforme a la política congelada. El máximo observado no es una cota garantizada.
 
 \chapter{Registros y evidencias experimentales}\label{anx:registros}
-Los registros piloto se describen en el \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Ensayos_G5/README.md}{repositorio técnico (commit 28888116)}, junto con la documentación de protocolos y los datos agregados de desarrollo. Los registros confirmatorios, actas y archivos asociados por solicitud se organizarán con el plan del Anexo~\ref{anx:doe}. No se incorporan observaciones ficticias.
+Los registros piloto se describen en el \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Ensayos_G5/README.md}{repositorio técnico (commit 28888116)}, junto con la documentación de protocolos y los datos agregados de desarrollo. La campaña final se conserva en el \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/c382ff604ac11de418d9bc86e3cf58b9919049ab/Documentacion/Ensayos_G5/DoE_02/Resultado_final}{directorio Resultado\_final, commit c382ff60}, con los siguientes registros:
+
+\begin{itemize}
+\item \texttt{matriz.csv}: 36 condiciones, seis rondas, orden y semilla 261126.
+\item \texttt{corridas.jsonl}: las 216 observaciones, con pose, escena, foto, bandera, coincidencias, error nominal y contadores.
+\item \texttt{resumen.json}: estadísticas y criterios empleados por el programa de ensayo.
+\item \texttt{metadatos.json}: identificadores de la escena y huellas del bitstream, matriz, cargador, firmware y generador.
+\end{itemize}
+
+El bitstream registrado es \texttt{g5\_anclaje\_interior/tesis\_definitiva.bit}. Huella SHA-256 (continua, sin espacios):
+\begin{center}
+\small\texttt{d1ee696aaa698d1e4bdace825e4df4852}\\
+\texttt{ae2823ecac127f8d475dd7c88da98af}
+\end{center}
+El informe \texttt{ANCLAJE\_INTERIOR\_G5.md} describe la modificación de selección de pares. El criterio del programa para el máximo post-BRAM fue 5 ms, más estricto que el presupuesto de 10 ms establecido en esta tesis. Se conservan los datos de origen y se aplica la línea base académica sin alterar los resultados.
+
+Los archivos individuales con tramas, coincidencias y cuaterniones, el acta de calibración y los informes de realización vinculados al bitstream permitirán completar los contrastes de aceptación. El registro agregado no sustituye esas evidencias.
 \endgroup

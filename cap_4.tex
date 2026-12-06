@@ -2,7 +2,7 @@
 \label{cap:resultados}
 
 \section{Configuración de la arquitectura evaluada}
-En las revisiones de referencia documentadas, la cadena sintetizable del prototipo integra adquisición, preprocesamiento, detección y centroides, identificación y actitud. Se revisaron registros de simulación, reportes de implementación y datos físicos de versiones distintas. La corrida digital de referencia se conserva en \texttt{07\_latencia\_xsim}. Los lotes físicos base y mejorado están identificados en los registros G5 del 26 de noviembre por las horas 18:03:15 y 18:38:16, respectivamente. Cada cifra se atribuye a su corrida. Los resultados de este capítulo provienen de evidencia guardada de noviembre de 2026. La revisión recalculó estadísticos de los registros, sin repetir ensayos de hardware ni simulaciones.
+En las revisiones de referencia documentadas, la cadena sintetizable del prototipo integra adquisición, preprocesamiento, detección y centroides, identificación y actitud. Se revisaron registros de simulación, reportes de implementación y datos físicos de versiones distintas. La corrida digital de referencia se conserva en \texttt{07\_latencia\_xsim}. Los lotes físicos base y mejorado están identificados en los registros G5 del 26 de noviembre por las horas 18:03:15 y 18:38:16, respectivamente. Cada cifra se atribuye a su corrida. La campaña final se ejecutó el 6 de diciembre de 2026 con la variante de anclaje interior, el reloj de 125 MHz y el patrón concentrado G5 de 48 fuentes. Los 216 registros y la configuración se conservan en el repositorio técnico \citep{BolivarDoEFinal2026}. El Anexo~\ref{anx:registros} identifica el bitstream mediante su huella SHA-256. Las mediciones de noviembre se mantienen como evidencias de desarrollo, no como mediciones de la versión final.
 
 \section{Resultados de verificación funcional}
 \subsection{Resultados de verificación del módulo SCCB/I2C}
@@ -51,6 +51,8 @@ En la vista central simulada se detectaron ocho centroides correspondientes a la
 El banco de identificación de la revisión inicial reproduce las salidas y ciclos de 11 casos XSim. La cadena completa identificó correctamente los ocho ID de la escena central inyectada. En el piloto mejorado se obtuvieron de cero a ocho coincidencias y 15 peticiones quedaron clasificadas sin coincidencias suficientes. Los conteos físicos describen las correspondencias que informó el hardware.
 
 La reproducción en XSim de las 21 entradas inválidas del piloto base examinó el efecto de ampliar 25\,\% la tolerancia de cuerda. El candidato también elevó el límite cuadrático de TRIAD de 65\,536 a 95\,000. La reproducción sobre datos guardados recuperó seis entradas con la variante combinada. Al repetir las poses en banco se recuperaron cinco, sin regresiones de validez. La toma que conservó ocho coincidencias pero siguió dando actitud inválida ilustra que una recaptura física cambia la entrada aunque la pose nominal coincida.
+
+El primer barrido factorial de desarrollo detectó cinco condiciones con cero coincidencias en sus seis repeticiones (C08, C10, C28, C29 y C34). El informe de anclaje interior documenta la reproducción de los 30 casos fallidos en XSim y la modificación de la selección del par ancla descrita en el Capítulo~\ref{cap:metodologia}. La reproducción de las 216 entradas de centroides registradas obtuvo 216 soluciones con el candidato, un RMSE nominal de $0{,}772^\circ$ y un máximo estimado de $4{,}497$ ms; estos son resultados de simulación, no de la campaña física final \citep{BolivarAnclaje2026}.
 
 \subsubsection{Cuaternión y determinación de actitud}
 En la revisión de banco, nueve casos XSim de TRIAD y STQ2 coincidieron con su referencia de regresión. En la vista central de la cadena completa se obtuvo $(1,0,0,-0{,}000061035)$ como salida cuantizada, con discrepancia angular aproximada de $0{,}00699^\circ$ respecto a la identidad del estímulo. La Ec.~\eqref{eq:error} se aplica tras normalizar. Esta diferencia caracteriza el caso digital concreto, incluyendo la imagen renderizada y el cálculo. En la reproducción de cinco imágenes físicas guardadas se ejecutaron cinco repeticiones por imagen. Los ciclos y los cuaterniones de cada entrada fueron idénticos entre repeticiones. Por ejemplo, la foto 52 entregó los enteros $(10530,-5104,1250,-30581)$, ocho coincidencias y 463\,401 ciclos de proceso. El resultado verifica repetibilidad digital para entradas fijas.
@@ -128,6 +130,19 @@ La Figura~\ref{fig:kpi} muestra el error en las respuestas evaluables, el estado
 \label{fig:kpi}
 \end{figure}
 
+\subsection{Exactitud y disponibilidad en el DOE final}
+Las 216 solicitudes registraron una imagen, una salida marcada válida y una discrepancia angular evaluable, sin incidencias en el archivo agregado. La cadena informó entre 7 y 12 centroides y entre 6 y 8 coincidencias por cuadro (medias de 9,24 y 7,73, respectivamente). El resumen de la campaña registra $p_f=100\,\%$; este indicador no equivale por sí solo a $p_v$ según LAP-02. Los registros agregados no contienen los ID individuales de las asociaciones ni los cuaterniones originales para auditar externamente todas las respuestas.
+
+El RMSE de las 216 discrepancias respecto a la referencia nominal fue $0{,}838652^\circ$, sin excluir ninguna solicitud, con media de $0{,}782251^\circ$, desviación muestral de $0{,}303061^\circ$ y rango de $0{,}273089^\circ$ a $1{,}308049^\circ$. La mayor discrepancia ocurrió en R130 (C29, ronda 4: pitch $15^\circ$, yaw y roll $0^\circ$). La proporción de determinaciones con discrepancia individual no mayor de un grado fue $144/216=66{,}67\,\%$; las 72 restantes excedieron un grado. Este análisis complementario caracteriza la dispersión de K1 y no constituye un cambio de criterio de K2. El RMSE global permanece referido a la referencia nominal del generador; su incertidumbre no se deduce de la repetición de las mismas escenas. La distribución observada se representa en la Fig.~\ref{fig:doe_distribucion_error}.
+
+\begin{figure}[htbp]\centering
+\input{figuras/doe_distribucion_error}
+\caption{Distribución de discrepancias angulares en el DOE final}
+\label{fig:doe_distribucion_error}
+{\footnotesize Fuente: elaboración propia a partir de las 216 observaciones. El cambio de color separa las discrepancias superiores a un grado; no representa un criterio adicional de validez.\par}
+\end{figure}
+
+
 \section{Resultados de desempeño temporal}
 \subsection{Latencia de adquisición, procesamiento y actualización}
 \begin{table}[htbp]\centering\small
@@ -148,6 +163,28 @@ Suma instrumentada & 136,987 & 186,810 & 1070,384 \\
 \end{table}
 
 En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. En los 100 registros del piloto mejorado, 84 intervalos de adquisición se aproximan a 133,28 ms, ocho a 266,56 ms, dos a 399,84 ms, dos a 533,12 ms, tres a 666,40 ms y uno a 1066,24 ms. Se trata de múltiplos observados del intervalo habitual; la separación entre recepción del cuadro y esperas de recuperación requiere marcas por cuadro. El máximo de K3 es inferior al presupuesto de 10 ms en el lote de desarrollo; la aceptación requiere el ensayo confirmatorio y la cobertura del dominio. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos.
+
+En la campaña final se obtuvieron las 216 mediciones de procesamiento y adquisición, resumidas en el Cuadro~\ref{tab:latencias_doe}. La suma de los contadores de centroides, identificación y TRIAD coincide con el tiempo post-BRAM registrado en cada solicitud a 125 MHz. El máximo observado de $4{,}503$ ms equivale a 562\,875 ciclos y utiliza el $45{,}03\,\%$ del presupuesto de 10 ms. El software de ensayo aplicó un límite diagnóstico de 5 ms; el criterio académico establecido de RD-03a permanece en 10 ms y ambos límites se satisfacen para el intervalo instrumentado. No se confunde la suma instrumentada con la latencia integral desde la aceptación de la solicitud ni con el tiempo de comunicación al computador.
+
+\begin{table}[htbp]\centering\small
+\caption{Intervalos instrumentados del DOE final, en ms (216 solicitudes)}
+\label{tab:latencias_doe}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Intervalo & Mínimo & Media & Máximo & Desv. muestral \\
+\midrule
+Adquisición & 133,280 & 133,282 & 133,301 & 0,005 \\
+Detección y centroides & 3,133 & 3,148 & 3,164 & 0,007 \\
+Identificación & 0,562 & 1,023 & 1,344 & 0,172 \\
+TRIAD & 0,0102 & 0,0108 & 0,0110 & 0,0002 \\
+Procesamiento & 3,724 & 4,181 & 4,503 & 0,173 \\
+Suma instrumentada & 137,004 & 137,463 & 137,791 & 0,172 \\
+\bottomrule
+\end{tabular}
+{\footnotesize Fuente: elaboración propia a partir de las 216 filas del DOE final \citep{BolivarDoEFinal2026}.\par}
+\end{table}
+
+La adquisición final permaneció próxima a un período de cuadro, a diferencia de los múltiplos registrados en el piloto. El informe de campaña indica captura al primer disparo en las 216 solicitudes. El rango observado de adquisición fue de apenas 0,021128 ms entre extremos, lo que evidencia estabilidad temporal en las condiciones experimentales. El investigador no realizó cambios intencionales en la lógica de adquisición al mejorar el identificador; no se atribuye la estabilidad a una causa no verificada ni se afirma una garantía determinista de peor caso. Los registros no prueban por sí solos la política de recuperación en condiciones de fallo inducido.
 
 \section{Resultados de utilización de recursos y temporización}
 \subsection{Síntesis, utilización e implementación}
@@ -184,10 +221,32 @@ La Figura~\ref{fig:vivado} reproduce el resumen mostrado en la asesoría. En la 
 \label{fig:capturas}
 \end{figure}
 \section{Resultados del diseño experimental}
-El barrido geométrico y los dos lotes emparejados descritos en el Cuadro~\ref{tab:pilotos} corresponden a preparación y desarrollo. La línea base metodológica del DOE comprende 216 solicitudes (36 condiciones y seis rondas); los 100 casos aleatorios de cada piloto no constituyen su realización. El análisis por condición y ronda se reserva a registros obtenidos con ese protocolo. No se extrapola la tasa observada a todas las orientaciones.
+La campaña física del 6 de diciembre satisface la cobertura del factorial: 36 condiciones, seis repeticiones por condición, 216 identificadores únicos y semilla 261126. Cada ronda incluye las mismas 36 poses en orden aleatorizado. El Cuadro~\ref{tab:doe_rmse_pose} expone los RMSE por condición calculados a partir de las seis capturas de cada pose.
+\begin{table}[htbp]\centering\small
+\caption{RMSE nominal por condición factorial (grados; seis capturas por celda)}
+\label{tab:doe_rmse_pose}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Pitch & Yaw & Roll $0^\circ$ & Roll $90^\circ$ & Roll $180^\circ$ & Roll $270^\circ$ \\
+\midrule
+-15 & -24 & 0{,}399 & \textbf{1{,}203} & 0{,}506 & 0{,}641 \\
+-15 & 0 & 0{,}907 & \textbf{1{,}034} & 0{,}984 & 0{,}853 \\
+-15 & 24 & 0{,}486 & \textbf{1{,}123} & 0{,}943 & 0{,}609 \\
+0 & -24 & 0{,}568 & 0{,}626 & \textbf{1{,}128} & \textbf{1{,}116} \\
+0 & 0 & 0{,}403 & 0{,}550 & 0{,}717 & 0{,}335 \\
+0 & 24 & 0{,}573 & \textbf{1{,}012} & 0{,}370 & \textbf{1{,}286} \\
+15 & -24 & 0{,}813 & 0{,}801 & 0{,}692 & \textbf{1{,}147} \\
+15 & 0 & \textbf{1{,}196} & 0{,}399 & \textbf{1{,}081} & 0{,}453 \\
+15 & 24 & 0{,}502 & \textbf{1{,}239} & 0{,}345 & \textbf{1{,}124} \\
+\bottomrule
+\end{tabular}
+{\footnotesize Fuente: elaboración propia a partir de los registros; negrita indica RMSE por pose superior a $1^\circ$, no un criterio de rechazo adicional.\par}
+\end{table}
+
+Las 24 condiciones con las seis discrepancias no mayores de $1^\circ$ y las 12 con las seis superiores a $1^\circ$ permanecieron en la misma clasificación en todas las rondas (24 de 36 por ronda). La media de las desviaciones estándar muestrales dentro de cada condición fue $0{,}0095^\circ$. El patrón es consistente con una componente de error dependiente de la orientación, aunque la fuente específica no queda identificada por este diseño. Por nivel de roll, los RMSE agregados fueron $0{,}697^\circ$, $0{,}933^\circ$, $0{,}803^\circ$ y $0{,}901^\circ$ para $0^\circ$, $90^\circ$, $180^\circ$ y $270^\circ$, respectivamente. Las seis réplicas permiten caracterizar repetibilidad dentro de cada pose; no representan 216 orientaciones independientes ni justifican extrapolar el 100\,\% de banderas válidas fuera del dominio ensayado.
 
 \section{Matriz de cumplimiento de requerimientos}
-El Cuadro~\ref{tab:kpi} presenta las mediciones piloto y su relación con la línea base de requisitos, sin atribuir aceptación formal. Los resultados nominales no demuestran por sí solos la exactitud externa ni la disponibilidad verificada según LAP-02. Los registros confirmatorios se organizarán según los Anexos~\ref{anx:doe} y \ref{anx:registros}.
+El Cuadro~\ref{tab:kpi} presenta los resultados del DOE final respecto a la línea base. Se distinguen conformidad numérica observada y suficiencia de la evidencia según cada LAP. Los registros se vinculan en los Anexos~\ref{anx:doe} y \ref{anx:registros}.
 \input{matriz_resultados}
 \Needspace{14cm}
 \input{matriz_cumplimiento}
@@ -196,10 +255,10 @@ Los resultados corresponden a un patrón de 48 direcciones sintéticas y a las p
 
 
 
-La ampliación de tolerancias del identificador y TRIAD modificó los criterios internos de validez. El aumento de 79 a 84 señales válidas describe el comportamiento de la aceptación interna. La verificación de K2 considera además integridad, asociación, condiciones internas justificadas y contraste de correspondencias cuando esté disponible; las identificaciones incorrectas comprobadas se registran como falsas aceptaciones. La discrepancia respecto al generador nominal tampoco mide por sí sola exactitud física. El máximo de procesamiento observado es descriptivo y la suma instrumentada no incluye la espera anterior a VSYNC. Las holguras y la ocupación pertenecen a corridas distintas; la cobertura de restricciones de la versión ensayada se debe revisar en su propio informe.
+En las versiones de desarrollo, la ampliación de tolerancias del identificador y TRIAD modificó los criterios internos de validez. El aumento de 79 a 84 señales válidas describe el comportamiento de la aceptación interna. La verificación de K2 considera además integridad, asociación, condiciones internas justificadas y contraste de correspondencias cuando esté disponible; las identificaciones incorrectas comprobadas se registran como falsas aceptaciones. La discrepancia respecto al generador nominal tampoco mide por sí sola exactitud física. El máximo de procesamiento observado es descriptivo y la suma instrumentada no incluye la espera anterior a VSYNC. Las holguras y la ocupación pertenecen a corridas distintas; la cobertura de restricciones de la versión ensayada se debe revisar en su propio informe.
 
 \section{Evaluación de factibilidad técnica}
-La evidencia de cadena integrada establece funcionamiento en casos ensayados. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere referencia comprobada, lote confirmatorio y evidencia de recursos y temporización de una misma versión. Los registros documentan avances funcionales y desempeño en laboratorio; el juicio integral no se deriva del éxito de tres indicadores piloto.
+La cadena integrada operó en las 216 solicitudes del DOE final. Los resultados documentan desempeño favorable para los límites numéricos de exactitud nominal, disponibilidad señalizada y procesamiento. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere, además, acreditar la incertidumbre de referencia, la aceptación externa de las correspondencias, el comportamiento ante fallo y los informes de implementación de la misma versión. La matriz distingue estas evidencias de las obtenidas en ensayos de desarrollo.
 \input{matriz_trl}
 
-La evidencia reunida abarca la adquisición física, los resultados de identificación y actitud y el análisis posruteo de la cadena. En las 100 solicitudes del piloto mejorado se obtuvieron 84 respuestas marcadas válidas, un RMSE de $0{,}850^\circ$ respecto a la referencia nominal y un máximo de $4{,}689$~ms de procesamiento posterior a la captura.
+En el DOE final se registraron 216 respuestas marcadas válidas, un RMSE nominal de $0{,}839^\circ$ y un máximo observado post-BRAM de $4{,}503$~ms. Respecto a las versiones de desarrollo, el anclaje interior y los ajustes del banco se asocian con un aumento de la disponibilidad observada; el cambio simultáneo de configuración y muestra impide atribuir todo el aumento exclusivamente al algoritmo. El dictamen integral queda sujeto a la evidencia de aceptación de cada requerimiento obligatorio.

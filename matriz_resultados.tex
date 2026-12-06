@@ -1,14 +1,14 @@
 \begin{table}[htbp]\centering\small
-\caption{Mediciones de desarrollo y relación con los criterios confirmatorios}
+\caption{Resultados observados en el DOE final y criterios de aceptación}
 \label{tab:kpi}
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}L{.08\linewidth}YYY@{}}
 \toprule
-ID & Criterio de aceptación & Medición del piloto mejorado & Interpretación \\
+ID & Criterio de aceptación & Medición final (216 solicitudes) & Interpretación \\
 \midrule
-K1 & RMSE $\leq1^\circ$ & $0{,}84993^\circ$, 84 respuestas evaluables & Discrepancia nominal; referencia por comprobar \\
-K2 & $p_v\geq90\,\%$ (195 de 216) & $p_f=84\,\%$ (84 de 100); base 79 de 100 & Bandera interna; $p_v$ confirmatorio por verificar \\
-K3 & $T_{\rm proc}\leq10$ ms & Máximo observado $4{,}688528$ ms, 100 medidas & Diagnóstico de procesamiento; no cota garantizada \\
+K1 & RMSE $\leq1^\circ$ & $0{,}838652^\circ$; 216 errores evaluables & Cumple numéricamente frente a referencia nominal; incertidumbre por caracterizar \\
+K2 & $p_v\geq90\,\%$ (195 de 216) & $p_f=100\,\%$ (216 de 216) & Supera el piso en bandera interna; contraste LAP-02 por completar \\
+K3 & $T_{\rm proc}\leq10$ ms & Máximo observado $4{,}503$ ms; 216 medidas & Cumple numéricamente en el intervalo post-BRAM instrumentado \\
 \bottomrule
 \end{tabularx}
 \end{table}
