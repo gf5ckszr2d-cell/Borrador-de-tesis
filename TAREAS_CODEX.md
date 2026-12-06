@@ -15,6 +15,16 @@ Al recibir el encargo de cierre, comenzar por recuperar archivos existentes. El 
 
 La revisión visual de las imágenes del borrador identificó `figuras/montaje.png` como una prueba con placa Nexys y cámara en mano, y `figuras/asesoria_banco_g5.jpg` como una captura del generador. Ninguna acredita el montaje físico final. Si se localiza solo una vista auténtica, incorporar esa vista e identificar la restante. Para cada evidencia recuperada, devolver la ruta verificable y el requerimiento que permite cerrar. Si un original no está disponible, dejar constancia de esa limitación. No repetir campañas ni ejecutar síntesis para producir capturas.
 
+## Capturas puntuales solicitadas para la tesis
+
+Abrir la configuración correspondiente al bitstream ensayado. Exportar con fondo blanco nativo, letras y redes oscuras, encuadre legible y sin la interfaz sobrante. Guardar la procedencia (proyecto, fuente, revisión, tipo de vista y señales). LaTeX incorpora automáticamente los PNG siguientes.
+
+- `figuras/vivado_zynq_disparo.png`: diseño de bloques Zynq y conexión de disparo hacia adquisición. Centrar el encuadre en esa conexión. Omitir del encuadre el observador de depuración, sin editar el diseño.
+- `figuras/vivado_entrada_qvga.png`: detalle de entrada al módulo de captura con PCLK, VSYNC, HREF y bus de datos identificables. Evitar el esquemático general.
+- `figuras/xsim_captura_qvga.png`: usar una traza QVGA existente, marcar escrituras y el evento de cuadro disponible. Indicar el estímulo y la escala. Si no hay traza verificable, registrar la limitación.
+
+No se requiere otra captura de centroides: P001 aporta la imagen física, coordenadas y asociaciones. Estos tres archivos son el encargo gráfico cuando el investigador indique comenzar; conservar los originales históricos en el repositorio.
+
 ## Lote 01 — cerrado tras revisión de Work (2026-12-06)
 
 | Evidencia | Decisión |

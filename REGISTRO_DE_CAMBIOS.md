@@ -40,3 +40,7 @@
 - Se incorporó la campaña técnica acce6404 (100 solicitudes, 99 banderas válidas, RMSE nominal 0,839524° en 99 estimaciones, máximo post-BRAM 4,5594 ms), con el mismo BIT del DOE y la versión 22 de escena.
 - Se agregó la comparación por campaña, las capturas P001 y P052, el análisis del único rechazo, la semilla, los rangos de poses y el intervalo descriptivo de Wilson bajo hipótesis de independencia.
 - Se actualizaron resumen, abstract, conclusiones, matrices, referencias y Anexo J. Se preserva el DOE de 216 como campaña principal y no se cambian criterios. No se atribuye validación externa ni cierre integral donde falta evidencia.
+
+## Presentación de resultados físicos y digitales
+
+Se retiró la comparación visual entre el estímulo simulado y la fotografía del piloto. P001 y P052 sustentan la interpretación de detecciones, asociaciones y rechazo. Se reservaron inclusiones condicionales para tres capturas verificables en fondo blanco.
