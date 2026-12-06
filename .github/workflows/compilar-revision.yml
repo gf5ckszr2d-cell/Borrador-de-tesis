@@ -1,0 +1,28 @@
+name: Compilar borrador de revisión
+on:
+  push:
+    branches:
+      - revision-metodologia-requerimientos
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  latex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-extra texlive-lang-spanish texlive-science texlive-fonts-recommended latexmk
+      - name: Compilar
+        run: latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error main.tex
+      - name: PDF y registro de compilación
+        uses: actions/upload-artifact@v4
+        with:
+          name: tesis-revision
+          path: |
+            main.pdf
+            main.log
+            main.blg
