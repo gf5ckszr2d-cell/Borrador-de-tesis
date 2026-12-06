@@ -1,15 +1,18 @@
-\begin{longtable}{@{}L{.17\linewidth}L{.19\linewidth}L{.27\linewidth}L{.27\linewidth}@{}}
-\caption{Medidas de efectividad e indicadores de desempeño}\label{tab:medidas_exito}\\
+\begin{table}[H]
+\centering
+\small
+\setstretch{1.0}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Medidas de efectividad e indicadores de desempeño}\label{tab:medidas_exito}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.15\linewidth}*{3}{>{\raggedright\arraybackslash}X}@{}}
 \toprule
 Dimensión & MOE: efecto esperado & MOP e indicador & Criterio candidato \\
 \midrule
-\endfirsthead
-\toprule
-Dimensión & MOE: efecto esperado & MOP e indicador & Criterio candidato \\
-\midrule
-\endhead
 Calidad & Orientación concordante & RMSE de rotación; K1 (grados) & RD-01: $\leq1^\circ$ con referencia comprobada. \\
 Validez & Respuesta utilizable & K2: $p_c$; $p_f$ diagnóstico (porcentaje) & RD-02: $p_c\geq90\,\%$; regla individual pendiente. \\
 Tiempo & Respuesta oportuna & $T_{\rm int}$ y K3: $T_{\rm proc}$ (ms) & RD-03: límite por aprobar; RD-03a: $\leq5$ ms candidato. \\
 \bottomrule
-\end{longtable}
+\end{tabularx}
+\end{table}
