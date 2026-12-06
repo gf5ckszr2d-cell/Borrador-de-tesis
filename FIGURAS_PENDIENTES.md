@@ -1,5 +1,7 @@
 # Evidencias técnicas para complementación documental — Fase 2
 
+> **Inventario general, no encargo de ejecución inmediata.** Codex debe comenzar exclusivamente por el lote activo establecido en [TAREAS_CODEX.md](TAREAS_CODEX.md), siguiendo [AGENTS.md](AGENTS.md). El investigador aprueba cada lote antes de continuar.
+
 Rama de edición documental: revision-metodologia-requerimientos. Fuente de referencia consultada: tesis-star-tracker, commit 28888116abf03152111b331518ac2aabab67d391.
 
 Las figuras y evidencias existentes se mantienen con referencia a su versión. Las tareas siguientes corresponden al bitstream y banco confirmatorios. No se deben fabricar capturas ni resultados. No modificar RTL durante la dirección documental; la ejecución técnica requiere autorización del investigador.
