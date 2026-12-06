@@ -9,3 +9,12 @@
 - Pendiente: calibración, regla angular individual, límites temporal y de disponibilidad, cobertura de restricciones, ejecución de DOE confirmatorio y aceptación.
 
 - PDF: compilación remota reproducible con TeX Live, revisión visual de portada, índice, matrices y resultados; se compactan matrices y se mantiene el PDF actualizado en la rama de revisión.
+
+## Fase 1 — línea base de requerimientos
+
+- RD-01 aprobado: RMSE ≤ 1°; incertidumbre y cobertura por verificar.
+- RD-02 aprobado: ≥90% de determinaciones externamente comprobadas, 195/216. Se retiran alternativas 80% y 95%; la regla individual usa discrepancia angular + incertidumbre expandida ≤1° y correspondencias contrastadas.
+- RD-03 y RD-03a: las cifras históricas 100 ms y 5 ms se examinan, sin adoptarlas como criterios vigentes. Cierre técnico indispensable: marcas de frontera, período efectivo y política de reintentos/timeout; presupuesto de ciclos de peor caso con límites de entrada y pausas. Solicitud detallada en Anexo D.
+- RI-02 capacidad física, RI-03 conformidad temporal de implementación; no son KPI adicionales.
+- Desarrollo de estructura 3.4 y anexos A–J; DOE confirmatorio de 216 solicitudes (36 × 6); pilotos no equivalen a aceptación. Anexos de evidencias y LAP en estructura para fase 2.
+- Fuente técnica: commit 28888116abf03152111b331518ac2aabab67d391 de tesis-star-tracker, sin cambios a dicho repositorio.
