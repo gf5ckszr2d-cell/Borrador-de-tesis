@@ -4,7 +4,7 @@
 \setstretch{1.02}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
-\caption{Requerimientos técnicos preliminares de la arquitectura}
+\caption{Requerimientos técnicos de la arquitectura (síntesis)}
 \label{tab:requerimientos_cap1}
 \begin{tabularx}{\linewidth}{@{}L{.11\linewidth}YL{.32\linewidth}@{}}
 \toprule
@@ -12,12 +12,16 @@ ID & Requerimiento & Fundamento \\
 \midrule
 RI-01 & La arquitectura debe ejecutar en lógica programable todas las funciones de la cadena, desde la adquisición digital hasta la entrega de la actitud. & Integración funcional delimitada en la Sección~\ref{sec:problema}. \\
 RF-01 & La arquitectura debe adquirir el cuadro digital conservando la posición de sus muestras. & Una identificación geométrica requiere posiciones observadas en la imagen. \\
+RF-02 & Obtener candidatos de imagen conservando coordenadas. & Observación y segmentación. \\
+RF-03 & Detectar fuentes y calcular centroides. & Localización de observaciones. \\
 RF-05 & La arquitectura debe asociar las fuentes observadas con direcciones estelares de referencia. & Correspondencias necesarias para determinar la rotación \citep{Liebe2002}. \\
 RF-06 & La arquitectura debe entregar una estimación de actitud en un marco definido e indicar la validez de la respuesta. & La salida debe poder interpretarse y compararse con una referencia de actitud. \\
-RD-01 & La arquitectura debe mantener el error angular RMS de las determinaciones evaluables dentro de la tolerancia establecida. & Concordancia de la actitud estimada con la referencia. \\
-RD-02 & La arquitectura debe alcanzar la proporción mínima establecida de solicitudes con una determinación válida. & Disponibilidad de una respuesta utilizable en el conjunto de ensayos. \\
-RD-03 & La arquitectura debe entregar su respuesta final dentro del límite establecido de latencia integral. & Oportunidad de la respuesta desde la adquisición solicitada hasta la salida. \\
+RD-01 & La arquitectura debe mantener el error angular RMS de las determinaciones evaluables no superior a $1^\circ$. & Concordancia de la actitud estimada con la referencia. \\
+RD-02 & La arquitectura debe alcanzar la proporción mínima establecida de solicitudes con una determinación válida y externamente comprobada ($\geq90\,\%$). & Disponibilidad de una respuesta utilizable en el conjunto de ensayos. \\
+RD-03 & La arquitectura debe entregar su respuesta final dentro del límite integral. & Oportunidad de la respuesta desde la adquisición solicitada hasta la salida. \\
+RD-03a & La arquitectura debe acotar el procesamiento posterior a captura. & Desempeño computacional. \\
 RI-02 & La arquitectura debe ajustarse a los recursos disponibles en la FPGA seleccionada. & Capacidad física de la plataforma. \\
+RI-03 & La implementación debe satisfacer las restricciones temporales aplicables. & Cierre de implementación. \\
 \bottomrule
 \end{tabularx}
 \end{table}
