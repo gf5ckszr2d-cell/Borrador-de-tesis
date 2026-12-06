@@ -1,0 +1,15 @@
+\IfFileExists{figuras/fotos_reales/02_detalle_camara_fpga.jpg}{%
+  \includegraphics[width=.90\linewidth,height=.40\textheight,keepaspectratio]{figuras/fotos_reales/02_detalle_camara_fpga.jpg}\par
+  \def\fuenteFoto{Fuente: registro fotográfico propio.}%
+}{%
+  \IfFileExists{figuras/fotos_reales/02_detalle_camara_fpga.png}{%
+    \includegraphics[width=.90\linewidth,height=.40\textheight,keepaspectratio]{figuras/fotos_reales/02_detalle_camara_fpga.png}\par
+    \def\fuenteFoto{Fuente: registro fotográfico propio.}%
+  }{%
+    \fbox{\parbox[c][4.2cm][c]{.86\linewidth}{\centering
+    \textbf{Detalle de cámara y FPGA}\par
+    \small Fotografía pendiente de incorporación.\par
+    \footnotesize Archivo: \texttt{02\_detalle\_camara\_fpga.jpg} o \texttt{.png}}}\par
+    \def\fuenteFoto{Espacio reservado; no constituye evidencia fotográfica.}%
+  }%
+}

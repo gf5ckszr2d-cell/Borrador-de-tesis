@@ -61,3 +61,9 @@
 - La propuesta describe directamente la arquitectura adoptada. El análisis comparativo y matriz morfológica se concentran en Anexo A, incluyendo la comparación de perfiles de imagen.
 - Las cinco etapas incorporan esquema cuando aporta claridad, dimensionamiento, implementación RTL, algoritmo y diagrama de flujo. Se añade tabla de nomenclatura de adquisición, capacidades lógicas de registros y ROM y referencias a código VHDL de la revisión 28888116 en Anexo B, sin modificar el repositorio técnico.
 - Se reemplaza la antigua imagen de máquina de estados por un esquema de adquisición basado en el RTL y política confirmatoria; se distingue el timeout pendiente de comprobación. Se incluyen fuentes al pie de figuras y algoritmos del capítulo 3.
+
+## Fase 2 — revisión del lote 01 y fotografías del banco
+
+- Se revisaron las dos capturas reales de Vivado aportadas por Codex. Se conservan como respaldo, sin insertarlas como prueba de la configuración confirmatoria, debido a la advertencia de referencias de módulos desactualizadas y a los cambios locales declarados en el manifiesto. Se cancela el esquemático general ilegible; no se pide volver a generarlo.
+- Se limita la siguiente solicitud a los informes finales ya disponibles que acrediten RI-02/RI-03, cuando el investigador autorice la revisión de la configuración congelada. No hay lote activo.
+- Se preparan dos figuras condicionales para fotos reales del banco y de cámara/FPGA, con inclusión automática de JPG o PNG y marcador explícito mientras no exista el archivo. Se traslada la foto histórica Nexys A7 al Anexo E, preservándola como antecedente.

@@ -50,6 +50,8 @@ jobs:
               'flujo de identificacion estelar por relaciones de pares',
               'flujo de estimacion triad y comprobacion de consistencia',
               'archivos vhdl de referencia y funcion asociada',
+              'vista general del banco experimental g5',
+              'detalle del sensor ov7670, soporte y conexion',
               'efecto del perfil de imagen sobre el almacenamiento',
           ]
           found = []

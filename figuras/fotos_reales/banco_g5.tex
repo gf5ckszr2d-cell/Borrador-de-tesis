@@ -1,0 +1,15 @@
+\IfFileExists{figuras/fotos_reales/01_banco_g5.jpg}{%
+  \includegraphics[width=.90\linewidth,height=.40\textheight,keepaspectratio]{figuras/fotos_reales/01_banco_g5.jpg}\par
+  \def\fuenteFoto{Fuente: registro fotográfico propio.}%
+}{%
+  \IfFileExists{figuras/fotos_reales/01_banco_g5.png}{%
+    \includegraphics[width=.90\linewidth,height=.40\textheight,keepaspectratio]{figuras/fotos_reales/01_banco_g5.png}\par
+    \def\fuenteFoto{Fuente: registro fotográfico propio.}%
+  }{%
+    \fbox{\parbox[c][4.2cm][c]{.86\linewidth}{\centering
+    \textbf{Vista general del banco experimental}\par
+    \small Fotografía pendiente de incorporación.\par
+    \footnotesize Archivo: \texttt{01\_banco\_g5.jpg} o \texttt{.png}}}\par
+    \def\fuenteFoto{Espacio reservado; no constituye evidencia fotográfica.}%
+  }%
+}

@@ -1,6 +1,6 @@
 # Evidencias técnicas para complementación documental — Fase 2
 
-> **Inventario general, no encargo de ejecución inmediata.** Codex debe comenzar exclusivamente por el lote activo establecido en [TAREAS_CODEX.md](TAREAS_CODEX.md), siguiendo [AGENTS.md](AGENTS.md). El investigador aprueba cada lote antes de continuar.
+ > **Inventario de referencia, no lista de trabajo.** Lote 01 cerrado; no hay lote activo. No recuperar capturas de cada submódulo ni duplicar diagramas de elaboración propia. Consultar [TAREAS_CODEX.md](TAREAS_CODEX.md) únicamente para encargos autorizados. Las fotografías son aportadas por el investigador.
 
 Rama de edición documental: revision-metodologia-requerimientos. Fuente de referencia consultada: tesis-star-tracker, commit 28888116abf03152111b331518ac2aabab67d391.
 

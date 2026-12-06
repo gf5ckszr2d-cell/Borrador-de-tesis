@@ -140,6 +140,17 @@ Cadena completa & Estímulo DVP conocido y caso de rechazo & Marcas $t_0$ a $t_3
 Para cada caso se conserva el estímulo, la respuesta de referencia, la versión de RTL, el banco de prueba, las señales seleccionadas, el resultado y el registro de aceptación. La evidencia representativa de cadena completa debe mostrar las fronteras de medición y el estado de salida; no se exige incorporar una forma de onda por cada módulo.
 % CODEX E: suministrar tabla de casos con ruta y resultado, imagen legible de simulación integral, registros de ciclo, y pruebas de timeout; preservar estímulos y scripts.
 
+\section{Registro de adquisición de una revisión anterior}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.73\linewidth,height=.42\textheight,keepaspectratio]{figuras/montaje.png}
+\caption{Montaje utilizado para la prueba física de adquisición en la revisión anterior}
+\label{fig:montaje_adquisicion_historico}
+{\footnotesize Fuente: Registro fotográfico propio del montaje de adquisición anterior.\par}
+\end{figure}
+
+La Figura~\ref{fig:montaje_adquisicion_historico} conserva la evidencia del montaje anterior con Nexys A7 y captura QQVGA. Documenta el procedimiento de adquisición física que precedió al banco de actitud descrito en esta sección.
+
 \chapter{Informes de implementación FPGA}\label{anx:implementacion}
 El repositorio conserva informes de utilización, ruteo, CDC y temporización en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar/05_actitud_posruteo}{05\_actitud\_posruteo (commit 28888116)}. Estos informes sustentan el estado de desarrollo, con las cifras y condiciones expuestas en el capítulo de resultados. Para aceptación se utiliza el conjunto de un único bitstream identificado: resumen de utilización, DRC, timing con caminos restringidos y cobertura de entradas y salidas, estado de ruteo y revisión CDC. El informe debe identificar fecha, dispositivo, versión de Vivado, reloj, XDC, SHA del RTL y huella del archivo BIT. Los resultados de revisiones distintas se conservan separados.
 % CODEX F: aportar informes de la versión confirmatoria y explicar las excepciones CDC/XDC con evidencia, sin modificar resultados anteriores.

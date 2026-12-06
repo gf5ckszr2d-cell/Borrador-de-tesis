@@ -571,7 +571,21 @@ El banco articula la presentación de escenas, la captura física y el registro 
 \subsection{Organización del banco de prueba}
 El banco presenta escenas digitales en una pantalla ante una cámara fija. Esto permite controlar y registrar la orientación relativa del estímulo, la geometría y las condiciones de cada solicitud. La comparación de modalidades de ensayo se encuentra en el Anexo~\ref{anx:seleccion}.
 
-El banco utiliza el monitor Samsung Odyssey G5, la OV7670 en soporte fijo, la plataforma Arty Z7-10 y una computadora para generar, disparar y registrar las escenas. La fotografía del montaje G5 se conserva en la Fig.~\ref{fig:banco_asesoria}. La geometría nominal del panel permite calcular dónde ubicar cada fuente para una dirección especificada. Sin embargo, el contraste de exactitud angular requiere comprobar distancia, escala, eje óptico, distorsión y repetibilidad con independencia del resultado de la FPGA. La herramienta XSim se utiliza en paralelo como medio de verificación digital del diseño. Esta combinación atiende una necesidad diferente de la prueba física: los datos conocidos permiten localizar desviaciones RTL y el estímulo óptico incorpora el sensor real.
+El banco utiliza el monitor Samsung Odyssey G5, la OV7670 en soporte fijo, la plataforma Arty Z7-10 y una computadora para generar, disparar y registrar las escenas. Las Figs.~\ref{fig:foto_banco_g5} y \ref{fig:foto_detalle_camara_fpga} organizan el registro fotográfico del banco y sus componentes. La Fig.~\ref{fig:banco_asesoria} conserva una sesión anterior presentada en asesoría. La geometría nominal del panel permite calcular dónde ubicar cada fuente para una dirección especificada. Sin embargo, el contraste de exactitud angular requiere comprobar distancia, escala, eje óptico, distorsión y repetibilidad con independencia del resultado de la FPGA. La herramienta XSim se utiliza en paralelo como medio de verificación digital del diseño. Esta combinación atiende una necesidad diferente de la prueba física: los datos conocidos permiten localizar desviaciones RTL y el estímulo óptico incorpora el sensor real.
+
+\begin{figure}[htbp]\centering
+\input{figuras/fotos_reales/banco_g5}
+\caption{Vista general del banco experimental G5}
+\label{fig:foto_banco_g5}
+{\footnotesize \fuenteFoto\par}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\input{figuras/fotos_reales/detalle_camara_fpga}
+\caption{Detalle del sensor OV7670, soporte y conexión a la Arty Z7-10}
+\label{fig:foto_detalle_camara_fpga}
+{\footnotesize \fuenteFoto\par}
+\end{figure}
 
 \subsection{Generación de patrones estelares}
 \label{sec:banco}
@@ -596,16 +610,6 @@ Para comparar las actitudes en la convención de la Ec.~\eqref{eq:triad}, se exp
 
 La referencia angular corresponde a la pose nominal del generador. Para verificar la referencia física se registra la pose de la cámara y la región activa de pantalla, se calibra la proyección, se contrasta la orientación a partir de puntos de control independientes y se estima la incertidumbre de la discrepancia. Las operaciones de calibración y contraste son externas y no intervienen en el cálculo operativo de actitud. El procedimiento, las magnitudes de entrada y los registros requeridos se desarrollan en el Anexo~\ref{anx:calibracion}.
 
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.73\linewidth,height=.42\textheight,keepaspectratio]{figuras/montaje.png}
-\caption{Montaje utilizado para la prueba física de adquisición en la revisión anterior}
-\label{fig:montaje_adquisicion_historico}
-{\footnotesize Fuente: Registro fotográfico propio del montaje de adquisición anterior.\par}
-\end{figure}
-
-La Figura~\ref{fig:montaje_adquisicion_historico} conserva la evidencia del montaje anterior con Nexys A7 y captura QQVGA. Documenta el procedimiento de adquisición física que precedió al banco de actitud descrito en esta sección.
 
 \subsection{Caracterización y preparación de la configuración de ensayo}
 El procedimiento de preparación del banco se organiza en cuatro actividades anteriores al DOE. Estas actividades son de desarrollo y calibración; no se les asigna una muestra confirmatoria adicional ni se declaran ejecutadas por el solo hecho de establecer el procedimiento.
