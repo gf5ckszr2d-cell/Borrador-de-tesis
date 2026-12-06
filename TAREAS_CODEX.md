@@ -2,9 +2,18 @@
 
 Rama de tesis: `revision-metodologia-requerimientos`. Implementación: `gf5ckszr2d-cell/tesis-star-tracker`.
 
-## Estado actual: sin lote activo
+## Punto de entrada para el próximo encargo del investigador
 
-**No ejecutar más capturas ni realizar síntesis, simulaciones o cambios del diseño por iniciativa propia.** El investigador prioriza terminar el documento y evitar gasto de tokens. Solo se abrirá un lote cuando una evidencia sea indispensable y el investigador lo indique.
+Al recibir el encargo de cierre, comenzar por recuperar archivos existentes. El capítulo 4, las conclusiones y el PDF ya incluyen las 216 solicitudes confirmatorias y las 100 complementarias. Mantener ambos denominadores.
+
+| Prioridad | Evidencia que recuperar | Comprobación antes de incorporarla |
+|---|---|---|
+| 1 | Dos vistas del banco final, si ya están publicadas | Registrar repositorio, commit y ruta. Comprobar visualmente el monitor G5 y el soporte en la vista general, y cámara y Arty Z7-10 en el detalle. Conservar la procedencia al vincularlas a las rutas que lee LaTeX. |
+| 2 | Informes de implementación de la corrida del BIT ensayado | Vincular dispositivo, corrida y huella del BIT con utilización, timing, cobertura de restricciones, ruteo y DRC. |
+| 3 | Archivos individuales disponibles del DOE y calibración | Vincular cada trama y correspondencia con su solicitud para LAP-02. Para LAP-01 recuperar mediciones geométricas y resolución o incertidumbre de sus referencias. |
+| 4 | Configuración efectiva de reintento y timeout y evidencia existente ante fallo de adquisición | Identificar la versión y el evento terminal. P052 documenta un rechazo posterior a la adquisición por ausencia de coincidencias. |
+
+La revisión visual de las imágenes del borrador identificó `figuras/montaje.png` como una prueba con placa Nexys y cámara en mano, y `figuras/asesoria_banco_g5.jpg` como una captura del generador. Ninguna acredita el montaje físico final. Si se localiza solo una vista auténtica, incorporar esa vista e identificar la restante. Para cada evidencia recuperada, devolver la ruta verificable y el requerimiento que permite cerrar. Si un original no está disponible, dejar constancia de esa limitación. No repetir campañas ni ejecutar síntesis para producir capturas.
 
 ## Lote 01 — cerrado tras revisión de Work (2026-12-06)
 
@@ -33,7 +42,7 @@ Entregar los archivos originales y un resumen breve de la revisión, identificac
 
 ## Fotografías reales del investigador
 
-Las siguientes imágenes no son un encargo a Codex. El investigador las coloca en [figuras/fotos_reales](figuras/fotos_reales/README.md) y LaTeX las incorpora al recompilar automáticamente, sustituyendo el espacio reservado:
+Cuando se identifiquen los originales, Codex o el investigador los coloca en [figuras/fotos_reales](figuras/fotos_reales/README.md) y LaTeX las incorpora al recompilar automáticamente, sustituyendo el espacio reservado:
 
 - Vista general del banco G5.
 - Detalle de la OV7670, soporte y Arty Z7-10.
