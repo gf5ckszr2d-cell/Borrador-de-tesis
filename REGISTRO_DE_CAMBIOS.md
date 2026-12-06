@@ -34,3 +34,9 @@
 - Quedan como evidencias de cierre los registros individuales de correspondencias, incertidumbre de referencia, respuesta ante fallo y los informes de implementación del mismo bitstream. Las 100 tomas aleatorias adicionales son opcionales y se analizarán por separado si se realizan.
 
 - Se desarrolló el tamaño del factorial y la caracterización de precisión de una muestra complementaria de 100 orientaciones aleatorias con referencia al manual estadístico NIST/SEMATECH; no se presenta como cálculo previo a la elección del investigador.
+
+
+## Validación complementaria de 100 poses — 6 de diciembre de 2026
+- Se incorporó la campaña técnica acce6404 (100 solicitudes, 99 banderas válidas, RMSE nominal 0,839524° en 99 estimaciones, máximo post-BRAM 4,5594 ms), con el mismo BIT del DOE y la versión 22 de escena.
+- Se agregó la comparación por campaña, las capturas P001 y P052, el análisis del único rechazo, la semilla, los rangos de poses y el intervalo descriptivo de Wilson bajo hipótesis de independencia.
+- Se actualizaron resumen, abstract, conclusiones, matrices, referencias y Anexo J. Se preserva el DOE de 216 como campaña principal y no se cambian criterios. No se atribuye validación externa ni cierre integral donde falta evidencia.

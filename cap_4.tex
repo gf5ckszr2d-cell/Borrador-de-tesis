@@ -245,6 +245,50 @@ Pitch & Yaw & Roll $0^\circ$ & Roll $90^\circ$ & Roll $180^\circ$ & Roll $270^\c
 
 Las 24 condiciones con las seis discrepancias no mayores de $1^\circ$ y las 12 con las seis superiores a $1^\circ$ permanecieron en la misma clasificación en todas las rondas (24 de 36 por ronda). La media de las desviaciones estándar muestrales dentro de cada condición fue $0{,}0095^\circ$. El patrón es consistente con una componente de error dependiente de la orientación, aunque la fuente específica no queda identificada por este diseño. Por nivel de roll, los RMSE agregados fueron $0{,}697^\circ$, $0{,}933^\circ$, $0{,}803^\circ$ y $0{,}901^\circ$ para $0^\circ$, $90^\circ$, $180^\circ$ y $270^\circ$, respectivamente. Las seis réplicas permiten caracterizar repetibilidad dentro de cada pose; no representan 216 orientaciones independientes ni justifican extrapolar el 100\,\% de banderas válidas fuera del dominio ensayado.
 
+\subsection{Validación complementaria de 100 orientaciones aleatorias}
+El mismo bitstream de anclaje interior se ensayó el 6 de diciembre con 100 poses aleatorias dentro de los rangos del dominio previsto, semilla 2764573266. Se mantuvieron los parámetros de geometría del banco y la huella del bitstream y se registró la versión 22 de la escena. La muestra se analiza por separado del factorial; sus 100 identificadores y poses coinciden con el plan archivado \citep{BolivarAleatorio2026}. Se recibieron 100 imágenes y 100 mediciones de tiempo, con 99 respuestas marcadas válidas. La única respuesta sin actitud fue P052; no se asigna a esa solicitud un error angular nulo ni se elimina del denominador de disponibilidad.
+
+\begin{table}[htbp]\centering\small
+\caption{Comparación descriptiva entre el DOE final y la validación complementaria}
+\label{tab:comparacion_aleatorio}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Indicador & DOE (216) & Aleatoria (100) \\
+\midrule
+Imágenes recibidas & 216/216 & 100/100 \\
+Respuestas marcadas válidas & 100\,\% & 99\,\% \\
+Errores angulares evaluables & 216 & 99 \\
+RMSE nominal (grados) & 0,839 & 0,840 \\
+Error máximo (grados) & 1,308 & 1,385 \\
+Discrepancia $\leq1^\circ$ (solicitudes) & 144/216 & 67/100 \\
+Adquisición media (ms) & 133,282 & 133,283 \\
+Procesamiento medio (ms) & 4,181 & 4,179 \\
+Procesamiento máximo (ms) & 4,503 & 4,559 \\
+\bottomrule
+\end{tabularx}\par\smallskip
+{\footnotesize Fuente: elaboración propia a partir de los registros de ambas campañas. La disponibilidad se refiere a la bandera interna; los errores se calculan respecto a la referencia nominal.\par}
+\end{table}
+
+En la muestra complementaria, la proporción de discrepancias no mayores de $1^\circ$ corresponde a 67 de 99 estimaciones evaluables ($67{,}68\,\%$), o 67 de 100 solicitudes ($67\,\%$). Se registraron 32 discrepancias superiores a un grado y una salida sin estimación. El RMSE de las 99 estimaciones se calculó sin descartar errores mayores de un grado. La diferencia entre los RMSE de ambas campañas fue menor de $0{,}001^\circ$; sus diseños de muestreo son diferentes y este resultado no prueba equivalencia estadística. El máximo de $1{,}384732^\circ$ corresponde a P009. Para 99 éxitos de 100, el intervalo binomial de Wilson al 95\,\% es aproximadamente 94,55--99,82\,\%, si se cumplen las hipótesis de muestreo independiente; no representa una garantía sobre todo el espacio de actitudes ni sobre la validez externa.
+
+El rechazo P052 se produjo para pitch $-13{,}30^\circ$, yaw $-1{,}28^\circ$ y roll $49{,}12^\circ$: la adquisición fue íntegra según el registro, se detectaron nueve centroides, no se encontraron coincidencias y no se emitió un cuaternión. El tiempo de procesamiento instrumentado fue 4,420 ms. En la Figura~\ref{fig:aleatorio_capturas} se contrasta esta observación con P001, que registró ocho asociaciones y una discrepancia nominal de $0{,}420^\circ$. La ocurrencia de un rechazo proporciona evidencia del estado terminal de invalidez ante ausencia de coincidencias; no equivale a inducir una pérdida de sincronismo de cámara ni demuestra la política de timeout de adquisición.
+
+\begin{figure}[htbp]\centering
+\begin{minipage}{.47\linewidth}\centering
+\includegraphics[width=\linewidth]{figuras/aleatorio_p001.png}\\
+\small P001: ocho asociaciones, bandera válida.
+\end{minipage}\hfill
+\begin{minipage}{.47\linewidth}\centering
+\includegraphics[width=\linewidth]{figuras/aleatorio_p052.png}\\
+\small P052: ninguna asociación, rechazo.
+\end{minipage}
+\caption{Imágenes físicas de dos solicitudes de la validación complementaria}
+\label{fig:aleatorio_capturas}
+{\footnotesize Fuente: registros originales de P001 y P052, campaña del 6 de diciembre de 2026 \citep{BolivarAleatorio2026}.\par}
+\end{figure}
+
+Los 100 registros de tiempo incluyen el caso rechazado. La adquisición permaneció entre 133,280 y 133,306 ms, con desviación estándar muestral de 0,006 ms (redondeada). El procesamiento post-BRAM tuvo rango de 3,594 a 4,559 ms y desviación estándar de 0,231 ms. El resultado complementa la estabilidad observada en el factorial, sin establecer una cota garantizada.
+
 \section{Matriz de cumplimiento de requerimientos}
 El Cuadro~\ref{tab:kpi} presenta los resultados del DOE final respecto a la línea base. Se distinguen conformidad numérica observada y suficiencia de la evidencia según cada LAP. Los registros se vinculan en los Anexos~\ref{anx:doe} y \ref{anx:registros}.
 \input{matriz_resultados}
@@ -258,7 +302,7 @@ Los resultados corresponden a un patrón de 48 direcciones sintéticas y a las p
 En las versiones de desarrollo, la ampliación de tolerancias del identificador y TRIAD modificó los criterios internos de validez. El aumento de 79 a 84 señales válidas describe el comportamiento de la aceptación interna. La verificación de K2 considera además integridad, asociación, condiciones internas justificadas y contraste de correspondencias cuando esté disponible; las identificaciones incorrectas comprobadas se registran como falsas aceptaciones. La discrepancia respecto al generador nominal tampoco mide por sí sola exactitud física. El máximo de procesamiento observado es descriptivo y la suma instrumentada no incluye la espera anterior a VSYNC. Las holguras y la ocupación pertenecen a corridas distintas; la cobertura de restricciones de la versión ensayada se debe revisar en su propio informe.
 
 \section{Evaluación de factibilidad técnica}
-La cadena integrada operó en las 216 solicitudes del DOE final. Los resultados documentan desempeño favorable para los límites numéricos de exactitud nominal, disponibilidad señalizada y procesamiento. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere, además, acreditar la incertidumbre de referencia, la aceptación externa de las correspondencias, el comportamiento ante fallo y los informes de implementación de la misma versión. La matriz distingue estas evidencias de las obtenidas en ensayos de desarrollo.
+La cadena integrada operó en las 216 solicitudes del DOE final y en las 100 solicitudes complementarias, incluida la terminación con rechazo de P052. Los resultados documentan desempeño favorable para los límites numéricos de exactitud nominal, disponibilidad señalizada y procesamiento. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere, además, acreditar la incertidumbre de referencia, la aceptación externa de las correspondencias, el comportamiento ante fallo y los informes de implementación de la misma versión. La matriz distingue estas evidencias de las obtenidas en ensayos de desarrollo.
 \input{matriz_trl}
 
-En el DOE final se registraron 216 respuestas marcadas válidas, un RMSE nominal de $0{,}839^\circ$ y un máximo observado post-BRAM de $4{,}503$~ms. Respecto a las versiones de desarrollo, el anclaje interior y los ajustes del banco se asocian con un aumento de la disponibilidad observada; el cambio simultáneo de configuración y muestra impide atribuir todo el aumento exclusivamente al algoritmo. El dictamen integral queda sujeto a la evidencia de aceptación de cada requerimiento obligatorio.
+En el DOE final se registraron 216 respuestas marcadas válidas, un RMSE nominal de $0{,}839^\circ$ y un máximo observado post-BRAM de $4{,}503$~ms. Respecto a las versiones de desarrollo, el anclaje interior y los ajustes del banco se asocian con un aumento de la disponibilidad observada; el cambio simultáneo de configuración y muestra impide atribuir todo el aumento exclusivamente al algoritmo. La muestra aleatoria complementaria mantiene el RMSE y el tiempo de procesamiento próximos a los del DOE, con una única solicitud rechazada. El dictamen integral queda sujeto a la evidencia de aceptación de cada requerimiento obligatorio.

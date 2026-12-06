@@ -18,7 +18,7 @@ Los originales y las limitaciones permanecen en [evidencias/codex/lote-01](evide
 
 ## DOE final incorporado (6 de diciembre de 2026)
 
-Fuente: [campaña de 216 solicitudes](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/c382ff604ac11de418d9bc86e3cf58b9919049ab/Documentacion/Ensayos_G5/DoE_02/Resultado_final). SHA-256 BIT: d1ee696aaa698d1e4bdace825e4df4852ae2823ecac127f8d475dd7c88da98af. Los resultados agregados ya fueron incorporados; no repetir el DOE ni modificar criterios para obtener un resultado distinto. Las 100 tomas aleatorias adicionales son opcionales.
+Fuente: [campaña de 216 solicitudes](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/c382ff604ac11de418d9bc86e3cf58b9919049ab/Documentacion/Ensayos_G5/DoE_02/Resultado_final). SHA-256 BIT: d1ee696aaa698d1e4bdace825e4df4852ae2823ecac127f8d475dd7c88da98af. Los resultados agregados ya fueron incorporados; no repetir el DOE ni modificar criterios para obtener un resultado distinto. Las 100 tomas aleatorias complementarias ya se ejecutaron y publicaron en [Piloto_aleatorio_100](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/acce64042f7b47f9852628a81373965b85fdcfe9/Documentacion/Ensayos_G5/Piloto_aleatorio_100); sus resultados se integraron por separado. No repetirlas.
 
 Cuando el investigador autorice un lote de cierre, recuperar únicamente evidencia existente del bitstream final: fuentes RTL efectivas del anclaje interior, registros individuales de correspondencias y tramas para LAP-02, documentos/imágenes y datos del ajuste geométrico para LAP-01, y evidencia de terminación ante fallo si está disponible. Si falta evidencia, indicar concretamente qué falta; no inventar datos ni iniciar simulaciones o cambios de RTL sin autorización.
 
