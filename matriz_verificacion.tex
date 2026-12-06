@@ -1,13 +1,15 @@
-\begin{longtable}{@{}L{.12\linewidth}L{.24\linewidth}L{.27\linewidth}L{.27\linewidth}@{}}
-\caption{Trazabilidad de los requerimientos y sus métodos de verificación}\label{tab:verificacion}\\
+\begin{table}[H]
+\centering
+\small
+\setstretch{1.0}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Trazabilidad de los requerimientos y sus métodos de verificación}\label{tab:verificacion}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.105\linewidth}*{3}{>{\raggedright\arraybackslash}X}@{}}
 \toprule
 ID & Método & Protocolo y evidencia & Regla de decisión \\
 \midrule
-\endfirsthead
-\toprule
-ID & Método & Protocolo y evidencia & Regla de decisión \\
-\midrule
-\endhead
 RI-01 & Inspección y ensayo integrado & Jerarquía RTL; trazabilidad de interfaces & Asignación íntegra y salida de cadena sin cálculo externo. \\
 RF-01 & Ensayo RTL y físico & Pruebas adquisición; STY1 & Dimensiones, secuencia y estados conformes. \\
 RF-02 & Ensayo RTL & Pruebas umbral; referencia digital & Candidatos y posiciones conformes. \\
@@ -20,4 +22,5 @@ RD-03 & Ensayo y análisis & LAP-03 ampliado; marcas y timeout & Cada solicitud 
 RD-03a & Contadores y análisis & LAP-03; ciclos, cobertura y peor caso & Cada proceso según presupuesto aprobado. \\
 RI-02 & Inspección y análisis & Reportes posruteo; bitstream y restricciones & Recursos, DRC, setup, hold y cobertura conformes. \\
 \bottomrule
-\end{longtable}
+\end{tabularx}
+\end{table}
