@@ -28,3 +28,9 @@
 - K3: procesamiento posterior a adquisición ≤10 ms. Se mantienen RD-03 y caracterización integral.
 - Decisión de diseño de adquisición: intento inicial y como máximo un reintento, rechazo de cuadro incompleto, timeout y estado terminal inválido. Congelar los parámetros antes del DOE. Tarea técnica posterior: Codex deberá revisar/implementar la política en el RTL, verificar rutas normal, recuperación, agotamiento y timeout con simulación y evidencia, documentar señales y parámetros del bitstream. No se modificó el RTL en este cierre.
 - Anexos H e I: DOE de 216 solicitudes y LAP actualizados; pilotos conservados como evidencia de desarrollo.
+
+## Fase 2 — Capítulo 1
+
+- Se refuerza la problemática desde la distribución funcional y los límites de integración, sin presumir ventajas universales de FPGA. Se delimita modo de identificación, dominio y objeto de estudio; se distingue latencia de procesamiento y restricciones de implementación. Se conserva la pregunta, los objetivos y los criterios de aceptación.
+- Se incorporan antecedentes de von Wielligh et al. (cadena completa híbrida a 10 Hz, resumen publicado), Komarovskis (ESTCube-2, alcance parcial) y Haraguchi (banco HIL óptico). Se acota expresamente la brecha de integración y verificación, no de novedad universal.
+- La comprobación técnica de asignación PL/PS se vincula a los Anexos B/D y al bitstream de aceptación; no se requieren simulaciones nuevas para la introducción.
