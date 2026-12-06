@@ -78,97 +78,106 @@ La revisión de validez de los requerimientos se realiza antes de verificar la i
 Los requerimientos se presentan individualmente a continuación. La formulación establece lo que se exige; la necesidad, fuente y justificación explican por qué; el criterio indica cómo se decide la conformidad, y el método y el protocolo especifican cómo obtener la evidencia. La validación de la formulación no acredita todavía el cumplimiento del requisito. La asignación de parámetros particulares se desarrolla después, en la propuesta de solución de la Sección~\ref{sec:propuesta_solucion}.
 
 \subsection{Requerimientos de funcionalidad}
+\Needspace{6\baselineskip}
 \subsubsection*{RI-01. Integración íntegra en PL.}
 \noindent\textbf{Clasificación:} restricción de arquitectura.\par
-\noindent\textbf{Necesidad:} probar la realización íntegra de la función bajo estudio.\par
-\noindent\textbf{Fuente:} alcance y objetivo general; \citet[seccs.~4.3--4.4]{NASA_SEH_2016}.
-
-\noindent\textbf{Origen y justificación:} la frontera funcional se fija desde la interfaz digital del sensor hasta un resultado terminal; integrar en un SoC no equivale a ejecutar en PL.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá realizar las cinco etapas operativas en lógica programable sin que PS o PC calculen resultados intermedios ni actitud por solicitud.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent asignación de todas las operaciones a PL y funcionamiento de cadena completa con entrada y salida conocidas; se admite configuración previa, preparación del catálogo y bitstream, presentación del estímulo, disparo, transporte y registro externos, nunca procesamiento operativo.
 
+\noindent\textbf{Necesidad:} probar la realización íntegra de la función bajo estudio.\par
+\noindent\textbf{Fuente:} alcance y objetivo general; \citet[seccs.~4.3--4.4]{NASA_SEH_2016}.
+
+\noindent\textbf{Origen y justificación:} la frontera funcional se fija desde la interfaz digital del sensor hasta un resultado terminal; integrar en un SoC no equivale a ejecutar en PL.
+
 \noindent\textbf{Método de verificación:} inspección de funciones, jerarquía, RTL e interfaces, y ensayo integrado.\par
 \noindent\textbf{Protocolo y evidencia esperada:} diseño de arquitectura y pruebas de cadena; Anexos~\ref{anx:rtl} y \ref{anx:verifdigital}.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RF-01. Adquisición digital.}
 \noindent\textbf{Clasificación:} funcional.\par
-\noindent\textbf{Necesidad:} conservar las muestras ordenadas del cuadro.\par
-\noindent\textbf{Fuente:} interfaz DVP y perfil de cámara \citep{OmniVisionOV7670_2005}.
-
-\noindent\textbf{Origen y justificación:} la posición de las muestras condiciona las coordenadas y su asociación geométrica.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá recibir y conservar el cuadro de luminancia del perfil fijado y señalar la imposibilidad de adquisición.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent dimensiones, orden y contenido Y8 conformes a una entrada digital conocida; ante cuadro incompleto o desborde se señaliza el estado de error y no se entrega como íntegro.
 
+\noindent\textbf{Necesidad:} conservar las muestras ordenadas del cuadro.\par
+\noindent\textbf{Fuente:} interfaz DVP y perfil de cámara \citep{OmniVisionOV7670_2005}.
+
+\noindent\textbf{Origen y justificación:} la posición de las muestras condiciona las coordenadas y su asociación geométrica.
+
 \noindent\textbf{Método de verificación:} ensayo RTL y verificación de integridad en captura física.\par
 \noindent\textbf{Protocolo y evidencia esperada:} STY1, secuencia de captura y registros por solicitud; Anexos~\ref{anx:interfaces} y \ref{anx:verifdigital}.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RF-02. Preprocesamiento.}
 \noindent\textbf{Clasificación:} funcional derivado.\par
-\noindent\textbf{Necesidad:} separar observaciones útiles del fondo.\par
-\noindent\textbf{Fuente:} \citet{Liebe2002}.
-
-\noindent\textbf{Origen y justificación:} la extracción de luminancia y la segmentación conforman la entrada al detector; el umbral es un parámetro de diseño.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá obtener candidatos de luminancia y coordenadas conservadas según el perfil de preprocesamiento.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent coincidencia con referencia digital para entradas conocidas, incluidos bordes y cuadro sin fuentes.
 
+\noindent\textbf{Necesidad:} separar observaciones útiles del fondo.\par
+\noindent\textbf{Fuente:} \citet{Liebe2002}.
+
+\noindent\textbf{Origen y justificación:} la extracción de luminancia y la segmentación conforman la entrada al detector; el umbral es un parámetro de diseño.
+
 \noindent\textbf{Método de verificación:} ensayo RTL y comparación de luminancia y máscara.\par
 \noindent\textbf{Protocolo y evidencia esperada:} vectores de prueba y resultados de la cadena; Anexo~\ref{anx:verifdigital}.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RF-03. Detección y cálculo de centroides.}
 \noindent\textbf{Clasificación:} funcional derivado.\par
-\noindent\textbf{Necesidad:} localizar fuentes sin perder asociación con el cuadro.\par
-\noindent\textbf{Fuente:} \citet{Liebe2002}.
-
-\noindent\textbf{Origen y justificación:} las direcciones observadas dependen de centroides y capacidad finita de agrupamiento.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá agrupar fuentes y entregar coordenadas subpíxel, cantidad y estado definido ante ausencia de fuentes y desborde.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent coordenadas conformes a referencia de aritmética cuantizada, conteo correcto y manejo explícito de casos límite, con criterios derivados del formato y no de máximos piloto.
 
+\noindent\textbf{Necesidad:} localizar fuentes sin perder asociación con el cuadro.\par
+\noindent\textbf{Fuente:} \citet{Liebe2002}.
+
+\noindent\textbf{Origen y justificación:} las direcciones observadas dependen de centroides y capacidad finita de agrupamiento.
+
 \noindent\textbf{Método de verificación:} ensayo RTL y comparación con imagen física.\par
 \noindent\textbf{Protocolo y evidencia esperada:} STC1, entradas y referencia por caso; Anexos~\ref{anx:interfaces} y \ref{anx:verifdigital}.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RF-05. Identificación estelar.}
 \noindent\textbf{Clasificación:} funcional.\par
-\noindent\textbf{Necesidad:} establecer correspondencias para resolver la rotación.\par
-\noindent\textbf{Fuente:} \citet{MortariEtAl2004,MarkleyCrassidis2014}.
-
-\noindent\textbf{Origen y justificación:} las asociaciones incompatibles o degeneradas deben rechazarse antes de estimar una orientación.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá asociar observaciones con identificadores de catálogo sin duplicarlos y señalar rechazo cuando no exista hipótesis admisible.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent ID correctos en casos de referencia y rechazo en casos definidos como ambiguos o insuficientes.
 
+\noindent\textbf{Necesidad:} establecer correspondencias para resolver la rotación.\par
+\noindent\textbf{Fuente:} \citet{MortariEtAl2004,MarkleyCrassidis2014}.
+
+\noindent\textbf{Origen y justificación:} las asociaciones incompatibles o degeneradas deben rechazarse antes de estimar una orientación.
+
 \noindent\textbf{Método de verificación:} prueba del identificador y verificación integrada.\par
 \noindent\textbf{Protocolo y evidencia esperada:} STM1, catálogo congelado y casos de referencia; Anexo~\ref{anx:verifdigital}.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RF-06. Estimación y señalización de actitud.}
 \noindent\textbf{Clasificación:} funcional.\par
-\noindent\textbf{Necesidad:} entregar orientación interpretable y estado terminal.\par
-\noindent\textbf{Fuente:} \citet{MarkleyCrassidis2014,ShusterOh1981}.
-
-\noindent\textbf{Origen y justificación:} el cuaternión y su convención permiten usar y contrastar la orientación; la aceptación interna no prueba corrección externa.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá estimar el cuaternión en el marco y formato especificados y diferenciar solución aceptada y rechazo.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent cuaternión y estado conformes al modelo de aritmética RTL para entradas digitales conocidas, incluida norma y convención; rechazo de geometría degenerada.
 
+\noindent\textbf{Necesidad:} entregar orientación interpretable y estado terminal.\par
+\noindent\textbf{Fuente:} \citet{MarkleyCrassidis2014,ShusterOh1981}.
+
+\noindent\textbf{Origen y justificación:} el cuaternión y su convención permiten usar y contrastar la orientación; la aceptación interna no prueba corrección externa.
+
 \noindent\textbf{Método de verificación:} regresión XSim y ensayo integrado.\par
 \noindent\textbf{Protocolo y evidencia esperada:} STQ3 y referencia cuantizada; Anexos~\ref{anx:interfaces} y \ref{anx:verifdigital}.
 
 \subsection{Requerimientos de calidad}
+\Needspace{6\baselineskip}
 \subsubsection*{RD-01. Exactitud angular de determinación de actitud.}
 \noindent\textbf{Clasificación:} desempeño.\par
-\noindent\textbf{Necesidad:} concordancia de orientación con una referencia externa.\par
-\noindent\textbf{Fuente:} \citet{Padro2012,Opromolla2017,MarkleyCrassidis2014,JCGM100_2008,JCGM106_2012}.
-
-\noindent\textbf{Origen y justificación:} \citet{Padro2012} reporta concordancia del orden de un grado con un banco de superficie curva y LED; \citet{Opromolla2017} informa exactitud mejor que un grado en simulación de cámara panorámica. Estos resultados de contextos distintos respaldan el orden de magnitud, pero no prescriben un RMSE para el montaje de esta investigación. En el perfil concentrado de la Sección~\ref{sec:banco}, $f_x=548{,}4$ px y $f_y=555{,}5$ px; cerca del eje, un píxel representa aproximadamente $0{,}1045^\circ$ horizontal y $0{,}1031^\circ$ vertical, y Q8.8 tiene paso de $1/256$ px. La distorsión, calibración, error de centroide y separación de rayos condicionan el error tridimensional; la información geométrica para perturbaciones pequeñas es proporcional a $\sum_i w_i(I-\mathbf b_i\mathbf b_i^\top)$. La escala de un grado se adopta como decisión de ingeniería para el dominio experimental y no como norma ni resultado medido.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá presentar un RMSE angular no superior a un grado sobre todas las estimaciones de actitud íntegras y evaluables frente a la referencia externa.
 
@@ -176,17 +185,20 @@ Los requerimientos se presentan individualmente a continuación. La formulación
 \[
 \mathrm{RMSE}\leq1^\circ.
 \]
-Se requiere evaluación de la incertidumbre del resultado y cobertura reportada. Se incluyen todos los errores evaluables, también los superiores a un grado y los de identificaciones incorrectas comprobadas, con independencia de la clasificación de RD-02; no se consideran cuaterniones de relleno o estados sin estimación. Si el intervalo de incertidumbre impide decidir frente al límite, se declara evidencia insuficiente. Se requiere caracterizar independientemente la referencia (geometría, calibración, repetibilidad y marcos), incluidas correlaciones al estimar incertidumbre del RMSE.
+
+\noindent\textbf{Necesidad:} concordancia de orientación con una referencia externa.\par
+\noindent\textbf{Fuente:} \citet{Padro2012,Opromolla2017,MarkleyCrassidis2014,JCGM100_2008,JCGM106_2012}.
+
+\noindent\textbf{Origen y justificación:} \citet{Padro2012} reporta concordancia del orden de un grado con un banco de superficie curva y LED; \citet{Opromolla2017} informa exactitud mejor que un grado en simulación de cámara panorámica. Estos resultados de contextos distintos respaldan el orden de magnitud, pero no prescriben un RMSE para el montaje de esta investigación. En el perfil concentrado de la Sección~\ref{sec:banco}, $f_x=548{,}4$ px y $f_y=555{,}5$ px; cerca del eje, un píxel representa aproximadamente $0{,}1045^\circ$ horizontal y $0{,}1031^\circ$ vertical, y la codificación de ocho bits fraccionales tiene paso de $1/256$ px. La distorsión, calibración, error de centroide y separación de rayos condicionan el error tridimensional; la información geométrica para perturbaciones pequeñas es proporcional a $\sum_i w_i(I-\mathbf b_i\mathbf b_i^\top)$. La escala de un grado se adopta como decisión de ingeniería para el dominio experimental y no como norma ni resultado medido.
+
+\noindent\textbf{Regla de evaluación e incertidumbre:} Se requiere evaluación de la incertidumbre del resultado y cobertura reportada. Se incluyen todos los errores evaluables, también los superiores a un grado y los de identificaciones incorrectas comprobadas, con independencia de la clasificación de RD-02; no se consideran cuaterniones de relleno o estados sin estimación. Si el intervalo de incertidumbre impide decidir frente al límite, se declara evidencia insuficiente. Se requiere caracterizar independientemente la referencia (geometría, calibración, repetibilidad y marcos), incluidas correlaciones al estimar incertidumbre del RMSE.
 
 \noindent\textbf{Método de verificación:} ensayo físico con cuaterniones normalizados en un marco común (Ec.~\eqref{eq:error}) y análisis de incertidumbre.\par
 \noindent\textbf{Protocolo y evidencia esperada:} LAP-01 (Anexo~\ref{anx:lap}), registro por solicitud y calibración (Anexo~\ref{anx:calibracion}); criterio establecido, verificación confirmatoria por ejecutar.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RD-02. Disponibilidad de determinaciones válidas.}
 \noindent\textbf{Clasificación:} desempeño.\par
-\noindent\textbf{Necesidad:} obtener una orientación utilizable por solicitud.\par
-\noindent\textbf{Fuente:} \citet[p.~477, ensayos de cielo nocturno]{SamaanTheil2011}; \citet{MarinBang2020}.
-
-\noindent\textbf{Origen y justificación:} Samaan y Theil informan una tasa end-to-end superior al 90\,\% en ensayos terrestres de cielo nocturno con diversas orientaciones y condiciones ópticas. Las fronteras de evaluación y la arquitectura difieren de las del presente estudio. Se adopta 90\,\% como exigencia experimental de disponibilidad, limitando a una décima parte las solicitudes sin determinación válida. La disponibilidad evalúa la obtención de una solución bajo las condiciones de aceptación funcional; la exactitud angular se evalúa mediante el RMSE del conjunto en RD-01. Los criterios internos de identificación y actitud se justifican mediante la geometría y la aritmética de las etapas, y se contrastan mediante las verificaciones de RF-05 y RF-06.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá proporcionar determinaciones de actitud válidas y susceptibles de contraste externo en al menos el 90\,\% de las solicitudes programadas dentro del dominio experimental establecido.
 
@@ -194,7 +206,14 @@ Se requiere evaluación de la incertidumbre del resultado y cobertura reportada.
 \[
 p_v=\frac{N_v}{N}\,100\geq90\,\%,\qquad N=216.
 \]
-El mínimo entero necesario es $\lceil0{,}90\cdot216\rceil=195$ determinaciones; se admiten como máximo 21 solicitudes sin determinación válida. Se contabiliza una determinación por solicitud si la respuesta es íntegra, está asociada al ID de solicitud, contiene una estimación interpretable, está marcada válida y satisface las condiciones internas de aceptación justificadas para la configuración congelada. Cuando las correspondencias estelares son contrastables con la escena de referencia, se verifica su consistencia; cualquier identificación incorrecta comprobada se clasifica como falsa aceptación y no suma a $N_v$. Se registra el alcance del contraste y se distingue una correspondencia no contrastable de una incorrecta. La ausencia de contraste externo por sí sola no equivale a una identificación falsa; cuando tampoco se puede acreditar la aceptación interna, el caso queda indeterminado y no suma a $N_v$. La ausencia de respuesta, el rechazo y la falta de integridad o asociación tampoco suman. El límite de un grado corresponde exclusivamente a la evaluación global de RD-01. Se registra adicionalmente $p_f=100N_f/N$, con $N_f$ respuestas íntegras y asociadas marcadas válidas, para distinguir la bandera interna del resultado de la verificación.
+El mínimo entero necesario es $\lceil0{,}90\cdot216\rceil=195$ determinaciones; se admiten como máximo 21 solicitudes sin determinación válida.
+
+\noindent\textbf{Necesidad:} obtener una orientación utilizable por solicitud.\par
+\noindent\textbf{Fuente:} \citet[p.~477, ensayos de cielo nocturno]{SamaanTheil2011}; \citet{MarinBang2020}.
+
+\noindent\textbf{Origen y justificación:} Samaan y Theil informan una tasa end-to-end superior al 90\,\% en ensayos terrestres de cielo nocturno con diversas orientaciones y condiciones ópticas. Las fronteras de evaluación y la arquitectura difieren de las del presente estudio. Se adopta 90\,\% como exigencia experimental de disponibilidad, limitando a una décima parte las solicitudes sin determinación válida. La disponibilidad evalúa la obtención de una solución bajo las condiciones de aceptación funcional; la exactitud angular se evalúa mediante el RMSE del conjunto en RD-01. Los criterios internos de identificación y actitud se justifican mediante la geometría y la aritmética de las etapas, y se contrastan mediante las verificaciones de RF-05 y RF-06.
+
+\noindent\textbf{Regla de conteo y alcance de la comprobación:} Se contabiliza una determinación por solicitud si la respuesta es íntegra, está asociada al ID de solicitud, contiene una estimación interpretable, está marcada válida y satisface las condiciones internas de aceptación justificadas para la configuración congelada. Cuando las correspondencias estelares son contrastables con la escena de referencia, se verifica su consistencia; cualquier identificación incorrecta comprobada se clasifica como falsa aceptación y no suma a $N_v$. Se registra el alcance del contraste y se distingue una correspondencia no contrastable de una incorrecta. La ausencia de contraste externo por sí sola no equivale a una identificación falsa; cuando tampoco se puede acreditar la aceptación interna, el caso queda indeterminado y no suma a $N_v$. La ausencia de respuesta, el rechazo y la falta de integridad o asociación tampoco suman. El límite de un grado corresponde exclusivamente a la evaluación global de RD-01. Se registra adicionalmente $p_f=100N_f/N$, con $N_f$ respuestas íntegras y asociadas marcadas válidas, para distinguir la bandera interna del resultado de la verificación.
 
 \noindent\textbf{Método de verificación:} ensayo físico por solicitud, comprobación de integridad, asociación, condiciones de aceptación interna y contraste de ID cuando sea posible.\par
 \noindent\textbf{Protocolo y evidencia esperada:} LAP-02 (Anexo~\ref{anx:lap}), DOE (Anexo~\ref{anx:doe}) y registro por ID; criterio establecido, verificación confirmatoria por ejecutar.
@@ -219,26 +238,25 @@ $t_4$ & Registro externo completo y asociado & $T_{\rm ext}=t_4-t_3$ \\
 \end{table}
 Para una captura que llega a procesamiento, $T_{\rm int}=T_{\rm esp}+T_{\rm adq}+T_{\rm proc}$. Una solicitud sin cuadro debe terminar por rechazo o vencimiento y conserva $T_{\rm int}=t_3-t_0$; no tiene $T_{\rm proc}$ evaluable. Si no existe salida terminal, se registra la ausencia de respuesta y se evalúa la conformidad del control de adquisición (RD-03), sin excluirla del DOE. Las recapturas internas pertenecen a $T_{\rm adq}$, incluidos los intervalos de sincronización posteriores al primer inicio. En la caracterización de la adquisición, se identifica además la duración del cuadro finalmente almacenado, desde su frontera de inicio hasta la disponibilidad íntegra en memoria, y se distinguen las esperas y los cuadros descartados. En el perfil QVGA YUV 4:2:2, la recepción de $320\times240$ píxeles requiere 153\,600 ciclos activos de PCLK (dos bytes por píxel), de los cuales se almacenan 76\,800 muestras de luminancia. El intervalo de cuadro incluye también los períodos sin datos activos y la señalización de disponibilidad en BRAM. La medición se realiza entre eventos, en lugar de deducirla por sustracción de un período nominal. La configuración inicial se registra separadamente. La frecuencia efectiva se calcula como número de resultados terminales por intervalo de ejecución de solicitudes consecutivas, y se informa además la frecuencia de determinaciones válidas; no se infiere como $1/T_{\rm proc}$.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RD-03. Control temporal de adquisición y respuesta.}
 \noindent\textbf{Clasificación:} requisito funcional de control.\par
-\noindent\textbf{Necesidad:} delimitar cada transacción de adquisición y detectar la ausencia de un cuadro íntegro.\par
-\noindent\textbf{Fuente:} interfaz temporal OV7670 \citep{OmniVisionAppNote} y concepto de operación del prototipo.
-
-\noindent\textbf{Origen y justificación:} VSYNC delimita los cuadros, HREF delimita las líneas y PCLK sincroniza los bytes recibidos. La recepción de muestras y su almacenamiento en BRAM constituyen la adquisición digital. El control espera una frontera de cuadro para recibir una imagen completa; si la integridad no se satisface, aplica la política de recuperación definida. El período de imagen se establece según el perfil del sensor, mientras que la coordinación, la integridad y la terminación de la transacción corresponden al control en PL.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá delimitar la adquisición, verificar la integridad del cuadro y finalizar la solicitud mediante un resultado o un estado de rechazo, con una política finita de espera y recuperación definida para el perfil de operación.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent cada solicitud aceptada alcanza un único estado terminal; una captura incompleta no se entrega al procesamiento como cuadro íntegro y, al agotarse el número de intentos o el vencimiento configurado, se señaliza el rechazo. Los parámetros de control se fijan antes del ensayo y se comprueban las rutas normal y de fallo conforme a la política de diseño de la Sección~\ref{sec:politica_adquisicion}. Se caracterizan $T_{\rm esp}$, $T_{\rm adq}$ y $T_{\rm int}$ por separado, sin imponer un segundo umbral de desempeño.
 
+\noindent\textbf{Necesidad:} delimitar cada transacción de adquisición y detectar la ausencia de un cuadro íntegro.\par
+\noindent\textbf{Fuente:} interfaz temporal OV7670 \citep{OmniVisionAppNote} y concepto de operación del prototipo.
+
+\noindent\textbf{Origen y justificación:} VSYNC delimita los cuadros, HREF delimita las líneas y PCLK sincroniza los bytes recibidos. La recepción de muestras y su almacenamiento en BRAM constituyen la adquisición digital. El control espera una frontera de cuadro para recibir una imagen completa; si la integridad no se satisface, aplica la política de recuperación definida. El período de imagen se establece según el perfil del sensor, mientras que la coordinación, la integridad y la terminación de la transacción corresponden al control en PL.
+
 \noindent\textbf{Método de verificación:} inspección del control, simulación con cuadros completos e incompletos y ensayo físico con marcas de frontera.\par
 \noindent\textbf{Protocolo y evidencia esperada:} LAP-03 (Anexo~\ref{anx:lap}), complementado con la especificación de señales y estados del Anexo~\ref{anx:interfaces}.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RD-03a. Latencia de procesamiento posterior a adquisición.}
 \noindent\textbf{Clasificación:} desempeño computacional principal.\par
-\noindent\textbf{Necesidad:} completar las operaciones de determinación de actitud en un tiempo acotado a partir de la imagen disponible.\par
-\noindent\textbf{Fuente:} \citet{PanousopoulosEtAl2024,MarinBang2020} y asignación temporal de ingeniería.
-
-\noindent\textbf{Origen y justificación:} Marin y Bang distinguen un presupuesto de demora interna de 1,59 ms y un presupuesto de 14,7 ms al incluir la transferencia de imagen en su arquitectura de referencia; la validación del circuito examina las correspondencias, sin equiparar estas fronteras con la salida física del prototipo. La revisión de Panousopoulos et al. recoge el antecedente de una cadena completa sobre SoC FPGA con actualización de 10 Hz; la realización de von Wielligh et al. emplea un reparto híbrido \citep{VonWiellighEtAl2019}. Se toma este período de referencia de 100 ms como base de asignación computacional, no como exigencia de actualización del prototipo: se reserva el 10\,\% del período a las operaciones posteriores a la recepción de la imagen, resultando un presupuesto de 10 ms. La fracción es una decisión de ingeniería para mantener el cálculo como una parte reducida del ciclo de referencia. A 125 MHz, 10 ms equivalen a 1\,250\,000 ciclos; un recorrido ideal de las 76\,800 muestras QVGA a una muestra por ciclo ocupa 0,6144 ms. El presupuesto comprende también preprocesamiento, agrupamiento, centroides, identificación, estimación y control interno. La cobertura del dominio de entrada y el peor caso se verifican frente a ese presupuesto.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La arquitectura deberá producir un resultado terminal válido o inválido en PL en un tiempo no superior a 10 ms a partir del cuadro íntegro disponible en memoria.
 
@@ -248,34 +266,43 @@ T_{\rm proc}=t_3-t_2\leq10~\mathrm{ms}.
 \]
 El límite se aplica a todas las solicitudes con cuadro íntegro, incluidas las rechazadas durante el procesamiento.
 
+\noindent\textbf{Necesidad:} completar las operaciones de determinación de actitud en un tiempo acotado a partir de la imagen disponible.\par
+\noindent\textbf{Fuente:} \citet{PanousopoulosEtAl2024,MarinBang2020} y asignación temporal de ingeniería.
+
+\noindent\textbf{Origen y justificación:} Marin y Bang distinguen un presupuesto de demora interna de 1,59 ms y un presupuesto de 14,7 ms al incluir la transferencia de imagen en su arquitectura de referencia; la validación del circuito examina las correspondencias, sin equiparar estas fronteras con la salida física del prototipo. La revisión de Panousopoulos et al. recoge el antecedente de una cadena completa sobre SoC FPGA con actualización de 10 Hz; la realización de von Wielligh et al. emplea un reparto híbrido \citep{VonWiellighEtAl2019}. Se toma este período de referencia de 100 ms como base de asignación computacional, no como exigencia de actualización del prototipo: se reserva el 10\,\% del período a las operaciones posteriores a la recepción de la imagen, resultando un presupuesto de 10 ms. La fracción es una decisión de ingeniería para mantener el cálculo como una parte reducida del ciclo de referencia. A 125 MHz, 10 ms equivalen a 1\,250\,000 ciclos; un recorrido ideal de las 76\,800 muestras QVGA a una muestra por ciclo ocupa 0,6144 ms. El presupuesto comprende también preprocesamiento, agrupamiento, centroides, identificación, estimación y control interno. La cobertura del dominio de entrada y el peor caso se verifican frente a ese presupuesto.
+
 \noindent\textbf{Método de verificación:} contadores hardware, marcas de frontera común y análisis de estados/ciclos para las entradas admisibles; XSim como comprobación digital.\par
 \noindent\textbf{Protocolo y evidencia esperada:} LAP-03 (Anexo~\ref{anx:lap}), contadores STQ3 y evidencia técnica del Anexo~\ref{anx:interfaces}. El máximo observado no es una cota garantizada.
 
 \subsection{Requerimientos de recursos e implementación}
+\Needspace{6\baselineskip}
 \subsubsection*{RI-02. Capacidad física de implementación.}
 \noindent\textbf{Clasificación:} restricción de implementación.\par
-\noindent\textbf{Necesidad:} realizar la cadena en la FPGA seleccionada.\par
-\noindent\textbf{Fuente:} \citet[tabla 1]{AMDDS190}.
-
-\noindent\textbf{Origen y justificación:} los recursos del dispositivo constituyen límites físicos; no se impone una utilización porcentual arbitraria.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La implementación deberá ajustarse a la capacidad del XC7Z010-1CLG400C.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent hasta 17\,600 LUT, 35\,200 registros, 60 BRAM de 36 kbit y 80 DSP, además de recursos disponibles de E/S, reloj y ruteo; diseño colocado y ruteado sin errores impeditivos.
 
+\noindent\textbf{Necesidad:} realizar la cadena en la FPGA seleccionada.\par
+\noindent\textbf{Fuente:} \citet[tabla 1]{AMDDS190}.
+
+\noindent\textbf{Origen y justificación:} los recursos del dispositivo constituyen límites físicos; no se impone una utilización porcentual arbitraria.
+
 \noindent\textbf{Método de verificación:} inspección de implementación y reportes Vivado.\par
 \noindent\textbf{Protocolo y evidencia esperada:} reportes de utilización, DRC y bitstream de la configuración ensayada; Anexo~\ref{anx:implementacion}.
 
+\Needspace{6\baselineskip}
 \subsubsection*{RI-03. Conformidad con restricciones temporales.}
 \noindent\textbf{Clasificación:} restricción de implementación.\par
-\noindent\textbf{Necesidad:} asegurar funcionamiento de la lógica a sus frecuencias de diseño.\par
-\noindent\textbf{Fuente:} \citet{AMD_UG903_2025,AMD_UG906_2025}.
-
-\noindent\textbf{Origen y justificación:} el cierre temporal comprueba factibilidad de implementación y no demuestra por sí solo la latencia integral ni de procesamiento.
 
 \noindent\textbf{Formulación del requerimiento.}\par\noindent La implementación deberá satisfacer las restricciones temporales aplicables al perfil de relojes y dominios definido.
 
 \noindent\textbf{Criterio de aceptación.}\par\noindent WNS y WHS no negativos para caminos sujetos a requisitos, ausencia de violaciones relevantes, cobertura de restricciones de E/S y CDC revisada y excepciones justificadas; 125 MHz corresponde a 8 ns en el dominio de proceso.
+
+\noindent\textbf{Necesidad:} asegurar funcionamiento de la lógica a sus frecuencias de diseño.\par
+\noindent\textbf{Fuente:} \citet{AMD_UG903_2025,AMD_UG906_2025}.
+
+\noindent\textbf{Origen y justificación:} el cierre temporal comprueba factibilidad de implementación y no demuestra por sí solo la latencia integral ni de procesamiento.
 
 \noindent\textbf{Método de verificación:} análisis posruteo, inspección de restricciones y CDC.\par
 \noindent\textbf{Protocolo y evidencia esperada:} reportes de timing, cobertura y DRC asociados al mismo bitstream del ensayo; Anexo~\ref{anx:implementacion}.
@@ -534,6 +561,7 @@ La detección debe transformar píxeles candidatos en una lista finita de observ
 \end{figure}
 
 La Fig.~\ref{fig:deteccion_momentos} muestra un ejemplo ilustrativo: la máscara determina pertenencia, pero se utilizan las intensidades originales, no solo los valores binarios, en el promedio ponderado. El centro resultante puede situarse entre píxeles. El ejemplo no corresponde a una captura física.
+
 \texttt{deteccion\_centroides} coordina el recorrido y el agrupamiento. \texttt{agrupar\_pixeles} usa vecindad de ocho, etiquetas, información de líneas y acumulación por grupo. El tamaño de los registros y las memorias es finito. La conectividad permite unir regiones que cruzan filas, y la limitación por área descarta componentes ajenos al tamaño esperado. La comprobación considera uniones, componentes aislados, borde, regiones densas y tabla de grupos. Se registra el desborde para interpretar cuadros que superen la capacidad.
 
 \subsubsection{Cálculo de centroides}

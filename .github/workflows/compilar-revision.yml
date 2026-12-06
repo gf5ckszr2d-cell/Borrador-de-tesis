@@ -31,10 +31,10 @@ jobs:
         if: success()
         run: |
           python3 - <<'PY'
-          import base64, pathlib, subprocess, unicodedata
+          import base64, pathlib, subprocess, unicodedata, re
           pages = pathlib.Path('build/main.txt').read_text(encoding='utf-8').split('\f')
           def norm(s):
-              return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
+              return re.sub(r'\s+', ' ', ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c)))
           anchors = [
               'motor de ingenieria de sistemas de la nasa',
               'derivacion de necesidades a requerimientos verificables',
