@@ -94,8 +94,10 @@ Registrar adicionalmente falsas aceptaciones, rechazos correctos, soluciones de 
 \subsection{Requerimientos de recursos}
 \paragraph{RI-02. Capacidad física y temporización.} \textit{Clasificación: restricción de implementación. Necesidad y fuente:} realización válida en XC7Z010-1CLG400C; hoja de datos DS190, tabla 1 \citep{AMDDS190}, y análisis de restricciones y temporización \citep{AMD_UG903_2025,AMD_UG906_2025}. \textit{Formulación:} la implementación integrada deberá ajustarse a los recursos disponibles y satisfacer restricciones temporales aplicables al diseño. \textit{Aceptación:} hasta 17\,600 LUT, 35\,200 registros, 60 bloques BRAM de 36 kbit y 80 DSP, además de disponibilidad de reloj, E/S y ruteo; DRC sin errores impeditivos; WNS y WHS no negativos para todos los caminos sujetos a requisitos, restricciones de entrada/salida y CDC revisadas y excepciones justificadas. A 125 MHz el período de proceso es 8 ns. No se impone ocupación máxima artificial de 70 o 80\,\%. \textit{Verificación:} inspección de diseño implementado, reportes de utilización, timing, cobertura de restricciones y DRC del mismo bitstream ensayado. \textit{Estado:} obligatorio; evidencia de cada configuración por separado.
 
+\Needspace{15cm}
 \subsection{Matriz consolidada de requerimientos}
 \input{matriz_requerimientos}
+\Needspace{6cm}
 \subsection{Criterios de aceptación}
 \input{matriz_medidas_exito}
 Las tres dimensiones deben satisfacerse simultáneamente con las obligaciones funcionales y de implementación. Los límites candidatos se mantienen explícitamente diferenciados de los requisitos aprobados. Los cambios posteriores a la revisión de pilotos deben justificarse y registrarse antes de ejecutar el lote confirmatorio.
@@ -329,6 +331,7 @@ Como diagnóstico, STQ3 registra cuatro intervalos. La suma posterior al cuadro 
 \subsection{Procedimiento de validación funcional}
 La PC presenta y confirma la pose, espera la estabilización y solicita una foto. La recepción preserva STY1, STC1, STM1 y STQ3 según versión. Los cuatro registros se vinculan por número de foto y la aplicación guarda pose, incidencias y resultados por ID. El cálculo angular compara cuaterniones normalizados en el mismo marco. Se valida integridad y asociación de tramas antes de informar un KPI. Después de cerrar la matriz, cada LAP conserva las condiciones, el conteo de solicitudes, las mediciones disponibles, las desviaciones y la decisión de aceptación.
 
+\Needspace{14cm}
 \subsection{Matriz de verificación y trazabilidad}
 \input{matriz_verificacion}
 La verificación contrasta cada requisito con evidencia de inspección, análisis o ensayo; la validación examina si la cadena satisface el uso de laboratorio declarado. Las pruebas de desarrollo orientan correcciones; la aceptación utiliza una configuración congelada, una referencia comprobada y un procedimiento aprobado.
