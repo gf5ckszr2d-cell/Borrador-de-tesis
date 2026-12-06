@@ -1,0 +1,23 @@
+\begin{longtable}{@{}L{.12\linewidth}L{.24\linewidth}L{.27\linewidth}L{.27\linewidth}@{}}
+\caption{Matriz consolidada de requerimientos técnicos}\label{tab:consolidada}\\
+\toprule
+ID & Clase y capacidad & Fuente y fundamento & Criterio de aceptación \\
+\midrule
+\endfirsthead
+\toprule
+ID & Clase y capacidad & Fuente y fundamento & Criterio de aceptación \\
+\midrule
+\endhead
+RI-01 & Integración PL & Alcance de la investigación & Cinco etapas operativas en PL; auxiliares externos delimitados. \\
+RF-01 & Funcional: adquisición & Perfil OV7670; geometría & Cuadro íntegro y ordenado; fallo señalizado. \\
+RF-02 & Funcional: preparación & Observación de fuentes & Candidatos concordantes con referencia digital. \\
+RF-03 & Funcional: centroides & Geometría y cuantización & Coordenadas, conteo y estados límite conformes. \\
+RF-05 & Funcional: identificación & Correspondencias estelares & ID esperados; rechazo de casos definidos. \\
+RF-06 & Funcional: actitud & TRIAD y convención de salida & Cuaternión y estado; tolerancia digital a justificar. \\
+RD-01 & Calidad: exactitud & \citet{Padro2012,Opromolla2017}; incertidumbre & RMSE $\leq1^\circ$ (candidato), referencia comprobada. \\
+RD-02 & Calidad: disponibilidad & \citet{SamaanTheil2011,Opromolla2017}; necesidad de solución & $p_c\geq90\,\%$ (candidato); criterio individual por aprobar. \\
+RD-03 & Tiempo integral & Período de cuadro; presupuesto de respuesta & $T_{\rm int}\leq L_{\rm int}$; límite pendiente. \\
+RD-03a & Tiempo de proceso & Presupuesto DOE v0.1; ciclos & $\leq5$ ms (candidato); cobertura y análisis temporal. \\
+RI-02 & Recursos y timing & DS190; restricciones Vivado & Capacidad física; cierre y cobertura comprobados. \\
+\bottomrule
+\end{longtable}
