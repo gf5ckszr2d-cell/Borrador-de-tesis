@@ -18,3 +18,5 @@
 - RI-02 capacidad física, RI-03 conformidad temporal de implementación; no son KPI adicionales.
 - Desarrollo de estructura 3.4 y anexos A–J; DOE confirmatorio de 216 solicitudes (36 × 6); pilotos no equivalen a aceptación. Anexos de evidencias y LAP en estructura para fase 2.
 - Fuente técnica: commit 28888116abf03152111b331518ac2aabab67d391 de tesis-star-tracker, sin cambios a dicho repositorio.
+
+- Refinamiento de fronteras temporales: RD-03a fija 10 ms (10 % de un período de referencia de 100 ms, asignación de diseño, 1 250 000 ciclos a 125 MHz). RD-03 conserva integridad y terminación acotada de la adquisición; la latencia integral y la adquisición se caracterizan sin otro umbral de desempeño. Los límites históricos de 5 y 100 ms y la propuesta de 500 ms no son criterios vigentes. Anexo D reserva evidencias de verificación, no datos para adaptar umbrales a los pilotos.

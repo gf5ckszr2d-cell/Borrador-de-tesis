@@ -147,7 +147,7 @@ Suma instrumentada & 136,987 & 186,810 & 1070,384 \\
 \end{tabular}
 \end{table}
 
-En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos.
+En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. En los 100 registros del piloto mejorado, 84 intervalos de adquisición se aproximan a 133,28 ms, ocho a 266,56 ms, dos a 399,84 ms, dos a 533,12 ms, tres a 666,40 ms y uno a 1066,24 ms. Se trata de múltiplos observados del intervalo habitual; la separación entre recepción del cuadro y esperas de recuperación requiere marcas por cuadro. El máximo de K3 es inferior al presupuesto de 10 ms en el lote de desarrollo; la aceptación requiere el ensayo confirmatorio y la cobertura del dominio. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos.
 
 \section{Resultados de utilización de recursos y temporización}
 \subsection{Síntesis, utilización e implementación}
@@ -199,7 +199,7 @@ Los resultados corresponden a un patrón de 48 direcciones sintéticas y a las p
 La ampliación de tolerancias del identificador y TRIAD modificó los criterios internos de validez. El aumento de 79 a 84 señales válidas no demuestra por sí mismo mayor disponibilidad de soluciones externamente correctas; se requiere comprobar la corrección y los falsos positivos. La discrepancia respecto al generador nominal tampoco mide por sí sola exactitud física. El máximo de procesamiento observado es descriptivo y la suma instrumentada no incluye la espera anterior a VSYNC. Las holguras y la ocupación pertenecen a corridas distintas; la cobertura de restricciones de la versión ensayada se debe revisar en su propio informe.
 
 \section{Evaluación de factibilidad técnica}
-La evidencia de cadena integrada establece funcionamiento en casos ensayados. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere criterios aprobados, referencia comprobada, lote confirmatorio y evidencia de recursos y temporización de una misma versión. Los registros documentan avances funcionales y desempeño en laboratorio; el juicio integral no se deriva del éxito de tres indicadores piloto.
+La evidencia de cadena integrada establece funcionamiento en casos ensayados. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere referencia comprobada, lote confirmatorio y evidencia de recursos y temporización de una misma versión. Los registros documentan avances funcionales y desempeño en laboratorio; el juicio integral no se deriva del éxito de tres indicadores piloto.
 \input{matriz_trl}
 
 La evidencia reunida abarca la adquisición física, los resultados de identificación y actitud y el análisis posruteo de la cadena. En las 100 solicitudes del piloto mejorado se obtuvieron 84 soluciones válidas, un RMSE de $0{,}850^\circ$ respecto a la referencia nominal y un máximo de $4{,}689$~ms de procesamiento posterior a la captura.
