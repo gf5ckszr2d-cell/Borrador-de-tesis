@@ -15,12 +15,13 @@ RF-01 & Ensayo RTL y físico & Pruebas adquisición; STY1 & Dimensiones, secuenc
 RF-02 & Ensayo RTL & Pruebas umbral; referencia digital & Candidatos y posiciones conformes. \\
 RF-03 & Ensayo RTL y contraste físico & Pruebas centroides y STC1 & Coordenadas y manejo de límites conformes. \\
 RF-05 & Prueba RTL y contraste & Pruebas de identificación y STM1 & Correspondencias esperadas; rechazo definido. \\
-RF-06 & Ensayo RTL e integrado & TRIAD y STQ3 & Convención, validez y tolerancia numérica aprobada. \\
-RD-01 & Ensayo físico & LAP-01; referencia calibrada y errores & RMSE y cobertura según criterio aprobado. \\
-RD-02 & Ensayo físico & LAP-02; registro completo y contraste & Tasa de soluciones correctas; falsas aceptaciones. \\
-RD-03 & Ensayo y análisis & LAP-03 ampliado; marcas y timeout & Cada solicitud según límite integral aprobado. \\
-RD-03a & Contadores y análisis & LAP-03; ciclos, cobertura y peor caso & Cada proceso según presupuesto aprobado. \\
-RI-02 & Inspección y análisis & Reportes posruteo; bitstream y restricciones & Recursos, DRC, setup, hold y cobertura conformes. \\
+RF-06 & Ensayo RTL e integrado & TRIAD y STQ3 & Modelo de aritmética RTL y rechazo conforme. \\
+RD-01 & Ensayo físico & LAP-01; referencia calibrada y errores & RMSE $\leq1^\circ$ e incertidumbre. \\
+RD-02 & Ensayo físico & LAP-02; registro completo y contraste & $p_c\geq90\,\%$; regla individual y falsas aceptaciones. \\
+RD-03 & Ensayo y análisis & LAP-03 ampliado; marcas y timeout & Cada solicitud según $L_{\rm int}$ por cerrar. \\
+RD-03a & Contadores y análisis & LAP-03; ciclos, cobertura y peor caso & Cada proceso según $L_{\rm proc}$ por cerrar. \\
+RI-02 & Inspección y análisis & Utilización, DRC y bitstream & Recursos y DRC conformes. \\
+RI-03 & Análisis posruteo & Timing, XDC y CDC & Setup, hold y cobertura conformes. \\
 \bottomrule
 \end{tabularx}
 \end{table}
