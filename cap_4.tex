@@ -76,7 +76,7 @@ El barrido geométrico evaluó 6076 poses y estimó de 7 a 11 fuentes visibles e
 Indicador & Base & Mejorado \\
 \midrule
 Solicitudes con imagen & 100 & 100 \\
-Actitudes válidas & 79 & 84 \\
+Respuestas marcadas válidas & 79 & 84 \\
 RMSE frente a referencia nominal & $0{,}85014^\circ$ & $0{,}84993^\circ$ \\
 Rango de desacuerdo angular & $0{,}225$ a $1{,}348^\circ$ & $0{,}223$ a $1{,}341^\circ$ \\
 Procesamiento medio & $4{,}061818$ ms & $4{,}214967$ ms \\
@@ -187,7 +187,7 @@ La Figura~\ref{fig:vivado} reproduce el resumen mostrado en la asesoría. En la 
 El barrido geométrico y los dos lotes emparejados descritos en el Cuadro~\ref{tab:pilotos} corresponden a preparación y desarrollo. La línea base metodológica del DOE comprende 216 solicitudes (36 condiciones y seis rondas); los 100 casos aleatorios de cada piloto no constituyen su realización. El análisis por condición y ronda se reserva a registros obtenidos con ese protocolo. No se extrapola la tasa observada a todas las orientaciones.
 
 \section{Matriz de cumplimiento de requerimientos}
-El Cuadro~\ref{tab:kpi} presenta las mediciones piloto y su relación con la línea base de requisitos, sin atribuir aceptación formal. Los resultados nominales no demuestran por sí solos la exactitud externa ni la disponibilidad comprobada. Los registros confirmatorios se organizarán según los Anexos~\ref{anx:doe} y \ref{anx:registros}.
+El Cuadro~\ref{tab:kpi} presenta las mediciones piloto y su relación con la línea base de requisitos, sin atribuir aceptación formal. Los resultados nominales no demuestran por sí solos la exactitud externa ni la disponibilidad verificada según LAP-02. Los registros confirmatorios se organizarán según los Anexos~\ref{anx:doe} y \ref{anx:registros}.
 \input{matriz_resultados}
 \Needspace{14cm}
 \input{matriz_cumplimiento}
@@ -196,10 +196,10 @@ Los resultados corresponden a un patrón de 48 direcciones sintéticas y a las p
 
 
 
-La ampliación de tolerancias del identificador y TRIAD modificó los criterios internos de validez. El aumento de 79 a 84 señales válidas no demuestra por sí mismo mayor disponibilidad de soluciones externamente correctas; se requiere comprobar la corrección y los falsos positivos. La discrepancia respecto al generador nominal tampoco mide por sí sola exactitud física. El máximo de procesamiento observado es descriptivo y la suma instrumentada no incluye la espera anterior a VSYNC. Las holguras y la ocupación pertenecen a corridas distintas; la cobertura de restricciones de la versión ensayada se debe revisar en su propio informe.
+La ampliación de tolerancias del identificador y TRIAD modificó los criterios internos de validez. El aumento de 79 a 84 señales válidas describe el comportamiento de la aceptación interna. La verificación de K2 considera además integridad, asociación, condiciones internas justificadas y contraste de correspondencias cuando esté disponible; las identificaciones incorrectas comprobadas se registran como falsas aceptaciones. La discrepancia respecto al generador nominal tampoco mide por sí sola exactitud física. El máximo de procesamiento observado es descriptivo y la suma instrumentada no incluye la espera anterior a VSYNC. Las holguras y la ocupación pertenecen a corridas distintas; la cobertura de restricciones de la versión ensayada se debe revisar en su propio informe.
 
 \section{Evaluación de factibilidad técnica}
 La evidencia de cadena integrada establece funcionamiento en casos ensayados. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere referencia comprobada, lote confirmatorio y evidencia de recursos y temporización de una misma versión. Los registros documentan avances funcionales y desempeño en laboratorio; el juicio integral no se deriva del éxito de tres indicadores piloto.
 \input{matriz_trl}
 
-La evidencia reunida abarca la adquisición física, los resultados de identificación y actitud y el análisis posruteo de la cadena. En las 100 solicitudes del piloto mejorado se obtuvieron 84 soluciones válidas, un RMSE de $0{,}850^\circ$ respecto a la referencia nominal y un máximo de $4{,}689$~ms de procesamiento posterior a la captura.
+La evidencia reunida abarca la adquisición física, los resultados de identificación y actitud y el análisis posruteo de la cadena. En las 100 solicitudes del piloto mejorado se obtuvieron 84 respuestas marcadas válidas, un RMSE de $0{,}850^\circ$ respecto a la referencia nominal y un máximo de $4{,}689$~ms de procesamiento posterior a la captura.
