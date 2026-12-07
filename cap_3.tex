@@ -550,12 +550,12 @@ Se verificaron primero las interfaces de adquisición y acceso a cuadro. Despué
 
 La verificación de adquisición contrasta las escrituras en memoria, la indicación de cuadro disponible y los bytes recuperados con un estímulo QVGA conocido. El observador empleado durante la depuración permite inspeccionar el disparo y el estado del controlador.
 
-\IfFileExists{figuras/xsim_captura_qvga.png}{%
+\IfFileExists{figuras/xsim_r010_adquisicion.png}{%
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\linewidth,height=.36\textheight,keepaspectratio]{figuras/xsim_captura_qvga.png}
-\caption{Escritura en memoria y disponibilidad de un cuadro QVGA en XSim}\label{fig:sim_captura_historica}
-{\footnotesize Fuente: captura propia de la configuración ensayada.\par}
-\end{figure}}{}
+\includegraphics[width=.96\linewidth,height=.36\textheight,keepaspectratio]{figuras/xsim_r010_adquisicion.png}
+\caption{Configuración SCCB, captura QVGA y disponibilidad del cuadro en XSim}\label{fig:sim_captura_historica}
+{\footnotesize Fuente: trazas exportadas de XSim con la imagen registrada R010 y XCLK modelado.\par}
+\end{figure}}{\figurapendiente{fig:sim_captura_historica}{Configuración SCCB, captura QVGA y disponibilidad del cuadro en XSim}{Captura no disponible.}{Simulación integrada en XSim.}}
 
 \section{Diseño del entorno experimental}
 El banco articula la presentación de escenas, la captura física y el registro de resultados. Se adopta una pantalla con generación digital y una cámara fija; la comparación con inyección digital, simulador colimado y cielo nocturno figura en el Cuadro~\ref{tab:seleccion_banco}. La pantalla permite conservar la escena y modificar su orientación nominal de forma reproducible. La Fig.~\ref{fig:banco_funcional} muestra las conexiones funcionales del ensayo; la referencia nominal y sus metadatos se resumen en los Anexos~\ref{anx:referencia_nominal} y \ref{anx:registros}.
@@ -570,19 +570,12 @@ El banco articula la presentación de escenas, la captura física y el registro 
 \subsection{Organización del banco de prueba}
 El banco presenta escenas digitales en una pantalla ante una cámara fija. La computadora registra la orientación nominal seleccionada para cada solicitud y las respuestas asociadas. La selección del modo de presentación se resume en el Anexo~\ref{anx:seleccion}.
 
-El banco utiliza el monitor Samsung Odyssey G5, la OV7670 en soporte fijo, la plataforma Arty Z7-10 y una computadora para generar, disparar y registrar las escenas. Las Figs.~\ref{fig:foto_banco_g5} y \ref{fig:foto_detalle_camara_fpga} organizan el registro fotográfico del banco y sus componentes. La Fig.~\ref{fig:banco_asesoria} conserva una sesión anterior presentada en asesoría. La escena se genera a partir de las direcciones nominales del catálogo y de la pose solicitada. La herramienta XSim se utiliza como medio complementario de verificación lógica; las campañas físicas incorporan el sensor y el procesamiento de la FPGA.
+El banco utiliza el monitor Samsung Odyssey G5, la OV7670 en soporte fijo, la plataforma Arty Z7-10 y una computadora para generar, disparar y registrar las escenas. La Fig.~\ref{fig:foto_banco_g5} muestra la disposición general del banco. La Fig.~\ref{fig:banco_asesoria} conserva una sesión anterior presentada en asesoría. La escena se genera a partir de las direcciones nominales del catálogo y de la pose solicitada. La herramienta XSim se utiliza como medio complementario de verificación lógica; las campañas físicas incorporan el sensor y el procesamiento de la FPGA.
 
 \begin{figure}[htbp]\centering
 \input{figuras/fotos_reales/banco_g5}
 \caption{Vista general del banco experimental G5}
 \label{fig:foto_banco_g5}
-{\footnotesize \fuenteFoto\par}
-\end{figure}
-
-\begin{figure}[htbp]\centering
-\input{figuras/fotos_reales/detalle_camara_fpga}
-\caption{Detalle del sensor OV7670, soporte y conexión a la Arty Z7-10}
-\label{fig:foto_detalle_camara_fpga}
 {\footnotesize \fuenteFoto\par}
 \end{figure}
 

@@ -160,6 +160,14 @@ La solicitud activa el controlador de adquisición y habilita la ruta que conect
 \label{fig:vivado_entrada_qvga}
 {\footnotesize Fuente: elaboración propia mediante Vivado.\par}
 \end{figure}
+La Figura~\ref{fig:xsim_r010_procesamiento} muestra la secuencia de procesamiento del top en XSim con la imagen registrada R010. Entre la disponibilidad del cuadro en la PL y el fin de TRIAD transcurrieron $4{,}312$ ms. La simulación produjo ocho centroides, siete asociaciones y una actitud válida. Se verificaron cuatro tramas UART (77\,019 bytes) y la igualdad de la luminancia recibida con la imagen de entrada. Este resultado corresponde a una escena con XCLK modelado.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=.57\textheight,keepaspectratio]{figuras/xsim_r010_procesamiento.png}
+\caption{Procesamiento de la imagen R010 e inicio de la transmisión UART en XSim}
+\label{fig:xsim_r010_procesamiento}
+{\footnotesize Fuente: trazas exportadas de XSim para la corrida R010.\par}
+\end{figure}
 \subsubsection{Preprocesamiento de imagen}
 La segmentación recorre la luminancia almacenada para formar candidatos conservando las coordenadas correspondientes. En el ensayo digital de agrupamiento se ejercitaron entradas que incluyen un cuadro vacío, regiones en el borde, uniones diagonales y reinicio entre cuadros. El registro \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Documentacion_visual/bitacora_centroides/04_byte_registrado/grupos.log}{grupos.log} contiene el mensaje de terminación correcta para diagonales, uniones, bordes, QVGA completa, vacío, límite y reinicio de cuadro. Se trata de una evidencia de la revisión digital archivada. La evidencia física disponible muestra la salida de detección en P001. No se atribuye a esa captura una verificación intermedia de máscara ni un contraste píxel a píxel del umbral.
 

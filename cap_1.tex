@@ -11,14 +11,14 @@ El rastreador estelar, o \textit{star tracker}, proporciona una referencia absol
 
 Estas operaciones pueden ejecutarse en un procesador o distribuirse entre software y circuitos especializados. En los diseños que emplean matrices de puertas programables en campo (FPGA), la lógica programable se ha utilizado para leer el sensor, procesar los píxeles y, en algunos casos, identificar patrones estelares. Sus circuitos pueden operar de forma concurrente, procesar datos en paralelo y controlar explícitamente la secuencia de las operaciones por ciclos. El aprovechamiento de estas posibilidades depende de cómo se organizan el acceso a los datos, la aritmética y el control de cada etapa \citep{KuwaharaEtAl2012,MarinBang2020,PanousopoulosEtAl2024}.
 
-El procesamiento de píxeles presenta operaciones repetitivas, mientras que la identificación exige búsquedas y comparaciones dependientes de las observaciones; la estimación de actitud añade operaciones vectoriales y normalizaciones. Distribuir estas funciones entre software y circuitos es una decisión de arquitectura. Al asignar toda la cadena a lógica programable, las interfaces, el almacenamiento, la representación numérica y el control deben resolverse conjuntamente dentro de los recursos de la FPGA. La cuestión de ingeniería es si esa asignación puede satisfacer simultáneamente las funciones y los criterios de desempeño establecidos para un dominio concreto. El resultado de una aceleración parcial o de una simulación algorítmica no resuelve por sí solo esta cuestión, que requiere evidencia de integración y ensayo del prototipo \citep{MarinBang2020,PanousopoulosEtAl2024}.
+El procesamiento de píxeles presenta operaciones repetitivas, mientras que la identificación exige búsquedas y comparaciones dependientes de las observaciones; la estimación de actitud añade operaciones vectoriales y normalizaciones. Distribuir estas funciones entre software y circuitos es una decisión de arquitectura. Al asignar toda la cadena a lógica programable, las interfaces, el almacenamiento, la representación numérica y el control deben resolverse conjuntamente para que la cadena funcione de extremo a extremo. La cuestión de ingeniería es si esa asignación puede satisfacer simultáneamente las funciones y los criterios de desempeño establecidos para un dominio concreto. El resultado de una aceleración parcial o de una simulación algorítmica no resuelve por sí solo esta cuestión, que requiere evidencia de integración y ensayo del prototipo \citep{MarinBang2020,PanousopoulosEtAl2024}.
 
 \input{estado_del_arte}
 
 \section{Definición del Problema}
 \label{sec:problema}
 
-A partir de la brecha de integración y verificación identificada en la Sección~\ref{sec:brecha}, el problema consiste en determinar si la cadena que transforma una imagen estelar en una estimación de actitud puede integrarse en lógica programable y satisfacer simultáneamente los requerimientos funcionales, de calidad, tiempo de procesamiento y recursos establecidos para un dominio de ensayo. El juicio de factibilidad requiere constatar dónde se ejecuta cada función, comparar las actitudes estimadas con una referencia de laboratorio y verificar los criterios de desempeño e implementación con evidencia objetiva.
+A partir de la brecha de integración y verificación identificada en la Sección~\ref{sec:brecha}, el problema consiste en determinar si la cadena que transforma una imagen estelar en una estimación de actitud puede integrarse en lógica programable y satisfacer simultáneamente los requerimientos funcionales y los criterios de calidad, disponibilidad y tiempo de procesamiento establecidos para el dominio de ensayo. El juicio de factibilidad requiere constatar dónde se ejecuta cada función, comparar las actitudes estimadas con una referencia de laboratorio y verificar los criterios de desempeño e implementación con evidencia objetiva.
 
 \begin{quote}
 \noindent\parbox{\linewidth}{\textbf{¿Es técnicamente factible implementar íntegramente en FPGA una arquitectura para la determinación de actitud mediante identificación estelar que satisfaga los requerimientos técnicos establecidos para su evaluación en un entorno experimental controlado?}}
@@ -38,7 +38,7 @@ La Figura~\ref{fig:caja_negra_actitud} muestra las entradas y salidas de la func
 \item[Variables intervinientes.] La iluminación, el ruido del sensor y los errores de calibración pueden afectar la observación o su comparación con una referencia.
 \item[Variables de salida relacionadas con la calidad.] La discrepancia angular entre la actitud estimada y la de referencia, y la proporción de determinaciones válidas.
 \item[Variables de salida relacionadas con el desempeño temporal.] La latencia de procesamiento desde el cuadro íntegro hasta la salida de actitud; se caracterizan también adquisición y respuesta integral.
-\item[Restricciones de implementación.] La ocupación de recursos y la conformidad temporal del circuito en la plataforma seleccionada.
+\item[Implementación.] La realización del circuito en la plataforma seleccionada y la medición de su ocupación de recursos y su conformidad temporal.
 \end{description}
 
 \begin{figure}[htbp]
@@ -51,11 +51,11 @@ La Figura~\ref{fig:caja_negra_actitud} muestra las entradas y salidas de la func
 \subsection{Definición de Requerimientos y Especificaciones}
 \label{sec:cap1_requerimientos}
 
-La factibilidad técnica se entiende como la capacidad de implementar una arquitectura integrada que satisfaga simultáneamente los requerimientos de funcionalidad, calidad, tiempo de respuesta y recursos establecidos para unas condiciones de operación determinadas.
+La factibilidad técnica se entiende como la capacidad de implementar una arquitectura integrada que satisfaga simultáneamente los requerimientos funcionales y los criterios de calidad, disponibilidad y tiempo de procesamiento establecidos para las condiciones de operación del ensayo.
 
 La determinación de actitud exige recibir una imagen, establecer correspondencias estelares y entregar una orientación interpretable. Para evaluar una arquitectura integral, también se necesita comprobar que la cadena se ejecuta en lógica programable y que la respuesta satisface las condiciones de calidad y tiempo del ensayo. El Cuadro~\ref{tab:requerimientos_cap1} traduce esas necesidades en obligaciones identificables y verificables \citep[seccs.~4.1--4.2 y apéndice C]{NASA_SEH_2016}.
 
-Los identificadores se organizan en tres familias: \textbf{RI}, requerimientos de integración e implementación (frontera de ejecución, recursos y cierre temporal); \textbf{RF}, requerimientos funcionales (operaciones y salidas de la cadena); y \textbf{RD}, requerimientos de desempeño y control temporal (calidad, disponibilidad, latencia y terminación de solicitudes). Los identificadores se mantienen en todo el documento para conservar la trazabilidad.
+Los identificadores se organizan en tres familias: \textbf{RI}, requerimientos de integración e implementación (frontera de ejecución y verificación de la implementación); \textbf{RF}, requerimientos funcionales (operaciones y salidas de la cadena); y \textbf{RD}, requerimientos de desempeño y control temporal (calidad, disponibilidad, latencia y terminación de solicitudes). Los identificadores se mantienen en todo el documento para conservar la trazabilidad.
 
 \input{requerimientos_cap1}
 
@@ -70,15 +70,15 @@ Diseñar e implementar una arquitectura integral en FPGA para la determinación 
 
 \begin{enumerate}
 \item Establecer los requerimientos técnicos, las condiciones de operación y los criterios de aceptación de la arquitectura, con trazabilidad a sus fundamentos y métodos de verificación.
-\item Diseñar una arquitectura funcional en lógica programable que abarque desde la adquisición digital de imagen hasta la salida de actitud, con interfaces y presupuestos de recursos y tiempo definidos.
-\item Implementar la arquitectura en FPGA y comprobar la integración funcional de sus etapas mediante pruebas por unidad y de cadena completa.
+\item Diseñar una arquitectura funcional en lógica programable que abarque desde la adquisición digital de imagen hasta la salida de actitud.
+\item Implementar la arquitectura en FPGA y comprobar la integración funcional de sus etapas mediante pruebas por unidad y de cadena completa. Medir la utilización de recursos de la FPGA de la arquitectura implementada.
 \item Desarrollar un entorno experimental controlado que presente escenas reproducibles, proporcione una referencia de actitud verificable y registre la evidencia de cada solicitud.
 \item Verificar cuantitativamente el cumplimiento de los requerimientos establecidos y determinar la factibilidad técnica de la arquitectura dentro del dominio experimental.
 \end{enumerate}
 
 \section{Justificación de la Investigación}
 
-El interés científico del trabajo reside en comprobar si el funcionamiento conjunto de las etapas conserva la calidad de la estimación y satisface los presupuestos de una realización íntegramente digital en FPGA. La medición por solicitud permitirá relacionar la actitud obtenida y su validez con el tiempo empleado, mientras que el análisis posruteo documentará los recursos que exige esa misma configuración. En conjunto, estas evidencias permiten fundamentar un juicio de factibilidad con un alcance definido.
+El interés científico del trabajo reside en comprobar si el funcionamiento conjunto de las etapas permite obtener una estimación de actitud que satisface los criterios de desempeño establecidos. La medición por solicitud permitirá relacionar la actitud obtenida y su validez con el tiempo empleado. Los informes de Vivado documentarán la utilización de recursos y la temporización de la arquitectura implementada. En conjunto, estas evidencias permiten fundamentar un juicio de factibilidad con un alcance definido.
 
 El aporte tecnológico y metodológico consiste en vincular necesidades, decisiones de diseño y evidencias obtenidas sobre una cadena integrada con adquisición física. Al documentar los marcos de referencia, las fronteras temporales y las condiciones de aceptación, el trabajo facilitará que estudios posteriores reproduzcan el ensayo, examinen otra realización bajo criterios comparables o amplíen el dominio experimental. En el ámbito académico, el prototipo reúne diseño digital, procesamiento de imagen y verificación de sistemas en un mismo problema de ingeniería, con criterios que pueden auditarse desde su formulación hasta la medición.
 
