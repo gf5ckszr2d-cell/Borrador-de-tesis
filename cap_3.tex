@@ -217,7 +217,7 @@ El perfil QVGA requiere 19 bloques de 36 kbit en esa organización. El dimension
 
 La imagen Y8 se almacena por filas en BRAM; a QVGA contiene 76\,800 bytes y requiere 17 bits de dirección. Las listas de centroides y correspondencias tienen capacidad finita; las tablas de catálogo y pares se preparan fuera de línea y quedan fijadas a la versión del bitstream. El tamaño de los datos, los puertos y las transferencias delimitan la capacidad y el presupuesto temporal. La tabla geométrica crece como $\binom{N_s}{2}$ si no se filtran pares; para $N_s=48$ existen 1128 pares posibles. La revisión contiene 322 pares admitidos por la geometría del catálogo, aproximadamente el $28{,}5\,\%$ de los posibles. El costo de almacenar dichas relaciones depende de los anchos utilizados para índices, cuerdas y límites de búsqueda, además del índice de intervalos. No se confunde esa reducción con una disminución medida de latencia ni se estima la ocupación total sumando únicamente los bits útiles.
 
-La memoria de cuadro y los datos de etapa constituyen productos de la misma solicitud. Una escritura deberá finalizar antes de iniciar el consumidor, y mientras se recorren los datos no debe sobrescribirse el cuadro. La memoria de referencia, a diferencia de la imagen, es de solo lectura durante la estimación. Conservar la versión de sus tablas permite reproducir la identificación sin transmitir el catálogo en cada solicitud. Los detalles se vinculan con el Anexo~\ref{anx:interfaces}.
+La memoria de cuadro y los datos de etapa constituyen productos de la misma solicitud. Una escritura debe finalizar antes de iniciar el consumidor, y mientras se recorren los datos no debe sobrescribirse el cuadro. La memoria de referencia, a diferencia de la imagen, es de solo lectura durante la estimación. Conservar la versión de sus tablas permite reproducir la identificación sin transmitir el catálogo en cada solicitud. Los detalles se vinculan con el Anexo~\ref{anx:interfaces}.
 
 \subsection{Representación numérica}
 La elección de los formatos sigue la secuencia de variables introducida en el Capítulo~\ref{cap:teoria}: posición de imagen, dirección unitaria, separación geométrica, matriz de rotación y cuaternión. En cada transición se distingue la resolución del dato de entrada de la precisión intermedia que requiere la operación. La transformación no puede limitarse a conservar el mismo ancho de palabra si la multiplicación o acumulación aumenta el rango.
@@ -609,7 +609,7 @@ $W_m$ y $H_m$ son las dimensiones físicas y $W_{\rm px}$ y $H_{\rm px}$ las dim
 
 Para comparar las actitudes en la convención de la Ec.~\eqref{eq:triad}, se expresa la rotación activa de la escena como $A=R_z(-\mathrm{roll})R_x(\mathrm{pitch})R_y(-\mathrm{yaw})$, con matrices elementales de mano derecha y vectores columna. La orientación nominal de cámara a referencia es $R_{RC,\rm ref}=A^\top$. Esta construcción corresponde al estímulo modelado y su exactitud física depende de la geometría del banco.
 
-La referencia angular corresponde a la pose nominal del generador. Para verificar la referencia física se registra la pose de la cámara y la región activa de pantalla, se calibra la proyección, se contrasta la orientación a partir de puntos de control independientes y se estima la incertidumbre de la discrepancia. Las operaciones de calibración y contraste son externas y no intervienen en el cálculo operativo de actitud. El procedimiento, las magnitudes de entrada y los registros requeridos se desarrollan en el Anexo~\ref{anx:calibracion}.
+La referencia angular corresponde a la pose nominal del generador. El contraste de la referencia física comprende la posición de la cámara, la región activa de pantalla, la calibración de la proyección y puntos de control independientes, junto con la incertidumbre de la discrepancia. La referencia usada en las campañas es nominal. Las operaciones de calibración y contraste son externas y no intervienen en el cálculo operativo de actitud. El procedimiento, las magnitudes de entrada y los registros requeridos se desarrollan en el Anexo~\ref{anx:calibracion}.
 
 
 \subsection{Caracterización y preparación de la configuración de ensayo}
@@ -652,7 +652,7 @@ donde $p$ es una proporción de planificación, $E$ la semiamplitud deseada y $z
 
 \section{Metodología de verificación y validación}
 \subsection{Medición de las medidas de éxito}
-La referencia se caracteriza antes del ensayo mediante calibración y contraste geométrico independientes. Para RD-01 se decodifican y normalizan los dos cuaterniones en el mismo marco. Se aplica la Ec.~\eqref{eq:error} y se convierte cada error $e_i$ de radianes a grados ($d_i=180e_i/\pi$). Las métricas se calculan como:
+La referencia empleada en el ensayo corresponde a la pose nominal del generador; su interpretación metrológica requiere un contraste geométrico independiente. Para RD-01 se decodifican y normalizan los dos cuaterniones en el mismo marco. Se aplica la Ec.~\eqref{eq:error} y se convierte cada error $e_i$ de radianes a grados ($d_i=180e_i/\pi$). Las métricas se calculan como:
 \begin{equation}
 \mathrm{RMSE}=\sqrt{\frac{1}{N_e}\sum_{i=1}^{N_e}d_i^2},
 \qquad p_v=100\frac{N_v}{N},\qquad p_f=100\frac{N_f}{N}.
