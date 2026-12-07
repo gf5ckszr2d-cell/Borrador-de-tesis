@@ -49,20 +49,12 @@ STOP & SDA asciende con SCL alto & Terminación; \texttt{done} activo sin \textt
 {\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/tb_i2c_master.vhd}{tb\_i2c\_master.vhd}; se presentan los valores de referencia definidos por las aserciones.\par}
 \end{table}
 
-La escritura comprende 27 pulsos de SCL, incluidos los reconocimientos, y el banco exige 5~$\mu$s de nivel alto por pulso. La simulación de cadena integrada alcanzó el estado de adquisición después de la configuración modelada. La Figura~\ref{fig:res_sccb} está destinada al registro de la prueba unitaria, que permite cotejar los bytes y los reconocimientos con el Cuadro~\ref{tab:res_sccb}. El log de ejecución unitario y sus valores medidos se necesitan para acreditar cada aserción de forma individual.
+La escritura comprende 27 pulsos de SCL, incluidos los reconocimientos, y el banco exige 5~$\mu$s de nivel alto por pulso. La simulación de cadena integrada alcanzó el estado de adquisición después de la configuración modelada. La Figura~\ref{fig:res_sccb} muestra la conexión entre el controlador de inicialización y el maestro SCCB, con las señales de solicitud, datos, ocupación, finalización y reconocimiento. Esta conectividad permite identificar la ruta de configuración; los valores de los bytes y los tiempos del Cuadro~\ref{tab:res_sccb} corresponden a los criterios del banco unitario.
 
 \begin{figure}[htbp]\centering
-\IfFileExists{figuras/xsim_sccb_escritura.png}{%
-\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/xsim_sccb_escritura.png}\par
-{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
-}{%
-\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
-\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
-Traza con SCL, SDA, START, los tres bytes, ACK, STOP y estado terminal.\par\smallskip
-{\footnotesize Archivo: \texttt{\detokenize{xsim_sccb_escritura.png}}}
-\end{minipage}}\par
-}
-\caption{Transacción SCCB de escritura y reconocimiento del sensor}\label{fig:res_sccb}
+\includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{figuras/top_integracion_sccb.png}
+\caption{Conectividad de los módulos de configuración y comunicación SCCB}\label{fig:res_sccb}
+{\footnotesize Fuente: elaboración propia a partir del esquema RTL de Vivado. Véase el Anexo~\ref{anx:verifdigital}.\par}
 \end{figure}
 
 \subsection{Resultados de inicialización de la cámara OV7670}
@@ -70,24 +62,23 @@ Tras verificar una transacción, se examina el secuenciador de configuración, c
 
 En la simulación de cadena con estímulo central se registraron $79{,}774$ ms desde el primer disparo con inicialización hasta el cuaternión y $70{,}975$ ms desde la orden posterior a la configuración. Estos hitos caracterizan la secuencia simulada; para medir la duración propia de la inicialización deben observarse directamente su inicio y su señal de fin. Los registros físicos de ambas campañas contienen imágenes de $320\times240$ píxeles coherentes con el perfil operativo. Esta observación acredita la disponibilidad del sensor configurado en las solicitudes estudiadas.
 
+La Figura~\ref{fig:res_init_global} presenta la secuencia de adquisición del banco integrado. La solicitud de inicialización termina antes de la captura, y la señal de disponibilidad del cuadro se activa después de la sincronización vertical. El resultado de la prueba registra la recepción del cuadro y la comprobación del paquete UART.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{figuras/tb_global_panorama.png}
+\caption{Secuencia de configuración, adquisición y transmisión del cuadro}\label{fig:res_init_global}
+{\footnotesize Fuente: elaboración propia a partir del banco de simulación de adquisición. Véase el Anexo~\ref{anx:verifdigital}.\par}
+\end{figure}
+
 \subsection{Resultados de generación del reloj externo de cámara}
 El bloque generador recibe el reloj del sistema y entrega XCLK al sensor. Su comprobación contempla la entrada de 125 MHz (8 ns por ciclo), el período nominal de XCLK de $1/(24\,\mathrm{MHz})=41{,}667$ ns y la señal de bloqueo del MMCM. El testbench \texttt{tb\_ov7670\_xclk\_gen} establece un período aceptable de 41--42 ns y un intervalo alto de 20--22 ns; verifica también la pérdida y recuperación de bloqueo tras un reinicio. Estos intervalos son límites del banco y las mediciones de la ejecución deben obtenerse de su traza. El reloj PCLK pertenece a la interfaz de salida del sensor; en la simulación integrada se modeló a 12 MHz y en el montaje físico su comportamiento depende del perfil de cámara.
 
-La Figura~\ref{fig:res_init_xclk} reúne los eventos de inicialización y reloj que deben contrastarse con
-\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/tb_ov7670_init_config.vhd}{tb\_ov7670\_init\_config.vhd} y
-\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/tb_ov7670_xclk_gen.vhd}{tb\_ov7670\_xclk\_gen.vhd}.
+La Figura~\ref{fig:res_init_xclk} muestra la generación de XCLK mediante un MMCM, la realimentación por un buffer global y la distribución de la salida mediante otro buffer global. La señal LOCKED permite indicar la estabilización del reloj. El esquema documenta la conectividad del bloque; el período nominal y los criterios temporales se establecen mediante el banco de prueba descrito.
+
 \begin{figure}[htbp]\centering
-\IfFileExists{figuras/xsim_init_xclk.png}{%
-\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/xsim_init_xclk.png}\par
-{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
-}{%
-\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
-\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
-Dos vistas con escala: la secuencia de configuración con su fin y la medición del período de XCLK con LOCKED.\par\smallskip
-{\footnotesize Archivo: \texttt{\detokenize{xsim_init_xclk.png}}}
-\end{minipage}}\par
-}
-\caption{Inicialización del sensor y comprobación del reloj XCLK}\label{fig:res_init_xclk}
+\includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{figuras/diagramaXclkMmcm.png}
+\caption{Generación y distribución de XCLK mediante MMCM}\label{fig:res_init_xclk}
+{\footnotesize Fuente: elaboración propia a partir del esquema de Vivado. Véase el Anexo~\ref{anx:verifdigital}.\par}
 \end{figure}
 
 \subsection{Resultados de captura de luminancia}
@@ -123,18 +114,12 @@ Se verifica que la BRAM conserva el cuadro sin alterar el contenido ni el orden 
 
 El control de integridad debe impedir que un cuadro parcial pase a procesamiento. El banco \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/pruebas_arty_z7/captura_ov7670_qvga/tb/tb_store_integrity.vhd}{tb\_store\_integrity.vhd} especifica cuatro situaciones: cuadro completo de 12 muestras, cuadro corto de cinco, captura marcada inválida y coordenadas duplicadas, empleando una memoria de prueba de $4\times3$. Las aserciones exigen disponibilidad en el primer caso y rechazo en los restantes. El log de esta prueba y la comprobación del timeout de la arquitectura final permiten completar el contraste de RF-01 y RD-03.
 
+La Figura~\ref{fig:res_bram} presenta la secuencia de captura DVP y escritura en memoria. Se observan las señales VSYNC y HREF, la validez de los píxeles, las direcciones y datos de escritura, y la activación de la disponibilidad del cuadro al finalizar la captura. En el ensayo representado se almacenaron 19\,200 muestras de luminancia en orden, sin desbordamiento. La comprobación de las 76\,800 muestras QVGA se sustenta en el cotejo digital y los registros de adquisición descritos anteriormente.
+
 \begin{figure}[htbp]\centering
-\IfFileExists{figuras/xsim_bram_resultados.png}{%
-\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/xsim_bram_resultados.png}\par
-{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
-}{%
-\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
-\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
-Traza representativa con VSYNC, HREF, PCLK, habilitación y dirección de escritura, fin y disponibilidad de cuadro.\par\smallskip
-{\footnotesize Archivo: \texttt{\detokenize{xsim_bram_resultados.png}}}
-\end{minipage}}\par
-}
-\caption{Escritura y disponibilidad de un cuadro de luminancia QVGA}\label{fig:res_bram}
+\includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{figuras/tb_global_captura_bram.png}
+\caption{Captura DVP, escritura en BRAM y disponibilidad del cuadro de luminancia}\label{fig:res_bram}
+{\footnotesize Fuente: elaboración propia a partir del banco de simulación de adquisición. Véase el Anexo~\ref{anx:verifdigital}.\par}
 \end{figure}
 
 \subsection{Resultados de transmisión UART}
