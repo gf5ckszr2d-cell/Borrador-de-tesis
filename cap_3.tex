@@ -46,7 +46,7 @@ El Cuadro~\ref{tab:procesos_nasa} organiza la secuencia. Si una prueba detecta u
 Se usan ECSS-E-ST-10C Rev.~1, anexo N, para vincular requisitos y evidencia, y ECSS-E-ST-10-06C, sección~8.2, para revisar su formulación. El plan de verificación y su registro se organizan con los anexos A y B de ECSS-E-ST-10-02C Rev.~1. Los anexos B y C de ECSS-E-ST-10-03C Rev.~1 orientan la especificación y el procedimiento de los ensayos \citep{ECSSE10,ECSSE06,ECSSE02,ECSSE03}.
 
 \section{Definición conceptual del sistema}
-El propósito es evaluar una cadena de determinación de actitud íntegra en PL mediante escenas estelares reproducibles y condiciones de laboratorio. El concepto de operación comprende preparar la FPGA y el sensor, cargar el catálogo coherente con el generador, presentar la pose nominal, estabilizar el estímulo, disparar una solicitud nueva, procesar el cuadro en PL y registrar resultado y estado. El banco externo no calcula las asociaciones ni el cuaternión operativo. Las entradas son DVP, solicitud y configuración previa; las salidas, cuaternión y validez, más telemetría auxiliar. El dominio excluye cielo real, movimiento orbital, cualificación espacial y comparación de superioridad entre plataformas. El perfil, posición y condiciones de iluminación se fijan por configuración; las actitudes de prueba representan giros del estímulo con cámara fija, no rotaciones medidas de un vehículo. La referencia nominal del generador requiere comprobación geométrica independiente para sustentar exactitud física.
+El propósito es evaluar una cadena de determinación de actitud íntegra en PL mediante escenas estelares reproducibles en laboratorio. El concepto de operación comprende configurar la FPGA y el sensor, cargar el catálogo asociado al generador, presentar una orientación nominal, adquirir una imagen y registrar el resultado. El banco externo genera el estímulo y registra la respuesta; no calcula las asociaciones ni el cuaternión operativo. Las entradas son DVP, solicitud y configuración previa; las salidas, cuaternión, estado y telemetría auxiliar. El dominio comprende el perfil y las orientaciones nominales efectivamente ensayadas; no incluye cielo real, movimiento orbital ni cualificación espacial. La pose nominal del generador es la referencia para calcular la discrepancia angular, por lo que los resultados caracterizan concordancia con esa referencia nominal.
 
 \section{Derivación de requerimientos técnicos}
 \label{sec:requisitos}
@@ -103,12 +103,12 @@ $t_4$ & Registro externo completo y asociado & $T_{\rm ext}=t_4-t_3$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
-Para una captura que llega a procesamiento, $T_{\rm int}=T_{\rm esp}+T_{\rm adq}+T_{\rm proc}$. Una solicitud sin cuadro debe terminar por rechazo o vencimiento y conserva $T_{\rm int}=t_3-t_0$; no tiene $T_{\rm proc}$ evaluable. Si no existe salida terminal, se registra la ausencia de respuesta y se evalúa la conformidad del control de adquisición (RD-03), sin excluirla del DOE. Las recapturas internas pertenecen a $T_{\rm adq}$, incluidos los intervalos de sincronización posteriores al primer inicio. En la caracterización de la adquisición, se identifica además la duración del cuadro finalmente almacenado, desde su frontera de inicio hasta la disponibilidad íntegra en memoria, y se distinguen las esperas y los cuadros descartados. En el perfil QVGA YUV 4:2:2, la recepción de $320\times240$ píxeles requiere 153\,600 ciclos activos de PCLK (dos bytes por píxel), de los cuales se almacenan 76\,800 muestras de luminancia. El intervalo de cuadro incluye también los períodos sin datos activos y la señalización de disponibilidad en BRAM. La medición se realiza entre eventos, en lugar de deducirla por sustracción de un período nominal. La configuración inicial se registra separadamente. La frecuencia efectiva se calcula como número de resultados terminales por intervalo de ejecución de solicitudes consecutivas, y se informa además la frecuencia de determinaciones válidas; no se infiere como $1/T_{\rm proc}$.
+Para las solicitudes que producen un cuadro íntegro, $T_{\rm int}=T_{\rm esp}+T_{\rm adq}+T_{\rm proc}$. $T_{\rm proc}$ se mide desde la disponibilidad del cuadro hasta el resultado terminal. Las solicitudes sin cuadro íntegro no aportan una medición post-BRAM y se conservan en el registro de campaña; no se atribuye a ellas una respuesta temporal no observada. $T_{\rm adq}$ incluye la espera entre el inicio de la solicitud y la disponibilidad del cuadro. En el perfil QVGA YUV 4:2:2, la recepción de $320\times240$ píxeles requiere 153\,600 ciclos activos de PCLK (dos bytes por píxel), de los cuales se almacenan 76\,800 muestras de luminancia. El intervalo de cuadro incluye también los períodos sin datos activos y la señalización de disponibilidad en BRAM. La medición se realiza entre eventos, no se deduce de un período nominal. La configuración inicial se registra separadamente. La frecuencia efectiva se calcula como número de resultados terminales por intervalo de ejecución de solicitudes consecutivas y se informa además la frecuencia de determinaciones válidas; no se infiere como $1/T_{\rm proc}$.
 
 \Needspace{6cm}
 \subsection{Criterios de aceptación}
 \input{matriz_medidas_exito}
-Las tres dimensiones deben satisfacerse simultáneamente con las obligaciones funcionales y de implementación. Los criterios de RD-01, RD-02 y RD-03a quedan establecidos; su comprobación es independiente de su aprobación. El perfil operativo y los parámetros finitos de recuperación de RD-03 se documentan antes del ensayo confirmatorio. Los cambios de requisitos se registran y justifican antes del ensayo, sin adaptar retrospectivamente el criterio a los pilotos.
+Las tres dimensiones deben satisfacerse simultáneamente con las obligaciones funcionales y de implementación. Los criterios de RD-01, RD-02 y RD-03a se fijan antes de evaluar resultados; su comprobación es independiente de su aprobación. Los resultados se interpretan frente a esos criterios sin ajustarlos a partir de las campañas observadas.
 
 \section{Propuesta de solución y diseño de la arquitectura}
 \label{sec:propuesta_solucion}
@@ -156,12 +156,12 @@ Dominio & Elementos y decisiones & Comprobación técnica & Requerimientos \\
 Sensor y electrónica & Cámara, alimentación, lente, formato, XCLK, configuración SCCB y conexión digital & Compatibilidad de entradas, cuadro íntegro, exposición y geometría caracterizadas & RF-01, RD-03 \\
 Arquitectura digital & Cinco etapas, memorias, catálogo, aritmética, control y estados de aceptación & Identificación, estimación, ciclos, utilización y temporización & RI-01 a RI-03; RF-01 a RF-03, RF-05 y RF-06; RD-01 a RD-03a \\
 Interfaces y comunicación & Contratos de intercambio, CDC, disparo y telemetría & Orden, anchos, propiedad de cuadro, estado terminal y asociación de registros & RI-01, RF-01, RD-02, RD-03, RI-03 \\
-Entorno experimental & Pantalla, geometría, cámara fija, generador, referencia y registro & Calibración, escenas identificables y repetibilidad del ensayo & RD-01, RD-02, RD-03a \\
+Entorno experimental & Pantalla, generador, cámara fija, orientaciones nominales y registro & Reproducibilidad de escenas y trazabilidad de las solicitudes & RD-01, RD-02, RD-03a \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-En la Fig.~\ref{fig:dominios_diseno}, el sensor entrega la imagen en su interfaz digital; el dominio digital realiza la determinación; las interfaces delimitan la comunicación y el dominio experimental proporciona estímulo y referencia. La superficie óptica y el sensor pertenecen a la cadena física de evaluación, mientras que la calibración, el generador de escenas y el cálculo de indicadores forman parte del banco auxiliar, no de la determinación operativa. No se diseña una óptica propia ni un mecanismo móvil de orientación; se caracteriza la geometría del montaje fijo utilizado.
+En la Fig.~\ref{fig:dominios_diseno}, el sensor entrega la imagen en su interfaz digital; el dominio digital realiza la determinación; las interfaces delimitan la comunicación y el dominio experimental proporciona estímulo y referencia nominal. El generador de escenas y el cálculo de indicadores forman parte del banco auxiliar, no de la determinación de actitud en PL.
 
 \subsection{Configuración de la plataforma y del sensor}
 La propuesta utiliza la placa Arty Z7-10 con el dispositivo XC7Z010-1CLG400C y el módulo OV7670. La PL aloja la cadena operativa descrita en VHDL; el PS se limita al disparo y a la comunicación auxiliar. Esta delimitación permite comprobar RI-01 mediante la asignación de funciones y RI-02 y RI-03 mediante los informes de realización. El dispositivo proporciona 17\,600 LUT, 35\,200 registros, 60 bloques RAM de 36 kbit y 80 DSP \citep{DigilentArtyZ7,AMDDS190}.
@@ -221,7 +221,7 @@ La memoria de cuadro y los datos de etapa constituyen productos de la misma soli
 
 \subsection{Representación numérica}
 La elección de los formatos sigue la secuencia de variables introducida en el Capítulo~\ref{cap:teoria}: posición de imagen, dirección unitaria, separación geométrica, matriz de rotación y cuaternión. En cada transición se distingue la resolución del dato de entrada de la precisión intermedia que requiere la operación. La transformación no puede limitarse a conservar el mismo ancho de palabra si la multiplicación o acumulación aumenta el rango.
-Las posiciones subpíxel se representan con ocho bits fraccionales, mientras que las direcciones y cuaterniones recurren a escalas de punto fijo documentadas en la Sección~\ref{sec:etapas}. Las decisiones de cuantización se verifican frente al modelo matemático y la aritmética esperada, separando el error numérico de la incertidumbre del banco físico. Los formatos por interfaz y las reglas de redondeo se organizan en el Anexo~\ref{anx:interfaces}.
+Las posiciones subpíxel se representan con ocho bits fraccionales, mientras que las direcciones y cuaterniones recurren a escalas de punto fijo documentadas en la Sección~\ref{sec:etapas}. Las decisiones de cuantización se fundamentan en el rango de las variables, la precisión intermedia y la aritmética implementada; el error numérico se interpreta por separado de la discrepancia respecto a la orientación nominal. Los formatos por interfaz y las reglas de redondeo se organizan en el Anexo~\ref{anx:interfaces}.
 
 \subsection{Contratos de intercambio y secuencia de operación}
 La arquitectura general establece los datos que pasan entre circuitos. Un contrato de intercambio define además cuándo un dato puede utilizarse y qué ocurre si la condición de validez no se satisface. Estos contratos permiten comprobar independientemente las etapas y evitar que resultados de solicitudes anteriores se interpreten como actuales.
@@ -258,8 +258,8 @@ La Fig.~\ref{fig:fronteras_temporales} ilustra los eventos definidos en el Cuadr
 \section{Diseño e implementación de las etapas}
 \label{sec:etapas}
 \subsection{Diseño de la etapa de adquisición de imagen}
-\label{sec:politica_adquisicion}
-La primera etapa debe resolver dos problemas diferentes: colocar el sensor en una configuración conocida y adquirir, ante una solicitud, un cuadro digital completo. Para ello se requieren una referencia de reloj hacia la cámara, una interfaz de control de registros, la recepción de los bytes que entrega el sensor, la delimitación de filas y cuadros y la memoria de destino. La Fig.~\ref{fig:adquisicion_diseno} organiza ambas rutas. La alimentación y las conexiones corresponden al módulo de cámara realmente utilizado; sus niveles deben verificarse según la placa y el módulo, no a partir de una suposición sobre el encapsulado del sensor desnudo.
+\label{sec:captura_rtl}\label{sec:politica_adquisicion}
+La primera etapa configura el sensor y adquiere el cuadro de imagen solicitado. Para ello se requieren una referencia de reloj hacia la cámara, una interfaz de control de registros, la recepción de los bytes del sensor, la delimitación de filas y cuadros y la memoria de destino. La Fig.~\ref{fig:adquisicion_diseno} organiza estas rutas. El diagrama corresponde al módulo de cámara utilizado.
 
 \begin{figure}[htbp]\centering
 \input{figuras/adquisicion_diseno}
@@ -298,9 +298,9 @@ La ruta de configuración transmite dirección de registro y valor mediante SCCB
 \texttt{i2c\_configuracion} coordina \texttt{ov7670\_init\_config} y \texttt{i2c\_master}. La ROM de inicialización fija el perfil de cámara. \texttt{ov7670\_xclk\_gen} genera la referencia nominal de 24 MHz con MMCM. El sensor devuelve su PCLK. \texttt{captura}, \texttt{captura\_y} y \texttt{guardar\_imagen} reciben datos de ocho bits con HREF y VSYNC, sincronizan la solicitud, seleccionan luminancia y escriben el cuadro. La BRAM separa PCLK del dominio de lectura a 125 MHz. \texttt{sincronizador\_cdc} transfiere señales de control entre dominios. Se verifica la secuencia SCCB, la selección de bytes, la dimensión, la suma de comprobación y la recuperación ante una captura incompleta.
 
 
-Como decisión de diseño para la configuración confirmatoria se establece un intento inicial y, si el cuadro resulta incompleto, como máximo un reintento adicional. La política contempla un tiempo máximo de espera para la sincronización y la captura, y la emisión de un estado de invalidez al agotarse los intentos o el plazo. Esta política constituye un criterio de diseño; su implementación y verificación se evalúan mediante la evidencia del Anexo~\ref{anx:interfaces}.
+El control de captura sincroniza la solicitud con el dominio de PCLK, reconoce las señales de cuadro y línea, selecciona las muestras de luminancia y entrega a la BRAM el cuadro almacenado. No se atribuyen a esta ruta una cantidad fija de reintentos ni un timeout de adquisición que no estén sustentados por el RTL y los registros de la configuración evaluada.
 
-Los estados de \texttt{captura\_y.vhd} distinguen espera de sincronía, espera de imagen, espera de línea y captura de línea. \texttt{guardar\_imagen.vhd} verifica las coordenadas y el conteo de muestras al terminar el cuadro; conserva el cuadro hasta la señal de liberación. En la revisión de referencia, un cuadro incompleto retorna a la espera de cuadro. La terminación acotada es la política confirmatoria descrita antes, no una función de timeout acreditada en esa revisión. El Anexo~\ref{anx:rtl}, Cuadro~\ref{tab:rtl_archivos}, proporciona los enlaces a los archivos y los estados pertinentes. El Algoritmo~\ref{alg:adquisicion_luminancia} y la Fig.~\ref{fig:captura_antecedente} expresan el flujo funcional que debe verificarse. El timeout supervisa tanto la espera de sincronía como la captura.
+Los estados de \texttt{captura\_y.vhd} distinguen espera de sincronía, espera de cuadro, espera de línea y captura de línea. \texttt{guardar\_imagen.vhd} controla las coordenadas y el conteo de muestras y conserva el cuadro hasta su liberación. Cuando la captura no completa el cuadro esperado, el controlador vuelve a esperar la siguiente frontera de cuadro; este comportamiento no equivale a un timeout finito ni a un límite predeterminado de intentos. El Anexo~\ref{anx:rtl}, Cuadro~\ref{tab:rtl_archivos}, vincula las entidades y sus funciones. El algoritmo y el diagrama resumen la secuencia descrita por el RTL.
 
 \begin{algorithm}[H]
 \caption{Adquisición y almacenamiento de un cuadro de luminancia}
@@ -310,17 +310,17 @@ Los estados de \texttt{captura\_y.vhd} distinguen espera de sincronía, espera d
 \item Con la cámara configurada y el reloj estable, aceptar la solicitud y sincronizarla al dominio de captura.
 \item Esperar el inicio del cuadro. Durante cada línea activa, muestrear el bus con \texttt{PCLK} y seleccionar los bytes de luminancia según el orden YUYV.
 \item Escribir cada muestra en la dirección correspondiente a su fila y columna. Reiniciar la fase de selección al comenzar cada línea.
-\item Si el cuadro es íntegro, anunciar su disponibilidad; de lo contrario, descartarlo y repetir como máximo una vez mientras no venza el plazo. Ante agotamiento de intentos o timeout, emitir un estado de invalidez y terminar la solicitud.
+\item Al completar el cuadro, habilitar su lectura en el dominio de procesamiento. Si la secuencia no completa el cuadro esperado, el control vuelve a esperar la siguiente frontera de cuadro.
 \end{enumerate}
-{\footnotesize Fuente: Elaboración propia a partir del RTL de referencia y la política confirmatoria.\par}
+{\footnotesize Fuente: Elaboración propia a partir de las entidades RTL de captura y almacenamiento.\par}
 \end{algorithm}
 
 \begin{figure}[H]
 \centering
 \input{figuras/flujo_adquisicion}
-\caption{Flujo de adquisición y control de integridad del cuadro (política confirmatoria)}
+\caption{Secuencia RTL de captura DVP y almacenamiento de luminancia}
 \label{fig:captura_antecedente}
-{\footnotesize Fuente: Elaboración propia a partir de \texttt{captura\_y.vhd}, \texttt{guardar\_imagen.vhd} y la política confirmatoria; timeout por verificar.\par}
+{\footnotesize Fuente: Elaboración propia a partir de \texttt{captura\_y.vhd} y \texttt{guardar\_imagen.vhd}.\par}
 \end{figure}
 
 \subsection{Diseño de la etapa de preprocesamiento de imagen}
@@ -424,14 +424,14 @@ Las direcciones estelares astronómicas, como las de Hipparcos, sirven para desc
 Tabla & Entradas & Bits por palabra & Bits útiles \\
 \midrule
 Direcciones de catálogo & 48 & 48 & 2\,304 \\
-Pares (dos ID y cuerda) & 322 & 48 & 15\,456 \\
+Pares (dos ID y cuerda) & Finita & 48 & Según el catálogo \\
 Inversa de raíz & 512 & 16 & 8\,192 \\
 \bottomrule
 \end{tabularx}
 {\footnotesize Fuente: elaboración propia a partir de los paquetes VHDL del Anexo~\ref{anx:rtl}. No incluye índices, tolerancias o tablas auxiliares ni equivale a recursos posruteo.\par}
 \end{table}
 
-La preparación es externa y queda fijada en el bitstream. Se cotejan los ID y la separación calculada con los archivos generados, y se registra el perfil de calibración para evitar tablas incongruentes con la geometría.
+La preparación del catálogo es externa y queda fijada en el bitstream. La tabla de identificación conserva las direcciones de referencia asociadas a los ID del generador; el perfil y sus parámetros numéricos se identifican en el Anexo~\ref{anx:referencia_nominal}.
 
 \subsubsection{Reconstrucción del rayo en punto fijo}
 El módulo \texttt{star\_identifier} invierte la Ec.~\eqref{eq:proyeccion} con los centroides enteros de la Ec.~\eqref{eq:centro_implementado}. Para el eje horizontal se definen $C_x=\operatorname{redondear}(256c_x)$ y $k_x=\operatorname{redondear}(2^{23}/f_x)$. Con $F=32768$, las pendientes codificadas son
@@ -447,7 +447,7 @@ L_j=\min\!\left(32767,\operatorname{redondear}\!\left(
 \]
 Para $j\leq511$, los enteros transmitidos internamente son $\bigl(\lfloor(X_fL_j+2^{14})/F\rfloor,\lfloor(Y_fL_j+2^{14})/F\rfloor,L_j\bigr)$. Cada componente del rayo ocupa 16 bits con signo y 15 fraccionales. La entrada con $j>511$ se rechaza.
 
-El paquete RTL público fija $(C_x,C_y)=(40832,30592)$ y $k_x=k_y=11623$, equivalentes a $(159{,}5,119{,}5)$ píxeles y una focal de unos $721{,}72$ píxeles por eje. Con un centroide en $(200,120)$ resulta $(X_f,Y_f)=(1839,23)$, $j=12$, $L_{12}=32720$ y el rayo $(1836,23,32720)/32768$. Estos coeficientes pertenecen a la revisión pública nominal. Las focales de la Sección~\ref{sec:banco} describen la proyección del estímulo concentrado en el generador. La reproducción del ensayo físico requiere identificar el paquete de coeficientes y la ROM del bitstream ensayado.
+La conversión a rayo requiere los coeficientes de centro y escala almacenados en el paquete del identificador. El cálculo se mantiene en enteros: las coordenadas de centroide se transforman en pendientes mediante las Ecs.~\eqref{eq:proyeccion} y \eqref{eq:centro_implementado}, y la tabla de normalización evita calcular una raíz por rayo. Las constantes del estímulo (distancia y focales del generador) describen la presentación en pantalla y no sustituyen los parámetros del modelo de cámara del RTL. Los valores particulares usados en cada cálculo se vinculan al paquete asociado con la configuración ensayada.
 
 \subsubsection{Cuerdas y puntuación de hipótesis}
 Si $A_k$ y $B_k$ son las componentes enteras de dos rayos con 15 bits fraccionales, la Ec.~\eqref{eq:cuerda} se convierte a la escala de la ROM con
@@ -560,7 +560,7 @@ La verificación de adquisición contrasta las escrituras en memoria, la indicac
 \end{figure}}{}
 
 \section{Diseño del entorno experimental}
-El banco articula la presentación de escenas, la captura física y el registro de resultados. Se adopta una pantalla con generación digital y una cámara fija; la comparación con inyección digital, simulador colimado y cielo nocturno figura en el Cuadro~\ref{tab:seleccion_banco}. La pantalla permite conservar la escena y modificar su orientación nominal de forma reproducible. La preparación exige medir la geometría y comprobar la referencia de actitud independientemente del cálculo de la FPGA. La Fig.~\ref{fig:banco_funcional} muestra las conexiones funcionales del ensayo, mientras que la calibración y los registros se organizan en los Anexos~\ref{anx:calibracion} y \ref{anx:registros}.
+El banco articula la presentación de escenas, la captura física y el registro de resultados. Se adopta una pantalla con generación digital y una cámara fija; la comparación con inyección digital, simulador colimado y cielo nocturno figura en el Cuadro~\ref{tab:seleccion_banco}. La pantalla permite conservar la escena y modificar su orientación nominal de forma reproducible. La Fig.~\ref{fig:banco_funcional} muestra las conexiones funcionales del ensayo; la referencia nominal y sus metadatos se resumen en los Anexos~\ref{anx:referencia_nominal} y \ref{anx:registros}.
 
 \begin{figure}[htbp]\centering
 \input{figuras/banco_funcional_g5}
@@ -570,9 +570,9 @@ El banco articula la presentación de escenas, la captura física y el registro 
 \end{figure}
 
 \subsection{Organización del banco de prueba}
-El banco presenta escenas digitales en una pantalla ante una cámara fija. Esto permite controlar y registrar la orientación relativa del estímulo, la geometría y las condiciones de cada solicitud. La comparación de modalidades de ensayo se encuentra en el Anexo~\ref{anx:seleccion}.
+El banco presenta escenas digitales en una pantalla ante una cámara fija. La computadora registra la orientación nominal seleccionada para cada solicitud y las respuestas asociadas. La selección del modo de presentación se resume en el Anexo~\ref{anx:seleccion}.
 
-El banco utiliza el monitor Samsung Odyssey G5, la OV7670 en soporte fijo, la plataforma Arty Z7-10 y una computadora para generar, disparar y registrar las escenas. Las Figs.~\ref{fig:foto_banco_g5} y \ref{fig:foto_detalle_camara_fpga} organizan el registro fotográfico del banco y sus componentes. La Fig.~\ref{fig:banco_asesoria} conserva una sesión anterior presentada en asesoría. La geometría nominal del panel permite calcular dónde ubicar cada fuente para una dirección especificada. Sin embargo, el contraste de exactitud angular requiere comprobar distancia, escala, eje óptico, distorsión y repetibilidad con independencia del resultado de la FPGA. La herramienta XSim se utiliza en paralelo como medio de verificación digital del diseño. Esta combinación atiende una necesidad diferente de la prueba física: los datos conocidos permiten localizar desviaciones RTL y el estímulo óptico incorpora el sensor real.
+El banco utiliza el monitor Samsung Odyssey G5, la OV7670 en soporte fijo, la plataforma Arty Z7-10 y una computadora para generar, disparar y registrar las escenas. Las Figs.~\ref{fig:foto_banco_g5} y \ref{fig:foto_detalle_camara_fpga} organizan el registro fotográfico del banco y sus componentes. La Fig.~\ref{fig:banco_asesoria} conserva una sesión anterior presentada en asesoría. La escena se genera a partir de las direcciones nominales del catálogo y de la pose solicitada. La herramienta XSim se utiliza como medio complementario de verificación lógica; las campañas físicas incorporan el sensor y el procesamiento de la FPGA.
 
 \begin{figure}[htbp]\centering
 \input{figuras/fotos_reales/banco_g5}
@@ -592,7 +592,7 @@ El banco utiliza el monitor Samsung Odyssey G5, la OV7670 en soporte fijo, la pl
 \label{sec:banco}
 El modo concentrado del generador G5 produce 48 fuentes sintéticas C01--C48 con semilla 530. Se fijan sus direcciones de referencia y se rotan para cada pose $X$ (pitch), $Y$ (yaw) y $Z$ (roll), con aplicación en el orden yaw, pitch y roll según el código del generador. Las vistas son cambios de escena con cámara fija. Para la comparación, el banco expresa la rotación de escena en la convención cámara a referencia de la salida de la FPGA.
 
-La configuración nominal del modo concentrado usa distancia de 190 mm, focales de 548,4 y 555,5 px y desplazamientos de presentación de $-6{,}6$ y $+8{,}6$ mm en el DOE final. La superficie útil modelada mide $596{,}736\times335{,}664$ mm con radio horizontal de 1000 mm. Se intersectan con el cilindro los rayos de profundidad positiva y se convierte el ángulo horizontal en arco para ubicar el punto en la pantalla. Las focales dan campos efectivos modelados de $32{,}53^\circ$ y $24{,}38^\circ$. La distancia de 250 mm y el campo horizontal nominal de $25^\circ$ corresponden a otro perfil del generador.
+La configuración nominal del modo concentrado usa distancia de 190 mm, focales de 548,4 y 555,5 px y desplazamientos de presentación de $-6{,}6$ y $+8{,}6$ mm en el DOE final. La superficie útil modelada mide $596{,}736\times335{,}664$ mm con radio horizontal de 1000 mm. Se intersectan con el cilindro los rayos de profundidad positiva y se convierte el ángulo horizontal en arco para ubicar el punto en la pantalla. Las focales dan campos efectivos modelados de $32{,}53^\circ$ y $24{,}38^\circ$. 
 
 \subsubsection{Proyección en pantalla y convención de la referencia}
 Para reproducir en el monitor una dirección proyectada mediante la Ec.~\eqref{eq:proyeccion}, el generador invierte la proyección. Con $a=(u-c_x)/f_x$ y $b=(v-c_y)/f_y$, el rayo $(aZ,bZ,Z)$ se intersecta con el cilindro que modela el panel. Si $d$ es la distancia al centro y $R_m$ el radio horizontal, se resuelve
@@ -605,30 +605,24 @@ Con $X=aZ$, $Y=bZ$ y $s_m=R_m\operatorname{atan2}(X,Z+R_m-d)$, se convierten el 
 u_m=(s_m/W_m+1/2)W_{\rm px}-1/2,\qquad
 v_m=(Y/H_m+1/2)H_{\rm px}-1/2 .
 \]
-$W_m$ y $H_m$ son las dimensiones físicas y $W_{\rm px}$ y $H_{\rm px}$ las dimensiones del ráster. El desplazamiento se añade al dibujar. El registro del DOE final identifica una corrección vertical de presentación de $+8{,}6$ mm y horizontal de $-6{,}6$ mm. La corrección vertical se ajustó a partir del desplazamiento observado en la foto de calibración 16; compensa la desalineación de la escena presentada con respecto al eje de la cámara fija. No supone un desplazamiento físico medido del soporte ni una modificación de la orientación nominal. La equivalencia geométrica se limita al modelo y al ajuste de registro, sin atribuirle una calibración independiente de la incertidumbre angular \citep{BolivarDoEFinal2026}. Las aperturas efectivas se calculan con $2\arctan(W/(2f_x))$ y $2\arctan(H/(2f_y))$; con el perfil concentrado resultan $32{,}53^\circ$ y $24{,}38^\circ$.
+$W_m$ y $H_m$ son las dimensiones modeladas de la superficie y $W_{\rm px}$ y $H_{\rm px}$ las dimensiones del ráster. El generador aplica al dibujar los desplazamientos de presentación de $-6{,}6$ y $+8{,}6$ mm registrados para la campaña. Las aperturas efectivas se calculan con $2\arctan(W/(2f_x))$ y $2\arctan(H/(2f_y))$; para el perfil concentrado son $32{,}53^\circ$ y $24{,}38^\circ$. La ecuación caracteriza la transformación usada para generar el estímulo.
 
 Para comparar las actitudes en la convención de la Ec.~\eqref{eq:triad}, se expresa la rotación activa de la escena como $A=R_z(-\mathrm{roll})R_x(\mathrm{pitch})R_y(-\mathrm{yaw})$, con matrices elementales de mano derecha y vectores columna. La orientación nominal de cámara a referencia es $R_{RC,\rm ref}=A^\top$. Esta construcción corresponde al estímulo modelado y su exactitud física depende de la geometría del banco.
 
-La referencia angular corresponde a la pose nominal del generador. El contraste de la referencia física comprende la posición de la cámara, la región activa de pantalla, la calibración de la proyección y puntos de control independientes, junto con la incertidumbre de la discrepancia. La referencia usada en las campañas es nominal. Las operaciones de calibración y contraste son externas y no intervienen en el cálculo operativo de actitud. El procedimiento, las magnitudes de entrada y los registros requeridos se desarrollan en el Anexo~\ref{anx:calibracion}.
+La referencia angular de las campañas es la orientación nominal entregada por el generador. El RMSE compara el cuaternión de la FPGA con el cuaternión calculado a partir de dicha orientación; no constituye una medición contrastada frente a una actitud física independiente.
 
 
-\subsection{Caracterización y preparación de la configuración de ensayo}
-El procedimiento de preparación del banco se organiza en cuatro actividades anteriores al DOE. Estas actividades son de desarrollo y calibración; no se les asigna una muestra confirmatoria adicional ni se declaran ejecutadas por el solo hecho de establecer el procedimiento.
-\begin{enumerate}
-\item \textbf{Geometría y fondo.} Medir dimensiones activas y distancia al panel, registrar enfoque, iluminación, exposición, ganancia y controles automáticos. Presentar un fondo oscuro y patrones de posición conocida; comprobar encuadre, fondo medido y estabilidad de la respuesta.
-\item \textbf{Fuentes aisladas y parejas.} Variar posición, intensidad y extensión de las fuentes, y presentar pares con separaciones conocidas. Comparar área, intensidad, saturación, centroide y pérdidas; distinguir fusión, detecciones adicionales y ausencia de fuentes. Estos casos permiten comprobar la elección de umbral, conectividad y criterios de área sin imponer un nuevo umbral de aceptación global.
-\item \textbf{Conjuntos y referencia compartida.} Verificar la asociación de ID de escena, direcciones base y tablas precalculadas; contrastar casos con distinta distribución geométrica. La rotación de escena cambia las posiciones proyectadas, pero no la dirección base asociada a cada ID; el catálogo sintético del perfil queda fijo durante el DOE.
-\item \textbf{Congelación del perfil.} Conservar los parámetros ópticos, versiones de generador, catálogo y bitstream, así como el reloj, umbral y reglas internas. Contrastar la referencia usando puntos de comprobación distintos de los usados en el ajuste; registrar incertidumbre y condiciones en el Anexo~\ref{anx:calibracion}. No se modifica el perfil durante el lote confirmatorio en función de los errores observados.
-\end{enumerate}
+\subsection{Configuración del estímulo y referencia nominal}
+La cámara permanece fija mientras el generador presenta las orientaciones nominales del DOE y de la campaña complementaria. Cada archivo de resultados vincula la pose ordenada, la escena y la respuesta de la FPGA. El catálogo y el generador comparten las direcciones de referencia de las fuentes; por ello, la comparación de actitud se realiza con la orientación nominal producida por el generador. Esta elección delimita la interpretación de K1 y no añade una referencia geométrica independiente.
 
 \begin{figure}[htbp]\centering
 \input{figuras/referencia_compartida}
-\caption{Procedencia de las escenas, la memoria de referencia y el contraste experimental}
+\caption{Relación nominal entre las escenas generadas y las direcciones de referencia}
 \label{fig:referencia_compartida}
-{\footnotesize Fuente: Elaboración propia a partir del generador de escenas y las referencias de la FPGA.\par}
+{\footnotesize Fuente: Elaboración propia a partir del generador de escenas y las referencias del diseño.\par}
 \end{figure}
 
-La Fig.~\ref{fig:referencia_compartida} muestra que el patrón y la ROM deben obtenerse de la misma definición de direcciones e identidades. La pose nominal y el manifiesto permiten reproducir el estímulo; una comprobación geométrica independiente establece el alcance metrológico de la referencia. Es insuficiente reconstruir la referencia a partir de las mismas correspondencias estimadas por el DUT, pues esa comparación no permitiría detectar errores comunes a ambas rutas.
+La figura resume el uso de una definición coherente de catálogo, identidades y pose nominal para construir las escenas y comparar la salida. Los registros conservan la asociación por solicitud; la comparación caracteriza la cadena en el dominio ensayado, sin atribuir una comprobación independiente de la geometría física.
 
 \subsection{Diseño experimental confirmatorio}
 El diseño confirmatorio adopta un factorial $3\times3\times4$ de 36 poses: pitch $-15^\circ,0^\circ,+15^\circ$; yaw $-24^\circ,0^\circ,+24^\circ$; roll $0^\circ,90^\circ,180^\circ,270^\circ$. Se establecen seis rondas aleatorizadas reproducibles con una captura nueva por pose, que forman 216 solicitudes. El plan factorial y formato de registro se organizan en el Anexo~\ref{anx:doe}; la campaña final se ejecutó el 6 de diciembre de 2026 con la semilla 261126 y se conserva su registro por solicitud \citep{BolivarDoEFinal2026}. El DOE se distingue de los dos lotes piloto de 100 poses aleatorias emparejadas \citep{BolivarDoEG52026,BolivarEnsayosG52026}. Los registros identifican el bitstream, la configuración del banco, las poses y el orden de las solicitudes. Los resultados se agrupan por pose y ronda, considerando la dependencia de las réplicas. Los dos pilotos utilizaron 100 poses aleatorias; el segundo repitió las mismas poses en el mismo orden para comparar ambas configuraciones. Se utilizan como evidencia de desarrollo y para evaluar razonabilidad de los procedimientos, no como sustituto del DOE confirmatorio.
@@ -648,17 +642,17 @@ Para caracterizar la precisión asociada al tamaño de muestra de una proporció
 n_0=\left\lceil\frac{z_{1-\alpha/2}^2p(1-p)}{E^2}\right\rceil,
 \label{eq:tamano_proporcion}
 \end{equation}
-donde $p$ es una proporción de planificación, $E$ la semiamplitud deseada y $z_{1-\alpha/2}$ el cuantil normal. Para $p=0{,}5$ (máxima varianza), confianza nominal de 95\,\% y $E=0{,}10$, se obtiene $n_0=\lceil96{,}04\rceil=97$. Con $n=100$, la semiamplitud normal máxima de referencia es $1{,}96\sqrt{0{,}25/100}=0{,}098$, es decir, 9,8 puntos porcentuales. Es una caracterización de precisión aproximada del tamaño elegido, no un cálculo de potencia previo ni un criterio de aceptación adicional. Para tasas cercanas a cero o uno, o pocos fallos, se recomienda un intervalo binomial de Wilson o exacto bajo las hipótesis correspondientes. Se informan también RMSE, discrepancias individuales, latencia y cobertura de las mediciones; el ensayo complementario no reemplaza el DOE. El plan archivado permite reproducir las poses; la inferencia binomial se presenta solamente bajo la hipótesis de muestreo independiente conforme a una distribución especificada.
+donde $p$ es una proporción de planificación, $E$ la semiamplitud deseada y $z_{1-\alpha/2}$ el cuantil normal. Para $p=0{,}5$ (máxima varianza), confianza nominal de 95\,\% y $E=0{,}10$, se obtiene $n_0=\lceil96{,}04\rceil=97$. Con $n=100$, la semiamplitud normal máxima de referencia es $1{,}96\sqrt{0{,}25/100}=0{,}098$, es decir, 9,8 puntos porcentuales. Es una caracterización de precisión aproximada del tamaño elegido, no un cálculo de potencia previo ni un criterio de aceptación adicional. El intervalo binomial de Wilson se informa para la proporción observada en la campaña complementaria, bajo la hipótesis de muestreo independiente; caracteriza esa muestra y no amplía el dominio de aceptación.
 
 \section{Metodología de verificación y validación}
 \subsection{Medición de las medidas de éxito}
-La referencia empleada en el ensayo corresponde a la pose nominal del generador; su interpretación metrológica requiere un contraste geométrico independiente. Para RD-01 se decodifican y normalizan los dos cuaterniones en el mismo marco. Se aplica la Ec.~\eqref{eq:error} y se convierte cada error $e_i$ de radianes a grados ($d_i=180e_i/\pi$). Las métricas se calculan como:
+La referencia empleada en el ensayo es la pose nominal del generador. La comparación informa la discrepancia nominal de la salida de la FPGA. Para RD-01 se decodifican y normalizan los dos cuaterniones en el mismo marco. Se aplica la Ec.~\eqref{eq:error} y se convierte cada error $e_i$ de radianes a grados ($d_i=180e_i/\pi$). Las métricas se calculan como:
 \begin{equation}
 \mathrm{RMSE}=\sqrt{\frac{1}{N_e}\sum_{i=1}^{N_e}d_i^2},
 \qquad p_v=100\frac{N_v}{N},\qquad p_f=100\frac{N_f}{N}.
 \label{eq:medidas_implementadas}
 \end{equation}
-$N_e$ cuenta todas las estimaciones de actitud íntegras y comparables con la referencia, incluyendo discrepancias superiores a un grado e identificaciones incorrectas comprobadas; se excluyen únicamente casos sin estimación angular evaluable, documentando la causa. $N_v$ cuenta las determinaciones válidas conforme a RD-02 y $N_f$ las respuestas íntegras y asociadas marcadas válidas. El conjunto de RMSE no se filtra según el resultado de RD-02. El resultado se interpreta con la incertidumbre de la referencia, incluidas las correlaciones cuando corresponda. Si el intervalo de incertidumbre impide decidir frente a $1^\circ$, la evidencia es insuficiente. Para $N_v$ se exige respuesta íntegra, asociada, interpretable, marcada válida y conforme a las condiciones internas congeladas. Una correspondencia incorrecta comprobada es una falsa aceptación y no suma; la ausencia de contraste externo por sí sola no equivale a falsedad, pero si tampoco se acredita la aceptación interna, el caso es indeterminado y no suma. La ausencia de respuesta, rechazo o falta de integridad tampoco suma. No se aplica un límite angular individual de un grado a RD-02. El denominador $N=216$ corresponde a todas las solicitudes confirmatorias programadas, incluidas ausencias de imagen o respuesta; las recapturas internas no incrementan $N$. El RMSE es indeterminado si $N_e=0$; se informa cobertura y la incertidumbre del RMSE. Se reportan éxitos por condición y ronda, rechazos, falsas aceptaciones comprobadas, casos indeterminados y cobertura del contraste externo de correspondencias. Se trata de criterios descriptivos del lote, no de una garantía probabilística de toda orientación.
+$N_e$ cuenta todas las estimaciones de actitud íntegras y comparables con la referencia, incluyendo discrepancias superiores a un grado e identificaciones incorrectas comprobadas; se excluyen únicamente casos sin estimación angular evaluable, documentando la causa. $N_v$ cuenta las determinaciones válidas conforme a RD-02 y $N_f$ las respuestas íntegras y asociadas marcadas válidas. El conjunto de RMSE no se filtra según el resultado de RD-02. La discrepancia se interpreta respecto a la referencia nominal y al dominio de poses registrados. Para $N_v$ se exige respuesta íntegra, asociada, interpretable, marcada válida y conforme a las condiciones internas congeladas. Una correspondencia incorrecta comprobada es una falsa aceptación y no suma; la ausencia de contraste externo por sí sola no equivale a falsedad, pero si tampoco se acredita la aceptación interna, el caso es indeterminado y no suma. La ausencia de respuesta, rechazo o falta de integridad tampoco suma. No se aplica un límite angular individual de un grado a RD-02. El denominador $N=216$ corresponde a todas las solicitudes confirmatorias programadas, incluidas ausencias de imagen o respuesta; las recapturas internas no incrementan $N$. El RMSE es indeterminado si $N_e=0$; se informa el número de observaciones evaluables. Se reportan éxitos por condición y ronda, rechazos, falsas aceptaciones comprobadas, casos indeterminados y cobertura del contraste externo de correspondencias. Se trata de criterios descriptivos del lote, no de una garantía probabilística de toda orientación.
 
 La foto 1 del segundo piloto (Figura~\ref{fig:actitud}) permite reproducir el cálculo. De los giros nominales $(X,Y,Z)=(-10{,}24^\circ,6{,}81^\circ,251{,}67^\circ)$ se obtiene, a partir de $A^\top$, el cuaternión de referencia $(0{,}577791,0{,}004196,0{,}106855,-0{,}809149)$, mostrado aquí redondeado. Las cuatro componentes de la FPGA se decodifican como $(18753,155,3478,-26644)/32768$. Tras normalizar y usar la precisión completa de la referencia, la Ec.~\eqref{eq:error} da $0{,}782884^\circ$.
 

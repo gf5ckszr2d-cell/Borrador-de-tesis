@@ -26,7 +26,7 @@ Trazabilidad & SHA-256 del BIT en el Anexo~\ref{anx:registros}; informes de la c
 La campaña factorial constituye el conjunto confirmatorio, mientras que el ensayo de 100 orientaciones amplía la variedad de entradas físicas. Ambos utilizan la misma configuración de lógica programable. Los bancos de prueba digital permiten examinar funciones con entradas y salidas conocidas; sus resultados se atribuyen a la revisión de los archivos de simulación archivados. Los registros de preparación experimental se conservan en el Anexo~\ref{anx:registros}.
 
 \section{Resultados de verificación funcional}
-Cada prueba se interpreta a partir del estímulo aplicado, la respuesta esperada y los datos recuperados. La simulación examina el comportamiento lógico, mientras que las capturas físicas comprueban la operación en el banco. Se identifica la procedencia de cada evidencia y, en los casos donde solo se dispone del código del banco de prueba, se explicitan las condiciones que este comprueba y la ejecución que deberá respaldarlas.
+Cada prueba se interpreta a partir del estímulo, la respuesta observada y el registro disponible. La simulación sustenta únicamente los casos y señales que constan en sus resultados; la existencia de un banco de prueba por sí sola no se presenta como verificación ejecutada.
 
 \subsection{Resultados de verificación del módulo SCCB/I2C}
 La finalidad de esta prueba es verificar la capacidad del controlador de configuración para enviar al sensor la dirección y el contenido de un registro, respetando las condiciones de inicio, recepción, reconocimiento y parada del bus. El banco \texttt{tb\_i2c\_master} utiliza un reloj de 125 MHz y un modelo de esclavo que recibe los bytes en los flancos ascendentes de SCL.
@@ -60,7 +60,7 @@ La escritura comprende 27 pulsos de SCL, incluidos los reconocimientos, y el ban
 \subsection{Resultados de inicialización de la cámara OV7670}
 Tras verificar una transacción, se examina el secuenciador de configuración, cuya entrada es una orden de inicio y cuya salida es el estado de configuración terminada o error. El banco \texttt{tb\_ov7670\_init\_config} modela el maestro SCCB y contrasta sus peticiones con una secuencia de 26 pares de registro y dato. La primera escritura esperada es \texttt{0x12/0x80}; el banco exige después una espera mínima de 1 ms. Durante la secuencia verifica dirección, dato, índice, tipo de operación y activación de \texttt{busy}. La segunda prueba devuelve un NACK y exige \texttt{error} activo, \texttt{done} inactivo y fin de \texttt{busy}.
 
-En la simulación de cadena con estímulo central se registraron $79{,}774$ ms desde el primer disparo con inicialización hasta el cuaternión y $70{,}975$ ms desde la orden posterior a la configuración. Estos hitos caracterizan la secuencia simulada; para medir la duración propia de la inicialización deben observarse directamente su inicio y su señal de fin. Los registros físicos de ambas campañas contienen imágenes de $320\times240$ píxeles coherentes con el perfil operativo. Esta observación acredita la disponibilidad del sensor configurado en las solicitudes estudiadas.
+En la simulación de cadena con estímulo central se registraron $79{,}774$ ms desde el primer disparo con inicialización hasta el cuaternión y $70{,}975$ ms desde la orden posterior a la configuración. Estos hitos caracterizan la secuencia simulada; no aíslan por sí solos la duración de la inicialización. Los registros físicos de ambas campañas contienen imágenes de $320\times240$ píxeles coherentes con el perfil operativo. Esta observación acredita la disponibilidad del sensor configurado en las solicitudes estudiadas.
 
 La Figura~\ref{fig:res_init_global} presenta la secuencia de adquisición del banco integrado. La solicitud de inicialización termina antes de la captura, y la señal de disponibilidad del cuadro se activa después de la sincronización vertical. El resultado de la prueba registra la recepción del cuadro y la comprobación del paquete UART.
 
@@ -71,9 +71,9 @@ La Figura~\ref{fig:res_init_global} presenta la secuencia de adquisición del ba
 \end{figure}
 
 \subsection{Resultados de generación del reloj externo de cámara}
-El bloque generador recibe el reloj del sistema y entrega XCLK al sensor. Su comprobación contempla la entrada de 125 MHz (8 ns por ciclo), el período nominal de XCLK de $1/(24\,\mathrm{MHz})=41{,}667$ ns y la señal de bloqueo del MMCM. El testbench \texttt{tb\_ov7670\_xclk\_gen} establece un período aceptable de 41--42 ns y un intervalo alto de 20--22 ns; verifica también la pérdida y recuperación de bloqueo tras un reinicio. Estos intervalos son límites del banco y las mediciones de la ejecución deben obtenerse de su traza. El reloj PCLK pertenece a la interfaz de salida del sensor; en la simulación integrada se modeló a 12 MHz y en el montaje físico su comportamiento depende del perfil de cámara.
+El testbench \texttt{tb\_ov7670\_xclk\_gen} define el reloj del sistema, el periodo nominal de XCLK de $1/(24\,\mathrm{MHz})=41{,}667$ ns y la señal de bloqueo del MMCM. Sus aserciones admiten un periodo de 41--42 ns e intervalo alto de 20--22 ns, y modelan pérdida y recuperación de bloqueo tras reinicio. Estos son los límites del banco de prueba; la figura contigua documenta la ruta MMCM y buffers. El PCLK es una salida del sensor: en la simulación integral se modeló a 12 MHz y en las campañas físicas depende del perfil de cámara.
 
-La Figura~\ref{fig:res_init_xclk} muestra la generación de XCLK mediante un MMCM, la realimentación por un buffer global y la distribución de la salida mediante otro buffer global. La señal LOCKED permite indicar la estabilización del reloj. El esquema documenta la conectividad del bloque; el período nominal y los criterios temporales se establecen mediante el banco de prueba descrito.
+La Figura~\ref{fig:res_init_xclk} muestra la generación de XCLK mediante un MMCM, su realimentación por un buffer global y la distribución por otro buffer global. La señal LOCKED indica la estabilización del reloj. El esquema documenta la ruta funcional; los límites temporales citados provienen del banco de prueba.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{figuras/diagramaXclkMmcm.png}
@@ -112,9 +112,9 @@ La luminancia obtenida puede observarse en la Figura~\ref{fig:captura_final}, qu
 \subsection{Resultados de almacenamiento en memoria}
 Se verifica que la BRAM conserva el cuadro sin alterar el contenido ni el orden de las muestras. Para una imagen QVGA de 8 bits por píxel, el almacenamiento útil es de $614\,400$ bits y se direcciona desde 0 hasta 76\,799. En la prueba integrada se comparó byte a byte la imagen digital recuperada con el estímulo de entrada y se registró un intervalo de adquisición modelado de aproximadamente 33,334 ms hasta la disponibilidad del cuadro. La verificación física posterior conserva las imágenes recibidas de las 100 solicitudes complementarias.
 
-El control de integridad debe impedir que un cuadro parcial pase a procesamiento. El banco \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/pruebas_arty_z7/captura_ov7670_qvga/tb/tb_store_integrity.vhd}{tb\_store\_integrity.vhd} especifica cuatro situaciones: cuadro completo de 12 muestras, cuadro corto de cinco, captura marcada inválida y coordenadas duplicadas, empleando una memoria de prueba de $4\times3$. Las aserciones exigen disponibilidad en el primer caso y rechazo en los restantes. El log de esta prueba y la comprobación del timeout de la arquitectura final permiten completar el contraste de RF-01 y RD-03.
+El banco \texttt{tb\_store\_integrity.vhd} especifica casos con cuadro completo, cuadro corto, captura inválida y coordenadas duplicadas. La disponibilidad de un log de ejecución de esos casos no forma parte de los registros citados aquí; por ello, no se contabilizan como verificación ejecutada. En las dos campañas se registraron 316 imágenes QVGA completas y sus salidas asociadas.
 
-La Figura~\ref{fig:res_bram} presenta la secuencia de captura DVP y escritura en memoria. Se observan las señales VSYNC y HREF, la validez de los píxeles, las direcciones y datos de escritura, y la activación de la disponibilidad del cuadro al finalizar la captura. En el ensayo representado se almacenaron 19\,200 muestras de luminancia en orden, sin desbordamiento. La comprobación de las 76\,800 muestras QVGA se sustenta en el cotejo digital y los registros de adquisición descritos anteriormente.
+La Figura~\ref{fig:res_bram} presenta la secuencia de captura DVP y escritura en memoria. Se observan las señales VSYNC y HREF, la validez de los píxeles, las direcciones y datos de escritura, y la activación de la disponibilidad del cuadro al finalizar la captura. En el ensayo representado se almacenaron 19\,200 muestras de luminancia en orden, sin desbordamiento. Los registros de campaña corresponden a imágenes QVGA; la captura de la Figura~\ref{fig:res_bram} documenta el fenómeno de captura y escritura mostrado en su propio banco.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.96\linewidth,height=.48\textheight,keepaspectratio]{figuras/tb_global_captura_bram.png}
@@ -145,34 +145,7 @@ En la prueba integrada con STQ2, las cuatro tramas sumaron 77\,003 bytes y sus s
 
 \subsection{Resultados de integración del sistema}
 \label{sec:resintegracion}
-La solicitud activa el controlador de adquisición y se propaga por las cinco etapas hasta la publicación del estado terminal. La lógica de disparo se conecta al PS de Zynq y los datos de la cámara entran directamente en el circuito de captura. La Figura~\ref{fig:vivado_bloques} está destinada a documentar el enlace de disparo y la Figura~\ref{fig:vivado_entrada} la interfaz de datos y sincronismo del sensor. La transferencia al procesamiento comienza con el cuadro disponible en memoria.
-
-\begin{figure}[htbp]\centering
-\IfFileExists{figuras/vivado_zynq_disparo.png}{%
-\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/vivado_zynq_disparo.png}\par
-{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
-}{%
-\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
-\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
-Vista de bloques Zynq y conexión de disparo al módulo de adquisición.\par\smallskip
-{\footnotesize Archivo: \texttt{\detokenize{vivado_zynq_disparo.png}}}
-\end{minipage}}\par
-}
-\caption{Interfaz entre el disparo de solicitud y la adquisición en PL}\label{fig:vivado_bloques}
-\end{figure}
-\begin{figure}[htbp]\centering
-\IfFileExists{figuras/vivado_entrada_qvga.png}{%
-\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/vivado_entrada_qvga.png}\par
-{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
-}{%
-\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
-\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
-Detalle de PCLK, VSYNC, HREF y bus de datos hacia captura.\par\smallskip
-{\footnotesize Archivo: \texttt{\detokenize{vivado_entrada_qvga.png}}}
-\end{minipage}}\par
-}
-\caption{Entrada digital de la cámara y lógica de captura QVGA}\label{fig:vivado_entrada}
-\end{figure}
+La solicitud activa el controlador de adquisición y habilita la ruta que conecta el PS de Zynq con la captura en PL. Los datos DVP del sensor llegan directamente al circuito de captura; el procesamiento posterior comienza cuando la imagen está disponible en BRAM. La integración se resume con la jerarquía RTL descrita en el Anexo~\ref{anx:rtl}.
 
 \subsubsection{Preprocesamiento de imagen}
 La segmentación recorre la luminancia almacenada para formar candidatos conservando las coordenadas correspondientes. En el ensayo digital de agrupamiento se ejercitaron entradas que incluyen un cuadro vacío, regiones en el borde, uniones diagonales y reinicio entre cuadros. El registro \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Documentacion_visual/bitacora_centroides/04_byte_registrado/grupos.log}{grupos.log} contiene el mensaje de terminación correcta para diagonales, uniones, bordes, QVGA completa, vacío, límite y reinicio de cuadro. Se trata de una evidencia de la revisión digital archivada. La operación física se observa a la salida de detección en P001; la máscara intermedia y el contraste píxel a píxel del umbral del BIT ensayado requieren un registro de la verificación digital correspondiente.
@@ -235,7 +208,7 @@ Caso & Entrada del banco & Coincidencias & Ciclos \\
 
 El banco verifica los casos conocidos por sus ID y rechaza las entradas de cuatro observaciones y de desborde. En la campaña física final, P001 proporciona un ejemplo de la transición entre lista de centroides y asociaciones. Se registraron nueve candidatos y ocho ID distintos; el centroide de índice 0 careció de asociación. P052 presentó nueve candidatos y ninguna coincidencia, y terminó con rechazo. Estos dos resultados físicos muestran que la disponibilidad de regiones y la aceptación de la hipótesis geométrica son propiedades distintas.
 
-Los 216 registros agregados del DOE contienen los conteos de centroides y coincidencias. El análisis de su distribución se presenta en la Sección~\ref{sec:resultados_calidad}. Para comprobar individualmente los ID en el conjunto confirmatorio se requieren las listas originales de asociaciones y la referencia de correspondencias; los conteos por sí solos no permiten realizar dicho contraste.
+Los registros agregados del DOE contienen los conteos de centroides y coincidencias, cuya distribución se resume en la Sección~\ref{sec:resultados_calidad}. Al no conservar los ID de cada asociación, no permiten contrastar individualmente todas las correspondencias con la referencia. Por esa limitación, la matriz mantiene RD-02 como evidencia insuficiente.
 
 \subsubsection{Cuaternión y determinación de actitud}
 La verificación digital de TRIAD emplea listas de correspondencias conocidas y compara las cuatro componentes del cuaternión con el modelo cuantizado. El banco \texttt{tb\_actitud} comprueba además la validez, los bytes de la trama STQ2 y su suma de comprobación. En ocho escenas con solución se exige una diferencia máxima de 128 unidades enteras por componente respecto a la referencia del banco, con escala $2^{15}$. El caso sin correspondencias exige estado inválido y salida nula.
@@ -311,7 +284,7 @@ Total & 216 & Total & 216 \\
 {\footnotesize Fuente: elaboración propia a partir de \texttt{corridas.jsonl} \citep{BolivarDoEFinal2026}. Las distribuciones son marginales, sin correspondencia por fila.\par}
 \end{table}
 
-El RMSE de las 216 discrepancias respecto a la referencia nominal fue $0{,}838652^\circ$, sin excluir ninguna solicitud, con media de $0{,}782251^\circ$, desviación muestral de $0{,}303061^\circ$ y rango de $0{,}273089^\circ$ a $1{,}308049^\circ$. La mayor discrepancia ocurrió en R130 (C29, ronda 4: pitch $15^\circ$, yaw y roll $0^\circ$). La proporción de determinaciones con discrepancia individual no mayor de un grado fue $144/216=66{,}67\,\%$; las 72 restantes excedieron un grado. Este análisis complementario caracteriza la dispersión de K1 y no constituye un cambio de criterio de K2. El RMSE global permanece referido a la referencia nominal del generador; su incertidumbre no se deduce de la repetición de las mismas escenas. La distribución observada se representa en la Fig.~\ref{fig:doe_distribucion_error}.
+El RMSE de las 216 discrepancias frente a la orientación nominal fue $0{,}838652^\circ$, sin excluir solicitudes; la media fue $0{,}782251^\circ$, la desviación muestral $0{,}303061^\circ$ y el rango $0{,}273089^\circ$--$1{,}308049^\circ$. La mayor discrepancia ocurrió en R130 (C29, ronda 4: pitch $15^\circ$, yaw y roll $0^\circ$). En $144/216=66{,}67\,\%$ de las solicitudes la diferencia nominal fue como máximo $1^\circ$; las 72 restantes superaron ese valor. Esta estadística descriptiva no modifica el criterio global K1 ni introduce un umbral individual. La Fig.~\ref{fig:doe_distribucion_error} muestra la distribución de las diferencias nominales.
 
 \begin{figure}[htbp]\centering
 \input{figuras/doe_distribucion_error}
@@ -347,7 +320,7 @@ Suma instrumentada & 137,004 & 137,463 & 137,791 & 0,172 \\
 
 La adquisición se mantuvo alrededor de 133,282 ms y el informe de campaña registra captura al primer disparo en las 216 solicitudes. El rango observado fue de 0,021128 ms entre extremos. El tiempo medio dedicado al procesamiento fue 4,181 ms, de los cuales aproximadamente el 75,3\,\% corresponde al bloque de detección y centroides, el 24,5\,\% a identificación y el 0,3\,\% a TRIAD (porcentajes redondeados). Por tanto, el recorrido del cuadro y la formación de observaciones concentran el tiempo computacional medido.
 
-La Figura~\ref{fig:latencia_doe} presenta las 216 mediciones de procesamiento en orden de solicitud respecto al presupuesto de 10 ms. Todos los puntos permanecen por debajo de ese límite; el máximo registrado es 4,503 ms. Esta medición caracteriza el intervalo post-BRAM de las entradas ensayadas. La espera previa a VSYNC, la comunicación externa y el comportamiento ante pérdida de sincronización requieren sus propias observaciones.
+La Figura~\ref{fig:latencia_doe} presenta las 216 mediciones post-BRAM respecto al presupuesto de 10 ms. El máximo registrado fue 4,503 ms. La medición excluye la espera previa a VSYNC y la comunicación externa, y caracteriza las solicitudes con cuadro íntegro de las campañas.
 
 \begin{figure}[htbp]\centering
 \input{figuras/doe_latencia_procesamiento}
@@ -375,7 +348,7 @@ Procesamiento (ms) & 4,221480 & 4,420024 \\
 {\footnotesize Fuente: registros individuales de P001 y P052 \citep{BolivarAleatorio2026}; tiempos obtenidos a 125 MHz.\par}
 \end{table}
 
-El Cuadro~\ref{tab:ciclos_p001_p052} permite seguir el cálculo temporal hasta una salida válida o una salida de rechazo. En P052, TRIAD termina en dos ciclos debido a la ausencia de coincidencias; el bloque de identificación consume tiempo de búsqueda antes del rechazo. La prueba de adquisición incompleta y ausencia de sincronización se verifica mediante los casos de RD-03 previstos en el LAP-03.
+El Cuadro~\ref{tab:ciclos_p001_p052} permite seguir el cálculo temporal hasta una salida válida o una salida de rechazo. En P052, TRIAD termina en dos ciclos debido a la ausencia de coincidencias; el bloque de identificación consume tiempo de búsqueda antes del rechazo. P052 documenta un rechazo de procesamiento por ausencia de coincidencias; no documenta una falla de sincronización o de captura.
 
 \section{Resultados de utilización de recursos y temporización}
 La evaluación de la capacidad física utiliza los informes de construcción asociados al mismo archivo BIT registrado en las dos campañas. La huella SHA-256 se verificó en el archivo local de la construcción y coincide con el valor de los metadatos. Los informes originales se conservan en \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/tree/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre}{evidencias/codex/cierre}; el Anexo~\ref{anx:implementacion} describe su procedencia.
@@ -425,21 +398,9 @@ Advertencias DRC & 126 \\
 {\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/blob/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre/timing.rpt}{Timing Summary}, \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/blob/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre/rutas.rpt}{Route Status} y DRC de la construcción identificada.\par}
 \end{table}
 
-El informe declara satisfechas las restricciones temporales especificadas. La holgura de establecimiento de 22 ps es positiva y estrecha; el resultado se refiere a los caminos y condiciones incluidos en el modelo temporal de Vivado. Para resolver RI-03 deben documentarse las excepciones y la cobertura de las entradas y salidas, junto con la inspección CDC de la misma configuración. El análisis temporal de las restricciones del circuito complementa la medición experimental de latencia de K3.
+El informe declara satisfechas las restricciones temporales especificadas. La holgura de establecimiento de 22 ps es positiva y estrecha; el resultado se refiere a los caminos incluidos en el modelo temporal de Vivado. Las entradas y salidas sin restricción completa y la ausencia de evidencia CDC limitan el dictamen de RI-03. El análisis de restricciones del circuito complementa, sin sustituir, la medición experimental de latencia K3.
 
-\begin{figure}[htbp]\centering
-\IfFileExists{figuras/vivado_timing_final.png}{%
-\includegraphics[width=.96\linewidth,height=.37\textheight,keepaspectratio]{figuras/vivado_timing_final.png}\par
-{\footnotesize Fuente: Vivado, informe posruteo de la construcción ensayada.\par}
-}{%
-\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
-\centering\small\textbf{Captura pendiente de incorporación}\par\smallskip
-Timing Summary del informe final con WNS, WHS y extremos fallidos.\par
-{\footnotesize Archivo: \texttt{\detokenize{vivado_timing_final.png}}}
-\end{minipage}}
-}
-\caption{Resumen de temporización de la arquitectura evaluada}\label{fig:vivado}
-\end{figure}
+
 
 \section{Resultados del diseño experimental}
 La campaña física del 6 de diciembre satisface la cobertura del factorial: 36 condiciones, seis repeticiones por condición, 216 identificadores únicos y semilla 261126. Cada ronda incluye las mismas 36 poses en orden aleatorizado. El Cuadro~\ref{tab:doe_rmse_pose} expone los RMSE por condición calculados a partir de las seis capturas de cada pose.
@@ -464,7 +425,7 @@ Pitch & Yaw & Roll $0^\circ$ & Roll $90^\circ$ & Roll $180^\circ$ & Roll $270^\c
 {\footnotesize Fuente: elaboración propia a partir de los registros; negrita indica RMSE por pose superior a $1^\circ$, no un criterio de rechazo adicional.\par}
 \end{table}
 
-Las 24 condiciones con las seis discrepancias no mayores de $1^\circ$ y las 12 con las seis superiores a $1^\circ$ permanecieron en la misma clasificación en todas las rondas (24 de 36 por ronda). La media de las desviaciones estándar muestrales dentro de cada condición fue $0{,}0095^\circ$. El patrón es consistente con una componente de error dependiente de la orientación, aunque la fuente específica no queda identificada por este diseño. Por nivel de roll, los RMSE agregados fueron $0{,}697^\circ$, $0{,}933^\circ$, $0{,}803^\circ$ y $0{,}901^\circ$ para $0^\circ$, $90^\circ$, $180^\circ$ y $270^\circ$, respectivamente. Las seis réplicas permiten caracterizar repetibilidad dentro de cada pose; no representan 216 orientaciones independientes ni justifican extrapolar el 100\,\% de banderas válidas fuera del dominio ensayado.
+Las 24 condiciones con las seis discrepancias no mayores de $1^\circ$ y las 12 con las seis superiores a $1^\circ$ permanecieron en la misma clasificación en todas las rondas (24 de 36 por ronda). La media de las desviaciones estándar muestrales dentro de cada condición fue $0{,}0095^\circ$. El patrón muestra diferencias de error entre orientaciones; estos registros no permiten atribuirlas a una causa física específica. Por nivel de roll, los RMSE agregados fueron $0{,}697^\circ$, $0{,}933^\circ$, $0{,}803^\circ$ y $0{,}901^\circ$ para $0^\circ$, $90^\circ$, $180^\circ$ y $270^\circ$, respectivamente. Las seis réplicas permiten caracterizar repetibilidad dentro de cada pose; no representan 216 orientaciones independientes ni justifican extrapolar el 100\,\% de banderas válidas fuera del dominio ensayado.
 
 \subsection{Validación complementaria de 100 orientaciones aleatorias}
 El mismo bitstream de anclaje interior se ensayó el 6 de diciembre con 100 poses aleatorias dentro de los rangos del dominio previsto, semilla 2764573266. Se mantuvieron los parámetros de geometría del banco y la huella del bitstream y se registró la versión 22 de la escena. La muestra se analiza por separado del factorial; sus 100 identificadores y poses coinciden con el plan archivado \citep{BolivarAleatorio2026}. Se recibieron 100 imágenes y 100 mediciones de tiempo, con 99 respuestas marcadas válidas. La única respuesta sin actitud fue P052; no se asigna a esa solicitud un error angular nulo ni se elimina del denominador de disponibilidad.
@@ -517,14 +478,14 @@ El Cuadro~\ref{tab:kpi} presenta los resultados del DOE final respecto a la lín
 \section{Discusión de resultados}
 La estimación de actitud mediante identificación estelar requiere la existencia de asociaciones geométricas consistentes y la construcción de una rotación a partir de ellas. En las condiciones de evaluación, la cadena en PL produjo 216 imágenes y 216 estados marcados válidos en el factorial. La campaña complementaria registró 100 imágenes y 99 estados marcados válidos, además de un rechazo terminal. La salida del identificador y del estimador puede examinarse a partir de los registros individuales de P001 y P052; el funcionamiento de cada bloque se complementa con los bancos de prueba digital.
 
-El RMSE observado respecto a la referencia nominal fue de $0{,}839^\circ$, con un margen numérico de $0{,}161^\circ$ respecto al criterio de un grado. El ensayo aleatorio proporcionó $0{,}840^\circ$ sobre 99 estimaciones. La concordancia entre las dos campañas respalda la consistencia del desempeño observado dentro del banco. La repetibilidad intrapose y la concentración de discrepancias superiores a un grado en determinadas condiciones son consistentes con una contribución dependiente de la orientación. Las posibles contribuciones incluyen geometría óptica, registro de la escena y estimación de los rayos, además de las aproximaciones numéricas; el diseño realizado no permite atribuir el error a una de ellas de manera aislada. La caracterización de incertidumbre en el LAP-01 permite establecer en qué medida la comparación nominal sustenta el criterio.
+El RMSE frente a la orientación nominal fue $0{,}839^\circ$ para el DOE y $0{,}840^\circ$ para las 99 estimaciones de la campaña aleatoria. La diferencia numérica respecto al umbral de $1^\circ$ es $0{,}161^\circ$ para el DOE. La estabilidad de estos valores describe las campañas dentro del banco; como la referencia utilizada es nominal, estos resultados no demuestran por sí mismos el criterio RD-01, cuya formulación conserva la referencia comprobada. La repetibilidad por pose se presenta como propiedad descriptiva, sin atribuir una causa física al error.
 
-En cuanto a la disponibilidad, el identificador produjo entre seis y ocho coincidencias en las 216 solicitudes del DOE y el estado terminal interno fue válido en todas. La muestra aleatoria documentó un rechazo con nueve centroides, lo que ilustra la distinción entre detección y consistencia de las correspondencias. Los estados señalizados son evidencia favorable de RD-02. El contraste de las asociaciones y la integridad de las tramas determinan el conteo de aceptaciones conforme al LAP-02.
+En el DOE, el identificador informó de seis a ocho coincidencias y el estado interno fue válido en 216 solicitudes. En la campaña aleatoria se documentó un rechazo con nueve centroides y sin coincidencias. Estos datos describen las banderas y los conteos internos; la matriz conserva evidencia insuficiente para RD-02 porque el registro agregado no permite contrastar todas las asociaciones individuales contra una referencia independiente.
 
 El tiempo de procesamiento máximo observado de 4,503 ms representa aproximadamente el 45\,\% del presupuesto de 10 ms y el ensayo complementario registró 4,559 ms. La detección y los centroides concentran la mayor parte del tiempo computacional. El intervalo de adquisición representa aproximadamente el 97\,\% de la suma instrumentada y depende de la formación y transferencia del cuadro, incluyendo el control de captura. El tiempo de comunicación y la espera anterior al inicio instrumentado de adquisición se caracterizan por sus fronteras. Este resultado delimita el desempeño de la arquitectura en las condiciones de operación declaradas.
 
 La construcción de la arquitectura dentro del XC7Z010 requirió menos del 65\,\% de cada clase de recurso examinada en colocación. El ruteo fue completo y las holguras de los caminos restringidos son positivas. La comprobación de las restricciones de las interfaces asíncronas y temporales complementa esa evidencia de realización. Estos hallazgos se evalúan conjuntamente mediante las obligaciones de integración, funcionamiento, recursos y desempeño.
 
 \section{Evaluación de factibilidad técnica}
-La matriz del Cuadro~\ref{tab:cumplimiento} relaciona las mediciones y pruebas con los criterios definidos en la metodología. El funcionamiento integrado, la capacidad de alojamiento y ruteo del circuito y los valores nominales de las tres medidas de éxito aportan evidencia favorable de factibilidad técnica dentro del dominio experimental. La decisión integral según la Sección~\ref{sec:dictamen} requiere completar los contrastes aplicables de los LAP, la trazabilidad de la versión RTL ensayada y la verificación de las restricciones de interfaces y cruces de reloj. El Cuadro~\ref{tab:trl} reúne la evidencia pertinente a la referencia de TRL~4 adoptada para el montaje de laboratorio.
+La matriz del Cuadro~\ref{tab:cumplimiento} relaciona los resultados con los criterios definidos en la metodología. Los resultados sustentan la integración observada, el alojamiento y ruteo del circuito y los valores medidos frente a la referencia nominal. El estado de aceptación de cada requerimiento se conserva según la suficiencia de su evidencia; la conclusión no extrapola las mediciones nominales a una referencia física independiente. El Cuadro~\ref{tab:trl} resume la evidencia disponible para el montaje de laboratorio.
 \input{matriz_trl}
