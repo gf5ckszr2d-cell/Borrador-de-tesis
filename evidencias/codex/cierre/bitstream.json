@@ -1,0 +1,7 @@
+{
+  "bitstream_sha256": "d1ee696aaa698d1e4bdace825e4df4852ae2823ecac127f8d475dd7c88da98af",
+  "frecuencia_hz": 125000000,
+  "setup_ns": 0.022,
+  "hold_ns": 0.035,
+  "margen_ancora_px": 12
+}
