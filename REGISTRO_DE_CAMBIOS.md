@@ -44,3 +44,9 @@
 ## Presentación de resultados físicos y digitales
 
 Se retiró la comparación visual entre el estímulo simulado y la fotografía del piloto. P001 y P052 sustentan la interpretación de detecciones, asociaciones y rechazo. Se reservaron inclusiones condicionales para tres capturas verificables en fondo blanco.
+
+## Revisión editorial de resultados
+- Capítulo 4: presenta el perfil ensayado, estímulos de los bancos, criterios observables, salidas verificables, conteos de las 216 solicitudes, resultados P001/P052, tiempos y tablas de la construcción final. Los casos XSim archivados se distinguen de las campañas físicas.
+- Se incorporaron los resultados de los logs de agrupamiento, identificación (11 casos) y actitud (9 casos), sin atribuir a la revisión final pruebas de desarrollo. Los seis espacios gráficos se vinculan al encargo local de Codex.
+- Se sustituyó la tabla principal de recursos por la utilización colocada de la construcción del BIT ensayado, se incorporó una tabla de temporización y se actualizó la matriz de cumplimiento. Los informes recuperados se citan por commit; la cobertura de interfaces y los contrastes pendientes conservan su estado.
+- Se redistribuyeron las tablas, figuras y resultados de los pilotos anteriores y de implementación de referencia a los anexos J y F, conservando sus etiquetas utilizadas desde metodología.

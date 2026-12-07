@@ -155,7 +155,37 @@ La Figura~\ref{fig:montaje_adquisicion_historico} conserva la evidencia del mont
 La carpeta \texttt{evidencias/codex/cierre} conserva el resumen de temporización posruteo, ruteo, DRC y utilización colocada de la construcción local de anclaje interior del 6 de diciembre de 2026. La huella del BIT de esa carpeta coincide con la registrada para la campaña final. La utilización corresponde al estado colocado, mientras que la temporización corresponde al estado posterior a optimización física posruteo. El resumen indica tres puertos de entrada y cinco de salida sin retardo, y once entradas con retardo parcial. No se ha recuperado un informe CDC de esa misma corrida. La trazabilidad y las limitaciones se detallan en el manifiesto de la carpeta.
 
 El repositorio conserva informes de utilización, ruteo, CDC y temporización en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar/05_actitud_posruteo}{05\_actitud\_posruteo (commit 28888116)}. Estos informes sustentan el estado de desarrollo, con las cifras y condiciones expuestas en el capítulo de resultados. Para aceptación se utiliza el conjunto de un único bitstream identificado: resumen de utilización, DRC, timing con caminos restringidos y cobertura de entradas y salidas, estado de ruteo y revisión CDC. El informe debe identificar fecha, dispositivo, versión de Vivado, reloj, XDC, SHA del RTL y huella del archivo BIT. Los resultados de revisiones distintas se conservan separados.
-% CODEX F: aportar informes de la versión confirmatoria y explicar las excepciones CDC/XDC con evidencia, sin modificar resultados anteriores.
+% CODEX F: completar inspección de las excepciones CDC/XDC de la configuración confirmatoria.
+
+\section{Informes de las revisiones de desarrollo}
+\begin{table}[htbp]\centering
+\caption{Utilización posruteo de la revisión integral de referencia}
+\label{tab:recursos_historicos}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Recurso & Ocupación & Capacidad & Uso \\
+\midrule
+LUT & 11\,014 & 17\,600 & 62,58\,\% \\
+Registros & 13\,971 & 35\,200 & 39,69\,\% \\
+BRAM de 36 kbit & 29 & 60 & 48,33\,\% \\
+DSP & 51 & 80 & 63,75\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El informe posruteo de \texttt{05\_actitud\_posruteo} documenta la ocupación del Cuadro~\ref{tab:recursos_historicos}, 22\,714 redes ruteables conectadas y WNS/WHS de $+0{,}055/+0{,}017$ ns a 125 MHz. El candidato del segundo piloto, compilado en otra corrida, registró $+0{,}011/+0{,}031$ ns. Esa holgura corresponde a los caminos restringidos y es reducida para setup. El resumen registra tres puertos de entrada y cinco de salida sin retardo especificado. Los valores de ocupación del cuadro corresponden a la revisión integral de referencia.
+
+La Figura~\ref{fig:vivado_historico} reproduce el resumen mostrado en la asesoría. En la captura se leen holguras de $+0{,}010$~ns en establecimiento y $+0{,}009$~ns en retención, con cero destinos fallidos en el resumen. La diapositiva carece del identificador de la corrida. Los valores de las revisiones de referencia y del segundo piloto se atribuyen a sus informes respectivos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figuras/asesoria_temporizacion.jpg}
+\caption{Resumen de temporización de Vivado mostrado en la asesoría del 26 de noviembre de 2026}
+\label{fig:vivado_historico}
+\end{figure}
+
+
+
 
 \chapter{Calibración y configuración experimental}\label{anx:calibracion}
 El banco documenta la geometría, la calibración óptica, la comprobación independiente de la referencia y el perfil de adquisición. La descripción funcional y los valores nominales se encuentran en la Sección~\ref{sec:banco}; el informe geométrico de la revisión pública se conserva en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/28888116abf03152111b331518ac2aabab67d391/Documentacion/Geometria_patron/Informe_geometrico.pdf}{Documentacion/Geometria\_patron}. El modelo nominal no acredita por sí solo la referencia angular física.
@@ -252,5 +282,99 @@ El informe \texttt{ANCLAJE\_INTERIOR\_G5.md} describe la modificación de selecc
 
 La \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/acce64042f7b47f9852628a81373965b85fdcfe9/Documentacion/Ensayos_G5/Piloto_aleatorio_100}{campaña complementaria de 100 poses, commit acce6404}, contiene \texttt{plan.jsonl} con semilla 2764573266, \texttt{corridas.jsonl}, \texttt{metadatos.json}, \texttt{resumen.json} y las 100 carpetas P001--P100 con foto original QVGA y respuesta decodificada. La huella del bitstream coincide con la del DOE. Se conserva la distinción entre las dos campañas. Los registros individuales de esta muestra aportan centroides, asociaciones, cuaterniones y contadores; no constituyen por sí solos un contraste independiente de los ID ni de la incertidumbre de referencia.
 
-Para completar los contrastes de aceptación del DOE se requieren sus archivos individuales, el acta de calibración y los informes de realización vinculados al bitstream. El registro agregado no sustituye esas evidencias.
+Para completar los contrastes de aceptación del DOE se requieren sus archivos individuales y el acta de calibración. Los informes de realización recuperados y sus límites de cobertura se presentan en el Anexo~\ref{anx:implementacion}. El registro agregado no sustituye el contraste individual de las correspondencias.
+\clearpage
+\section{Registros de los ensayos piloto}
+La Figura~\ref{fig:banco_asesoria} documenta una sesión de operación registrada durante la preparación experimental. Se observan el estímulo mostrado en el monitor, la imagen prevista por el generador y la respuesta de la FPGA para la foto 3 de esa sesión. Las cifras de los lotes que se analizan a continuación se obtuvieron de sus propios registros.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.93\linewidth,height=.53\textheight,keepaspectratio]{figuras/asesoria_banco_g5.jpg}
+\caption{Interfaz del banco G5 en una toma física mostrada en asesoría}
+\label{fig:banco_asesoria}
+\end{figure}
+
+El barrido geométrico evaluó 6076 poses y estimó de 7 a 11 fuentes visibles en las 36 condiciones propuestas. Al aplicar el margen de 10 px quedaron de 6 a 9 fuentes. Son predicciones del modelo previo a la prueba. La preparación experimental utilizó 100 poses aleatorias distintas repetidas en el mismo orden para ambas versiones. El Cuadro~\ref{tab:pilotos} reúne los indicadores recalculados según dicho registro.
+
+\begin{table}[htbp]\centering\small
+\caption{Resultados de los dos lotes físicos del 26 de noviembre de 2026}
+\label{tab:pilotos}
+\begin{tabularx}{.94\linewidth}{@{}Yrr@{}}
+\toprule
+Indicador & Piloto 1 & Piloto 2 \\
+\midrule
+Solicitudes con imagen & 100 & 100 \\
+Respuestas marcadas válidas & 79 & 84 \\
+RMSE frente a referencia nominal & $0{,}85014^\circ$ & $0{,}84993^\circ$ \\
+Rango de desacuerdo angular & $0{,}225$ a $1{,}348^\circ$ & $0{,}223$ a $1{,}341^\circ$ \\
+Procesamiento medio & $4{,}061818$ ms & $4{,}214967$ ms \\
+Desviación muestral de procesamiento & $0{,}208776$ ms & $0{,}227778$ ms \\
+Máximo observado de procesamiento & $4{,}385472$ ms & $4{,}688528$ ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los dos pilotos caracterizan las condiciones de desarrollo previas al DOE. Sus registros se conservan por separado para mantener la trazabilidad de cada conjunto.
+
+En la foto 1 del segundo piloto (Figura~\ref{fig:actitud}) la referencia nominal $(X,Y,Z)$ fue $(-10{,}24^\circ,6{,}81^\circ,251{,}67^\circ)$. La PL informó ocho coincidencias y el siguiente cuaternión:
+\begin{equation*}
+\widehat{\mathbf q}=(0{,}572296,\ 0{,}004730,\ 0{,}106140,\ -0{,}813110).
+\end{equation*} La discrepancia angular registrada fue $0{,}782884^\circ$. La imagen y el archivo de resultado de esta toma llevan el mismo identificador de captura.
+
+La Figura~\ref{fig:actitud} anota la imagen física de la foto 1 con los ocho identificadores del catálogo que informó la FPGA. Reúne la captura, la pose nominal y la salida decodificada asociadas al mismo registro.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[c]{.54\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras/piloto_foto_01_asociaciones.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.44\linewidth}
+\small
+\textbf{Foto 1 del segundo piloto}\\[.3em]
+Pose nominal $(X,Y,Z)$\\
+$(-10{,}24^\circ,\,6{,}81^\circ,\,251{,}67^\circ)$\\[.3em]
+Cuaternión FPGA $(w,x,y,z)$\\
+$(0{,}572296,\,0{,}004730,$\\
+$\phantom{(}0{,}106140,\,-0{,}813110)$\\[.3em]
+Cuaternión nominal de referencia\\
+$(0{,}577791,\,0{,}004196,$\\
+$\phantom{(}0{,}106855,\,-0{,}809149)$\\[.3em]
+Respuesta válida, ocho asociaciones.\\
+Discrepancia angular $0{,}782884^\circ$.
+\end{minipage}
+\caption{Resultado decodificado de la determinación de actitud en la foto 1 del segundo piloto}
+\label{fig:actitud}
+\end{figure}
+
+La Figura~\ref{fig:kpi} muestra el error en las respuestas evaluables, el estado de las 100 solicitudes y el tiempo de procesamiento por etapa. Cada solicitud corresponde a una pose del segundo piloto. El tiempo de adquisición y la comunicación se contabilizan por separado.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figuras/piloto_g5_indicadores.pdf}
+\caption{Error angular, validez y procesamiento por solicitud del segundo piloto}
+\label{fig:kpi}
+\end{figure}
+
+
+\begin{table}[htbp]\centering\small
+\caption{Intervalos instrumentados del segundo piloto físico, en ms}
+\label{tab:latencias}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Intervalo & Mínimo & Media & Máximo \\
+\midrule
+Adquisición & 133,280 & 182,595 & 1066,240 \\
+Detección y centroides & 3,128584 & 3,147244 & 3,164968 \\
+Identificación & 0,503496 & 1,058472 & 1,524448 \\
+TRIAD & 0,000016 & 0,009251 & 0,010952 \\
+Procesamiento K3 & 3,643992 & 4,214967 & 4,688528 \\
+Suma instrumentada & 136,987 & 186,810 & 1070,384 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. En los 100 registros del segundo piloto, 84 intervalos de adquisición se aproximan a 133,28 ms, ocho a 266,56 ms, dos a 399,84 ms, dos a 533,12 ms, tres a 666,40 ms y uno a 1066,24 ms. Se trata de múltiplos observados del intervalo habitual; la separación entre recepción del cuadro y esperas de recuperación requiere marcas por cuadro. El máximo de procesamiento del lote de desarrollo fue inferior al presupuesto de 10 ms. El DOE confirmatorio se analiza en el Capítulo~\ref{cap:resultados}. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos.
+
+
 \endgroup

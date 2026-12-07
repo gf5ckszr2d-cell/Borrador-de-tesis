@@ -1,55 +1,51 @@
-# Encargo de cierre de Work para Codex
+# Encargo de Codex: cierre de evidencias del capítulo 4
 
-**Lote de cierre documental — solicitado por el investigador.** Trabajar en local donde están Vivado, sus resultados y los registros originales; sincronizar el borrador en `revision-metodologia-requerimientos`. Proteger cambios locales y no crear ramas. Consultar `gf5ckszr2d-cell/tesis-star-tracker` como fuente técnica; mantener el RTL y el bitstream ensayado.
+**Prioridad actual (Work):** sincronizar `Borrador-de-tesis` en `revision-metodologia-requerimientos`, revisar los apartados 4.2 y 4.5 ya desarrollados por Work y sustituir los espacios gráficos por evidencias reales. El capítulo 3 queda para una revisión posterior. Las fotografías reales del montaje las incorporará el investigador; no buscarlas ni generar sustitutos.
 
-La tesis evalúa la factibilidad técnica de la arquitectura implementada. Presentar el funcionamiento y los resultados de esa arquitectura desde la adquisición hasta la actitud. Evitar la narración de modificaciones sucesivas; los registros de desarrollo quedan como respaldo en anexos o repositorio.
+Ya están incorporados los resultados físicos del DOE de 216 solicitudes, la campaña de 100 orientaciones, el detalle P001/P052, los logs archivados de agrupamiento, identificación (11 casos) y TRIAD (9), los informes originales del BIT ensayado, la tabla de recursos colocados, la matriz actualizada y la gráfica de latencia. No repetir campañas, no reescribir los capítulos 1–3, no modificar RTL ni generar otro bitstream. El BIT ensayado es `output/g5_anclaje_interior/tesis_definitiva.bit`, SHA-256 `d1ee696aaa698d1e4bdace825e4df4852ae2823ecac127f8d475dd7c88da98af`.
 
-## 1. Evidencias visuales prioritarias
+## 1. Recuperar seis evidencias visuales concretas
 
-Obtener las siguientes evidencias puntuales, con fondo blanco nativo de Vivado/XSim, texto oscuro legible, buen contraste, encuadre ajustado y resolución suficiente para impresión. Utilizar la configuración efectivamente ensayada; conservar fuente y procedencia. No reconstruir capturas con IA ni alterar señales.
+Abrir Vivado/XSim local con la configuración disponible que corresponda a la prueba. Priorizar registros y archivos WDB de las pruebas ya ejecutadas. Si falta una traza indispensable, ejecutar el testbench existente de forma acotada, con la revisión identificada y sin cambios de RTL. Exportar PNG de fondo blanco nativo, señales oscuras y legibles, escalas, nombres y cursores. Las figuras se insertan automáticamente al colocar el PNG en el nombre exacto. No simular una captura de pantalla con IA.
 
-| Archivo en el borrador | Contenido | Destino |
+| Ruta en la tesis | Abrir y registrar | Qué debe verse |
 |---|---|---|
-| `figuras/vivado_zynq_disparo.png` | Diseño de bloques Zynq: disparo hacia adquisición y conexión necesaria para comprender la interfaz. Encuadrar esa ruta; omitir el observador de depuración del encuadre, sin editar el hardware. | Cap. 4.2, inclusión automática |
-| `figuras/vivado_entrada_qvga.png` | Conexionado de entrada: PCLK, VSYNC, HREF, bus de datos y módulo de captura. Esquemático acotado; evitar el diseño completo. | Cap. 4.2, inclusión automática |
-| `figuras/xsim_captura_qvga.png` | Traza QVGA que muestre escritura en memoria y disponibilidad del cuadro; señales y escala reales. Reutilizar traza existente o ejecutar únicamente el testbench representativo si es indispensable para recuperar la captura. | Cap. 3.6, reemplazo de antigua figura 3.13 |
-| `figuras/fotos_reales/01_banco_g5.jpg` (o PNG) | Fotografía real del banco con monitor G5, cámara y soporte. Recuperar de archivos locales o repositorio. | Cap. 3.7, inclusión automática |
-| `figuras/fotos_reales/02_detalle_camara_fpga.jpg` (o PNG) | Fotografía real de OV7670, soporte y Arty Z7-10. | Cap. 3.7, inclusión automática |
+| `figuras/xsim_sccb_escritura.png` | `tb_i2c_master.vhd` en `Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/` | SCL, SDA, START, bytes 42/12/80 hex, ACK de cada byte, STOP, done/ack_error; medir duración de nivel alto de SCL y guardar log. |
+| `figuras/xsim_init_xclk.png` | `tb_ov7670_init_config.vhd` y `tb_ov7670_xclk_gen.vhd` del mismo directorio | Dos vistas recortadas con escalas propias: start, busy, paso, registro, dato, done/error en la inicialización; reset, locked, XCLK y período medido con cursores. Guardar logs con resultado real de 26 pares, espera de reset y prueba NACK si los bancos coinciden. |
+| `figuras/xsim_bram_resultados.png` | `tb_captura_y.vhd` y traza integrada QVGA/BRAM existente | PCLK, VSYNC, HREF, byte de luminancia, enable/dirección de escritura, fin de cuadro y frame_ready. Mostrar el inicio y cierre mediante vistas con escala si necesario. Guardar conteo de 76 800 bytes y resultado del cotejo del estímulo. |
+| `figuras/vivado_zynq_disparo.png` | Diseño de bloques de la corrida ensayada | Conexión PS Zynq y disparo a adquisición. Encuadrar únicamente esa ruta, excluir el observador de depuración sin editar el diseño. |
+| `figuras/vivado_entrada_qvga.png` | RTL elaborado o esquema acotado del bloque de entrada | PCLK, VSYNC, HREF y D[7:0] conectados a captura. Evitar el esquema general de miles de celdas. |
+| `figuras/vivado_timing_final.png` | Timing Summary de la corrida `output/g5_anclaje_interior` (informe ya recuperado) | WNS +0,022 ns, WHS +0,035 ns, cero extremos fallidos de setup/hold y, si se puede incluir legiblemente, identificación de la corrida. |
 
-Las fotografías `montaje.png` (Nexys) y `asesoria_banco_g5.jpg` (interfaz del generador) no sustituyen el montaje final. Si una fotografía auténtica no se encuentra, informar la ruta ausente al investigador. Puede proceder con las demás.
+Guardar las trazas auténticas (o sus enlaces versionados), logs y un manifiesto en `evidencias/codex/cierre/`. Si se reutiliza una prueba archivada, identificar su versión. Una captura con referencias desactualizadas no acredita la configuración final. Si una prueba no está disponible o falla, registrar el resultado real y su alcance. No cambiar criterios ni eliminar las evidencias históricas.
 
-## 2. Resultados del capítulo 4
+## 2. Completar la sección 4.2 con los resultados obtenidos
 
-Priorizar las evidencias que complementan las cinco etapas con datos reales.
+- En 4.2.1 consignar los bytes realmente observados, número de ACK, duración de SCL, resultado y log. La tabla existente describe los valores esperados del testbench; añadir observados y dictamen solo tras comprobar.
+- En 4.2.2 documentar número de pares realmente enviados, duración de la espera de reset, resultado normal/NACK y duración de la inicialización si se midió directamente.
+- En 4.2.3 documentar período y ancho alto XCLK medidos y comportamiento de LOCKED/reset; distinguir PCLK modelado del físico.
+- En 4.2.4–4.2.5 registrar conteo de muestras, cotejo digital y evidencia de rechazo del cuadro incompleto. El banco de referencia `pruebas_arty_z7/captura_ov7670_qvga/tb/tb_store_integrity.vhd` define cuadro completo, corto, inválido y duplicado. Los resultados deben vincularse al log y a la revisión; la ausencia de VSYNC y la política de timeout/recaptura corresponden a la aceptación RD-03.
+- En 4.2.6 preservar la explicación de STY1/ STC1/ STM1/ STQ3. Si existen tramas originales de una solicitud final, adjuntar un extracto decodificado con cabecera, longitud, checksum y asociación por ID (usar P001 si es posible); no generar capturas para cada trama.
+- En 4.2, apartado de preprocesamiento y centroides, localizar los registros de `pruebas_arty_z7/centroides/pc/validar_centroides.py` y las pruebas de calibración de centroides reales. Añadir tabla breve con referencia, coordenadas medidas y discrepancia en píxeles si hay referencia independiente; si existe una comparación de imagen/umbral legible, usar una única figura. Diferenciar máscara simulada y detecciones registradas. La figura P001 ya está incluida; no recrearla.
+- Conservar los casos de identificación y actitud ya incorporados por Work. Si hay un resultado archivado más específico del RTL definitivo, añadir únicamente el contraste correspondiente, con procedencia.
 
-- Recuperar los registros de verificación/calibración de centroides, si existen localmente: estímulo o imagen real, coordenadas de referencia y coordenadas obtenidas, unidades, error y condiciones. Distinguir detección de identificación y conservar el origen de los datos. Incorporar los resultados útiles al apartado de centroides; no repetir pruebas ni confundir una verificación digital con exactitud física.
-- Generar una sola figura explicativa de P001 a partir de `foto.png` y `resultado.json` de la campaña aleatoria (superposición exacta de los nueve centroides y sus ocho asociaciones; destacar el centroide sin ID). Guardar en `figuras/p001_centroides_asociaciones.png`, insertar en cap. 4.2 junto a la tabla existente y citar el registro. Mantener la imagen original; usar marcas y etiquetas legibles, sin inventar correspondencias.
-- Para adquisición/preprocesamiento y actitud, aprovechar la evidencia XSim representativa y los datos físicos existentes. Resumir resultados de cada etapa mediante una tabla de verificación con entrada, salida observada y fuente, si permite completar RF-01, RF-02, RF-03, RF-05 y RF-06. No producir capturas por cada submódulo.
-- Recuperar los informes del bitstream final: utilización (LUT, FF, BRAM, DSP y capacidad disponible), Timing Summary (WNS, WHS, caminos fallidos), cobertura XDC, CDC, DRC y ruteo. Guardar los originales en `evidencias/codex/cierre/` (o enlazar rutas versionadas si ya están en el repositorio técnico). Actualizar cap. 4.5 y Anexo F con los números verificables. Sustituir la captura histórica de timing si se obtiene una captura blanca legible del informe de la misma corrida. No regenerar el bitstream para fabricar evidencia de la corrida pasada.
+## 3. Cerrar las comprobaciones imprescindibles de aceptación con registros existentes
 
-## 3. Cierre de verificación y trazabilidad
-
-El DOE confirmatorio de 216 solicitudes y el ensayo complementario de 100 solicitudes ya están incorporados. No repetir campañas ni modificar umbrales K1 (RMSE ≤ 1°), K2 (≥ 90 %; 195/216) y K3 (procesamiento ≤ 10 ms).
-
-| Requerimiento | Evidencia imprescindible que falta localizar o comprobar |
+| Requerimiento | Evidencia que falta localizar o comprobar |
 |---|---|
-| RI-01 | Fuentes RTL efectivas del anclaje interior, jerarquía y asignación funcional a PL frente al BIT ensayado. Diferenciar el disparo/registro externo y el observador de depuración. |
-| RD-01 / LAP-01 | Documentos y medidas de calibración geométrica, resolución o incertidumbre de referencia. Recalcular solo con información demostrable. |
-| RD-02 / LAP-02 | Registros individuales de las 216 solicitudes: integridad de respuesta, correspondencias y contraste externo cuando sea posible. La bandera interna sola no acredita toda la aceptación. |
-| RD-03 / LAP-03 | Configuración real de intentos y timeout, evidencia de terminación ante cuadro incompleto y ausencia de sincronización. Revisar registros y pruebas ya efectuadas; P052 acredita rechazo de identificación. Si falta un ensayo de fallo, identificar exactamente cuál y qué falta para realizarlo. |
-| RD-03a / LAP-03 | Confirmar eventos de inicio y fin de los contadores, reloj y conversión de ciclos. Mantener máximo observado como dato experimental. |
-| RI-02 / RI-03 | Informes de la misma corrida y trazabilidad al bitstream; comprobar restricciones y recursos. |
+| RI-01 | Fuentes RTL efectivas y asignación de las cinco etapas al BIT ensayado; identificar catálogo, paquetes ópticos y anclaje. |
+| RD-01 / LAP-01 | Datos reales de calibración, geometría, resoluciones de instrumentos y contraste de referencia que permitan evaluar incertidumbre. |
+| RD-02 / LAP-02 | Registros originales de las 216 solicitudes; integridad y contraste de las asociaciones cuando sea posible. Mantener el mínimo de 195 de 216. |
+| RD-03 / LAP-03 | Parámetros efectivos de intentos/timeout y pruebas de terminación ante cuadro incompleto/ausencia de VSYNC; P052 corresponde a rechazo de identificación. Si falta una prueba adicional física, informar el impedimento. |
+| RD-03a / LAP-03 | Confirmar inicio post-BRAM, estado terminal, reloj 125 MHz y conversión de ciclos; máximo observado, sin afirmar una cota garantizada. |
+| RI-02 / RI-03 | Los informes de utilización colocada, timing, DRC y ruteo de la corrida identificada ya están incorporados. Revisar 3 entradas y 5 salidas sin retardo, 11 entradas parciales, excepciones XDC y CDC de la misma construcción. No repetir síntesis/ruteo. |
 
-BIT ensayado SHA-256: `d1ee696aaa698d1e4bdace825e4df4852ae2823ecac127f8d475dd7c88da98af`.
+Mantener la definición operativa de factibilidad y los criterios K1 RMSE ≤ 1°, K2 ≥ 90 % y K3 ≤ 10 ms. Actualizar la matriz y el Anexo E/F/I solo con resultados comprobados. Si no se recupera una evidencia, dejar el estado correspondiente sin afirmar que se ejecutó.
 
 ## 4. Entrega
 
-Proceder de pocos en pocos: primero las tres capturas y fotografías disponibles; después informes y evidencia de centroides; finalmente verificación documental. Registrar en `evidencias/codex/cierre/MANIFIESTO.md` el archivo, origen, commit o ruta local, corrida, resultado y limitación. Actualizar los apartados afectados y matrices únicamente con datos comprobados. Mantener los requerimientos establecidos.
+Primero ejecutar el lote de capturas e integrar los logs y observaciones en 4.2/4.5. Luego completar los contrastes de aceptación que puedan resolverse con la evidencia existente. Compilar el PDF, comprobar que se insertan imágenes, revisar referencias y maquetación, registrar cambios y hacer commit/push a la misma rama. Las figuras de adquisición en resultados y metodología tienen rutas distintas para evitar una inserción automática duplicada. Al revisar posteriormente el capítulo 3, podrá remitirse a la evidencia de 4.2. 
 
-Compilar el PDF, verificar presentación visual, referencias y numeración. Hacer commits descriptivos y push a la rama indicada. Si falta evidencia, consignar concretamente el impedimento y terminar los demás puntos. No generar informes independientes, capturas masivas o una historia de optimización.
+No crear informes paralelos ni extender la narración de cambios de diseño. Los dos pilotos históricos y los informes previos están en los anexos F y J. El cuerpo principal presenta el prototipo y las campañas de aceptación.
 
-## Referencias de las campañas
-
-- [DOE final: 216 solicitudes](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/c382ff604ac11de418d9bc86e3cf58b9919049ab/Documentacion/Ensayos_G5/DoE_02/Resultado_final).
-- [100 orientaciones aleatorias](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/acce64042f7b47f9852628a81373965b85fdcfe9/Documentacion/Ensayos_G5/Piloto_aleatorio_100).
-- [Lote 01 archivado](evidencias/codex/lote-01/MANIFIESTO.md): conservar como respaldo de desarrollo. El esquemático general de miles de celdas queda descartado por ilegibilidad.
+Fuentes: [DOE 216](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/c382ff604ac11de418d9bc86e3cf58b9919049ab/Documentacion/Ensayos_G5/DoE_02/Resultado_final), [100 orientaciones](https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/acce64042f7b47f9852628a81373965b85fdcfe9/Documentacion/Ensayos_G5/Piloto_aleatorio_100), [manifiesto de cierre](evidencias/codex/cierre/MANIFIESTO.md). El lote 01 permanece archivado.

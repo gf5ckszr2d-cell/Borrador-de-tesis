@@ -2,46 +2,198 @@
 \label{cap:resultados}
 
 \section{Configuración de la arquitectura evaluada}
-En las revisiones de referencia documentadas, la cadena sintetizable del prototipo integra adquisición, preprocesamiento, detección y centroides, identificación y actitud. Se revisaron registros de simulación, reportes de implementación y datos físicos de versiones distintas. La corrida digital de referencia se conserva en \texttt{07\_latencia\_xsim}. Los lotes físicos primero y segundo están identificados en los registros G5 del 26 de noviembre por las horas 18:03:15 y 18:38:16, respectivamente. Cada cifra se atribuye a su corrida. La campaña final se ejecutó el 6 de diciembre de 2026 con la variante de anclaje interior, el reloj de 125 MHz y el patrón concentrado G5 de 48 fuentes. Los 216 registros y la configuración se conservan en el repositorio técnico \citep{BolivarDoEFinal2026}. El Anexo~\ref{anx:registros} identifica el bitstream mediante su huella SHA-256. Las mediciones de noviembre se mantienen como evidencias de desarrollo, no como mediciones de la versión final.
+La evaluación física se realizó el 6 de diciembre de 2026 sobre la cadena íntegra en PL descrita en el Capítulo~\ref{cap:metodologia}. El dispositivo recibe los datos digitales de la cámara, almacena la luminancia, localiza los centroides, establece correspondencias y entrega el cuaternión y su estado terminal. La PC genera la escena de referencia, emite la solicitud y registra las respuestas; el PS facilita el disparo y la comunicación. El Cuadro~\ref{tab:config_evaluada} identifica el perfil experimental al que se atribuyen los resultados.
+
+\begin{table}[htbp]\centering\small
+\caption{Configuración y registros de las campañas físicas de evaluación}
+\label{tab:config_evaluada}
+\begin{tabularx}{\linewidth}{@{}L{.29\linewidth}Y@{}}
+\toprule
+Elemento & Configuración registrada \\
+\midrule
+Plataforma y cálculo & Arty Z7-10, dispositivo XC7Z010; procesamiento a 125 MHz \\
+Entrada & OV7670, QVGA ($320\times240$), un byte Y8 por píxel \\
+Estímulo & Patrón G5 de 48 direcciones sintéticas, perfil \texttt{g5-concentrado-48-s530-d24-v4} \\
+Geometría nominal & Distancia de 190 mm, focales de 548,4 y 555,5 px; desplazamientos de presentación $-6{,}6$ y $+8{,}6$ mm \\
+DOE & 36 orientaciones, seis repeticiones, 216 solicitudes; escena versión 21 \\
+Ensayo complementario & 100 orientaciones aleatorias; escena versión 22, mismo BIT y geometría \\
+Trazabilidad & SHA-256 del BIT en el Anexo~\ref{anx:registros}; informes de la construcción en el Anexo~\ref{anx:implementacion} \\
+\bottomrule
+\end{tabularx}\par
+{\footnotesize Fuente: metadatos y registros de las campañas \citep{BolivarDoEFinal2026,BolivarAleatorio2026}.\par}
+\end{table}
+
+La campaña factorial constituye el conjunto confirmatorio, mientras que el ensayo de 100 orientaciones amplía la variedad de entradas físicas. Ambos utilizan la misma configuración de lógica programable. Los bancos de prueba digital permiten examinar funciones con entradas y salidas conocidas; sus resultados se atribuyen a la revisión de los archivos de simulación archivados. Los registros de preparación experimental se conservan en el Anexo~\ref{anx:registros}.
 
 \section{Resultados de verificación funcional}
+Cada prueba se interpreta a partir del estímulo aplicado, la respuesta esperada y los datos recuperados. La simulación examina el comportamiento lógico, mientras que las capturas físicas comprueban la operación en el banco. Se identifica la procedencia de cada evidencia y, en los casos donde solo se dispone del código del banco de prueba, se explicitan las condiciones que este comprueba y la ejecución que deberá respaldarlas.
+
 \subsection{Resultados de verificación del módulo SCCB/I2C}
-El banco XSim de la cadena modeló las transacciones SCCB de la OV7670 y permitió completar la configuración antes de la adquisición. En la prueba con observador de disparo USB, se registró configuración SCCB terminada y una transición de disparo detectada. Esa revisión agotó el tiempo de espera de STY1 en dos intentos. El diagnóstico separó así el registro de actividad SCCB de la disponibilidad de una imagen. La revisión del hardware en el capítulo se apoya posteriormente en las tomas físicas de la variante evaluada.
+La finalidad de esta prueba es verificar la capacidad del controlador de configuración para enviar al sensor la dirección y el contenido de un registro, respetando las condiciones de inicio, recepción, reconocimiento y parada del bus. El banco \texttt{tb\_i2c\_master} utiliza un reloj de 125 MHz y un modelo de esclavo que recibe los bytes en los flancos ascendentes de SCL.
+
+\begin{table}[htbp]\centering\small
+\caption{Transacción de escritura definida para la verificación SCCB}
+\label{tab:res_sccb}
+\begin{tabularx}{\linewidth}{@{}L{.30\linewidth}L{.23\linewidth}Y@{}}
+\toprule
+Evento & Valor de referencia & Comprobación del banco \\
+\midrule
+START & SDA desciende con SCL alto & Reconocer comienzo de transacción \\
+Dirección de escritura & \texttt{0x42} & Ocho bits y reconocimiento \\
+Registro & \texttt{0x12} & Dirección de registro recibida \\
+Dato & \texttt{0x80} & Valor recibido para reinicio \\
+ACK & SDA bajo en noveno pulso & Reconocimiento de cada byte \\
+STOP & SDA asciende con SCL alto & Terminación; \texttt{done} activo sin \texttt{ack\_error} \\
+\bottomrule
+\end{tabularx}\par
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/tb_i2c_master.vhd}{tb\_i2c\_master.vhd}; se presentan los valores de referencia definidos por las aserciones.\par}
+\end{table}
+
+La escritura comprende 27 pulsos de SCL, incluidos los reconocimientos, y el banco exige 5~$\mu$s de nivel alto por pulso. La simulación de cadena integrada alcanzó el estado de adquisición después de la configuración modelada. La Figura~\ref{fig:res_sccb} está destinada al registro de la prueba unitaria, que permite cotejar los bytes y los reconocimientos con el Cuadro~\ref{tab:res_sccb}. El log de ejecución unitario y sus valores medidos se necesitan para acreditar cada aserción de forma individual.
+
+\begin{figure}[htbp]\centering
+\IfFileExists{figuras/xsim_sccb_escritura.png}{%
+\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/xsim_sccb_escritura.png}\par
+{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
+}{%
+\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
+\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
+Traza con SCL, SDA, START, los tres bytes, ACK, STOP y estado terminal.\par\smallskip
+{\footnotesize Archivo: \texttt{\detokenize{xsim_sccb_escritura.png}}}
+\end{minipage}}\par
+}
+\caption{Transacción SCCB de escritura y reconocimiento del sensor}\label{fig:res_sccb}
+\end{figure}
 
 \subsection{Resultados de inicialización de la cámara OV7670}
-El testbench de inicialización y el modelo de cámara de la prueba integral comprueban el paso desde la secuencia de arranque al estado operativo de captura. En XSim, el intervalo desde el primer disparo, con inicialización, hasta el cuaternión fue de $79{,}774$ ms para la vista central. El intervalo desde la orden de captura posterior a la configuración fue $70{,}975$ ms en esa misma corrida. La diferencia corresponde a las condiciones de inicialización del banco modelado y a sus hitos de medición.
+Tras verificar una transacción, se examina el secuenciador de configuración, cuya entrada es una orden de inicio y cuya salida es el estado de configuración terminada o error. El banco \texttt{tb\_ov7670\_init\_config} modela el maestro SCCB y contrasta sus peticiones con una secuencia de 26 pares de registro y dato. La primera escritura esperada es \texttt{0x12/0x80}; el banco exige después una espera mínima de 1 ms. Durante la secuencia verifica dirección, dato, índice, tipo de operación y activación de \texttt{busy}. La segunda prueba devuelve un NACK y exige \texttt{error} activo, \texttt{done} inactivo y fin de \texttt{busy}.
+
+En la simulación de cadena con estímulo central se registraron $79{,}774$ ms desde el primer disparo con inicialización hasta el cuaternión y $70{,}975$ ms desde la orden posterior a la configuración. Estos hitos caracterizan la secuencia simulada; para medir la duración propia de la inicialización deben observarse directamente su inicio y su señal de fin. Los registros físicos de ambas campañas contienen imágenes de $320\times240$ píxeles coherentes con el perfil operativo. Esta observación acredita la disponibilidad del sensor configurado en las solicitudes estudiadas.
 
 \subsection{Resultados de generación del reloj externo de cámara}
-El RTL genera XCLK nominal de 24 MHz y espera el bloqueo del MMCM. La simulación central usó una arquitectura modelada de 24 MHz y PCLK modelado a 12 MHz. El observador en placa registró bloqueo en el ensayo de diagnóstico. PCLK puede cambiar con el perfil de cámara.
+El bloque generador recibe el reloj del sistema y entrega XCLK al sensor. Su comprobación contempla la entrada de 125 MHz (8 ns por ciclo), el período nominal de XCLK de $1/(24\,\mathrm{MHz})=41{,}667$ ns y la señal de bloqueo del MMCM. El testbench \texttt{tb\_ov7670\_xclk\_gen} establece un período aceptable de 41--42 ns y un intervalo alto de 20--22 ns; verifica también la pérdida y recuperación de bloqueo tras un reinicio. Estos intervalos son límites del banco y las mediciones de la ejecución deben obtenerse de su traza. El reloj PCLK pertenece a la interfaz de salida del sensor; en la simulación integrada se modeló a 12 MHz y en el montaje físico su comportamiento depende del perfil de cámara.
+
+La Figura~\ref{fig:res_init_xclk} reúne los eventos de inicialización y reloj que deben contrastarse con
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/tb_ov7670_init_config.vhd}{tb\_ov7670\_init\_config.vhd} y
+\href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/tb_ov7670_xclk_gen.vhd}{tb\_ov7670\_xclk\_gen.vhd}.
+\begin{figure}[htbp]\centering
+\IfFileExists{figuras/xsim_init_xclk.png}{%
+\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/xsim_init_xclk.png}\par
+{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
+}{%
+\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
+\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
+Dos vistas con escala: la secuencia de configuración con su fin y la medición del período de XCLK con LOCKED.\par\smallskip
+{\footnotesize Archivo: \texttt{\detokenize{xsim_init_xclk.png}}}
+\end{minipage}}\par
+}
+\caption{Inicialización del sensor y comprobación del reloj XCLK}\label{fig:res_init_xclk}
+\end{figure}
 
 \subsection{Resultados de captura de luminancia}
-En la vista central XSim, STY1 reprodujo los $76\,800$ bytes Y8 esperados del estímulo DVP QVGA. Una variante física de captura del 17 de noviembre entregó tres imágenes consecutivas de $320\times240$ con longitud y suma correctas. Esa variante comprobó adquisición y puente USB. Los dos lotes integrados del 26 de noviembre registraron 100 imágenes físicas por versión y se utilizaron para examinar las etapas posteriores.
+El estímulo de la prueba de captura es un flujo digital DVP en formato YUV 4:2:2, delimitado por VSYNC y HREF. El banco \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Tesis_definitiva/Tesis_definitiva.srcs/sim_1/new/tb_captura_y.vhd}{tb\_captura\_y.vhd} comprueba el orden de los píxeles y sus coordenadas, que se recupera un componente de luminancia por píxel y que se descartan los bytes de crominancia. También contiene comprobaciones de habilitación, fin de cuadro, desbordamiento y reinicio.
+
+Una imagen QVGA requiere $320\times240=76\,800$ muestras útiles. En la simulación integral de la escena central se recuperó ese número de bytes a través de la trama de imagen STY1. En el DOE se registraron 216 imágenes para 216 solicitudes; en la campaña complementaria, 100 para 100. El Cuadro~\ref{tab:res_captura} presenta el contraste entre el producto de imagen esperado y las observaciones disponibles.
+
+\begin{table}[htbp]\centering\small
+\caption{Resultado de adquisición y disponibilidad de imágenes}
+\label{tab:res_captura}
+\begin{tabularx}{\linewidth}{@{}L{.34\linewidth}YY@{}}
+\toprule
+Prueba & Entrada o referencia & Resultado registrado \\
+\midrule
+Simulación de cadena central & DVP QVGA de estímulo conocido & 76\,800 bytes Y8; cotejo digital de la imagen \\
+DOE confirmatorio & 216 solicitudes de captura & 216 imágenes registradas; ninguna ausencia de imagen \\
+Campaña complementaria & 100 solicitudes de captura & 100 imágenes QVGA, disponibles individualmente \\
+\bottomrule
+\end{tabularx}\par
+{\footnotesize Fuente: registros de simulación y campañas \citep{BolivarDoEFinal2026,BolivarAleatorio2026}.\par}
+\end{table}
+
+La luminancia obtenida puede observarse en la Figura~\ref{fig:captura_final}, que corresponde a P001. Se conserva el cuadro original de la cámara y se representa en escala de grises. La posición y el tamaño de las regiones luminosas son las entradas físicas del procesamiento posterior.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.58\linewidth]{figuras/aleatorio_p001.png}
+\caption{Cuadro de luminancia QVGA recuperado en la solicitud P001}\label{fig:captura_final}
+{\footnotesize Fuente: registro original de P001 \citep{BolivarAleatorio2026}.\par}
+\end{figure}
 
 \subsection{Resultados de almacenamiento en memoria}
-El cuadro Y8 útil contiene $614\,400$ bits. El cotejo byte a byte de la vista central comprueba la conservación de la imagen para ese estímulo, desde la escritura hasta la lectura para telemetría. El test integrado registró aproximadamente $33{,}334$ ms desde inicio de adquisición modelado hasta disponibilidad en PL. El ensayo físico registró los cuadros entregados a la cadena.
+Se verifica que la BRAM conserva el cuadro sin alterar el contenido ni el orden de las muestras. Para una imagen QVGA de 8 bits por píxel, el almacenamiento útil es de $614\,400$ bits y se direcciona desde 0 hasta 76\,799. En la prueba integrada se comparó byte a byte la imagen digital recuperada con el estímulo de entrada y se registró un intervalo de adquisición modelado de aproximadamente 33,334 ms hasta la disponibilidad del cuadro. La verificación física posterior conserva las imágenes recibidas de las 100 solicitudes complementarias.
+
+El control de integridad debe impedir que un cuadro parcial pase a procesamiento. El banco \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/pruebas_arty_z7/captura_ov7670_qvga/tb/tb_store_integrity.vhd}{tb\_store\_integrity.vhd} especifica cuatro situaciones: cuadro completo de 12 muestras, cuadro corto de cinco, captura marcada inválida y coordenadas duplicadas, empleando una memoria de prueba de $4\times3$. Las aserciones exigen disponibilidad en el primer caso y rechazo en los restantes. El log de esta prueba y la comprobación del timeout de la arquitectura final permiten completar el contraste de RF-01 y RD-03.
+
+\begin{figure}[htbp]\centering
+\IfFileExists{figuras/xsim_bram_resultados.png}{%
+\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/xsim_bram_resultados.png}\par
+{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
+}{%
+\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
+\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
+Traza representativa con VSYNC, HREF, PCLK, habilitación y dirección de escritura, fin y disponibilidad de cuadro.\par\smallskip
+{\footnotesize Archivo: \texttt{\detokenize{xsim_bram_resultados.png}}}
+\end{minipage}}\par
+}
+\caption{Escritura y disponibilidad de un cuadro de luminancia QVGA}\label{fig:res_bram}
+\end{figure}
 
 \subsection{Resultados de transmisión UART}
-Las cuatro tramas transportan imagen, centroides, coincidencias y actitud, respectivamente. STQ2 contiene 27 bytes y STQ3 agrega cuatro contadores de 32 bits, para 43 bytes. La salida de PL opera a 921\,600 baudios; la revisión de banco documenta el puente PS a USB a 115\,200 baudios. En la corrida central STQ2 se recibieron 77\,003 bytes en total con las cuatro sumas correctas. El hito de actitud a fin de UART en PL se observó a $834{,}711$ ms. El envío íntegro de la imagen domina ese intervalo. El tiempo medido por los contadores del procesamiento y el tiempo para recibir el registro completo en la computadora corresponden a fronteras distintas.
+Para observar las etapas del circuito sin trasladar su cálculo a la computadora, el prototipo exporta cuatro tipos de trama identificados por sus cabeceras. STY1 lleva la imagen, STC1 la lista de fuentes, STM1 las correspondencias y STQ3 la actitud junto con los contadores. STQ2 es el formato de actitud empleado en la simulación de referencia anterior al registro de los cuatro contadores. El Cuadro~\ref{tab:res_tramas} explica qué evidencia aporta cada respuesta.
 
-\subsection{Resultados de integración parcial del sistema}
+\begin{table}[htbp]\centering\small
+\caption{Datos de salida de la cadena y relación con las verificaciones}
+\label{tab:res_tramas}
+\begin{tabularx}{\linewidth}{@{}L{.13\linewidth}L{.42\linewidth}Y@{}}
+\toprule
+Trama & Contenido útil & Uso experimental \\
+\midrule
+STY1 & Imagen de luminancia (76\,800 bytes Y8 en QVGA) & Comprobar adquisición y reconstruir el cuadro \\
+STC1 & Conteo, coordenadas, área, intensidad y estado de las detecciones & Verificar lista de centroides y desborde \\
+STM1 & Asociaciones índice de centroide--ID de catálogo & Comprobar correspondencias \\
+STQ3 & Estado de validez, cuaternión y cuatro contadores de ciclos & Evaluar actitud y tiempos instrumentados \\
+\bottomrule
+\end{tabularx}\par
+{\footnotesize Fuente: formatos archivados en el Anexo~\ref{anx:interfaces} y registros de la campaña complementaria.\par}
+\end{table}
+
+En la prueba integrada con STQ2, las cuatro tramas sumaron 77\,003 bytes y sus sumas de comprobación fueron correctas. El formato STQ2 tiene 27 bytes y STQ3 agrega 16 bytes de contadores para un total de 43. El log \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Documentacion_visual/bitacora_centroides/04_byte_registrado/uart.log}{uart.log} registra también la recepción de dos pares STY1/STC1 en XSim. La salida UART de PL opera a 921\,600 baudios y el puente de banco documentado a 115\,200 baudios. La simulación integrada midió $834{,}711$ ms desde el resultado de actitud hasta el final de UART en PL; domina ese intervalo la transferencia de la imagen. Por ello el tiempo de transmisión del registro externo se distingue del intervalo computacional de K3.
+
+\subsection{Resultados de integración del sistema}
 \label{sec:resintegracion}
-El disparo inicia la solicitud en la lógica de adquisición. La entrada digital de la cámara proporciona los datos y las señales de sincronismo con las que se forma el cuadro. La observación de esta frontera en el ensayo físico se apoya en la imagen recuperada y en el contador de captura. El contador de procesamiento comienza con el cuadro disponible en memoria.
+La solicitud activa el controlador de adquisición y se propaga por las cinco etapas hasta la publicación del estado terminal. La lógica de disparo se conecta al PS de Zynq y los datos de la cámara entran directamente en el circuito de captura. La Figura~\ref{fig:vivado_bloques} está destinada a documentar el enlace de disparo y la Figura~\ref{fig:vivado_entrada} la interfaz de datos y sincronismo del sensor. La transferencia al procesamiento comienza con el cuadro disponible en memoria.
 
+\begin{figure}[htbp]\centering
 \IfFileExists{figuras/vivado_zynq_disparo.png}{%
-\begin{figure}[htbp]\centering
-\includegraphics[width=.96\linewidth,height=.36\textheight,keepaspectratio]{figuras/vivado_zynq_disparo.png}
+\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/vivado_zynq_disparo.png}\par
+{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
+}{%
+\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
+\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
+Vista de bloques Zynq y conexión de disparo al módulo de adquisición.\par\smallskip
+{\footnotesize Archivo: \texttt{\detokenize{vivado_zynq_disparo.png}}}
+\end{minipage}}\par
+}
 \caption{Interfaz entre el disparo de solicitud y la adquisición en PL}\label{fig:vivado_bloques}
-{\footnotesize Fuente: captura propia de la configuración ensayada.\par}
-\end{figure}}{}
-\IfFileExists{figuras/vivado_entrada_qvga.png}{%
+\end{figure}
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\linewidth,height=.36\textheight,keepaspectratio]{figuras/vivado_entrada_qvga.png}
+\IfFileExists{figuras/vivado_entrada_qvga.png}{%
+\includegraphics[width=.96\linewidth,height=.38\textheight,keepaspectratio]{figuras/vivado_entrada_qvga.png}\par
+{\footnotesize Fuente: captura propia de Vivado/XSim; procedencia en el Anexo~\ref{anx:verifdigital} y el manifiesto técnico.\par}
+}{%
+\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
+\centering\small\textbf{Evidencia gráfica pendiente de incorporación}\par\smallskip
+Detalle de PCLK, VSYNC, HREF y bus de datos hacia captura.\par\smallskip
+{\footnotesize Archivo: \texttt{\detokenize{vivado_entrada_qvga.png}}}
+\end{minipage}}\par
+}
 \caption{Entrada digital de la cámara y lógica de captura QVGA}\label{fig:vivado_entrada}
-{\footnotesize Fuente: captura propia de la configuración ensayada.\par}
-\end{figure}}{}
+\end{figure}
+
+\subsubsection{Preprocesamiento de imagen}
+La segmentación recorre la luminancia almacenada para formar candidatos conservando las coordenadas correspondientes. En el ensayo digital de agrupamiento se ejercitaron entradas que incluyen un cuadro vacío, regiones en el borde, uniones diagonales y reinicio entre cuadros. El registro \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Documentacion_visual/bitacora_centroides/04_byte_registrado/grupos.log}{grupos.log} contiene el mensaje de terminación correcta para diagonales, uniones, bordes, QVGA completa, vacío, límite y reinicio de cuadro. Se trata de una evidencia de la revisión digital archivada. La operación física se observa a la salida de detección en P001; la máscara intermedia y el contraste píxel a píxel del umbral del BIT ensayado requieren un registro de la verificación digital correspondiente.
 
 \subsubsection{Detección y cálculo de centroides}
-En la escena central de XSim se recuperaron ocho centroides para ocho fuentes de entrada conocidas. En el ensayo físico P001, la FPGA entregó nueve centroides sin indicar desborde. El Cuadro~\ref{tab:p001_centroides} relaciona cada posición con el área de su región y con la asociación informada por el identificador. El índice 0 permaneció en la lista de detecciones aunque carecía de correspondencia. Por tanto, la cadena conservó nueve observaciones y utilizó ocho asociaciones para la solución de esa solicitud. La imagen correspondiente se presenta en la Figura~\ref{fig:aleatorio_capturas}.
+La detección entrega posiciones subpíxel calculadas sobre regiones conectadas de la imagen. En la escena central de XSim se recuperaron ocho centroides para ocho fuentes de entrada conocidas. La comprobación cuantitativa de la localización debe contrastar el centroide de la PL con la posición esperada para cada región; la coordenada obtenida en una imagen física, por sí sola, no proporciona ese error. En el ensayo físico P001, la FPGA entregó nueve centroides sin indicar desborde. El Cuadro~\ref{tab:p001_centroides} relaciona cada posición con el área de su región y con la asociación informada por el identificador. El índice 0 permaneció en la lista de detecciones aunque carecía de correspondencia. Por tanto, la cadena conservó nueve observaciones y utilizó ocho asociaciones para la solución de esa solicitud. Las regiones observadas en la imagen se relacionan con esas coordenadas en la Figura~\ref{fig:p001_centroides}. La imagen sin anotaciones se presentó en la Figura~\ref{fig:captura_final}.
 
 \begin{table}[htbp]\centering\small
 \caption{Detecciones y asociaciones informadas por la FPGA en P001}\label{tab:p001_centroides}
@@ -62,7 +214,7 @@ En la escena central de XSim se recuperaron ocho centroides para ocho fuentes de
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.9\linewidth]{figuras/p001_centroides_asociaciones.png}
+\includegraphics[width=.78\linewidth,height=.31\textheight,keepaspectratio]{figuras/p001_centroides_asociaciones.png}
 \caption{Centroides y asociaciones informadas en la solicitud P001}
 \label{fig:p001_centroides}
 {\footnotesize Fuente: imagen y resultado de P001 de la campaña complementaria \citep{BolivarAleatorio2026}. Los números indican el índice de centroide y el identificador de catálogo; el índice 0 aparece sin asociación.\par}
@@ -71,88 +223,108 @@ En la escena central de XSim se recuperaron ocho centroides para ocho fuentes de
 En P052 también se detectaron nueve centroides. El identificador devolvió cero asociaciones y la cadena terminó con una respuesta inválida. El conteo de regiones, por sí solo, resulta insuficiente para determinar la actitud.
 
 \subsubsection{Identificación estelar}
-El banco de identificación de la revisión inicial reproduce las salidas y ciclos de 11 casos XSim. La cadena completa identificó correctamente los ocho ID de la escena central inyectada. En el segundo piloto se obtuvieron de cero a ocho coincidencias y 15 peticiones quedaron clasificadas sin coincidencias suficientes. Los conteos físicos describen las correspondencias que informó el hardware.
-
-La reproducción digital de las entradas de centroides del factorial de desarrollo produjo 216 soluciones, un RMSE nominal de $0{,}772^\circ$ y un máximo estimado de $4{,}497$ ms \citep{BolivarAnclaje2026}. Esta prueba ejercitó el procesamiento desde una lista de observaciones conocida. El DOE físico incorporó además la formación óptica y la adquisición de una imagen por solicitud.
-
-\subsubsection{Cuaternión y determinación de actitud}
-En la revisión de banco, nueve casos XSim de TRIAD y STQ2 coincidieron con su referencia de regresión. En la vista central de la cadena completa se obtuvo $(1,0,0,-0{,}000061035)$ como salida cuantizada, con discrepancia angular aproximada de $0{,}00699^\circ$ respecto a la identidad del estímulo. La Ec.~\eqref{eq:error} se aplica tras normalizar. Esta diferencia caracteriza el caso digital concreto, incluyendo la imagen renderizada y el cálculo. En la reproducción de cinco imágenes físicas guardadas se ejecutaron cinco repeticiones por imagen. Los ciclos y los cuaterniones de cada entrada fueron idénticos entre repeticiones. Por ejemplo, la foto 52 entregó los enteros $(10530,-5104,1250,-30581)$, ocho coincidencias y 463\,401 ciclos de proceso. El resultado verifica repetibilidad digital para entradas fijas.
-
-\section{Resultados de calidad de la determinación de actitud}
-\subsection{Banco físico y pilotos G5}
-La Figura~\ref{fig:banco_asesoria} documenta una sesión de operación presentada en asesoría. Se observan el estímulo mostrado en el monitor, la imagen prevista por el generador y la respuesta de la FPGA para la foto 3 de esa sesión. Las cifras de los lotes que se analizan a continuación se obtuvieron de sus propios registros.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.93\linewidth,height=.53\textheight,keepaspectratio]{figuras/asesoria_banco_g5.jpg}
-\caption{Interfaz del banco G5 en una toma física mostrada en asesoría}
-\label{fig:banco_asesoria}
-\end{figure}
-
-El barrido geométrico evaluó 6076 poses y estimó de 7 a 11 fuentes visibles en las 36 condiciones propuestas. Al aplicar el margen de 10 px quedaron de 6 a 9 fuentes. Son predicciones del modelo previo a la prueba. La comparación física del piloto usó 100 poses aleatorias distintas repetidas en el mismo orden para ambas versiones. El Cuadro~\ref{tab:pilotos} reúne los indicadores recalculados según dicho registro.
+La salida de identificación se verifica mediante una lista de centroides con correspondencias conocidas. El banco \texttt{tb\_identificacion} proporciona las coordenadas y comprueba cada ID emitido, la unicidad de la observación, el número de coincidencias y el estado de terminación. El registro archivado de la simulación de identificación contiene once casos terminados, incluidos dos de rechazo. El Cuadro~\ref{tab:casos_id} recoge las salidas impresas en ese registro.
 
 \begin{table}[htbp]\centering\small
-\caption{Resultados de los dos lotes físicos del 26 de noviembre de 2026}
-\label{tab:pilotos}
-\begin{tabularx}{.94\linewidth}{@{}Yrr@{}}
+\caption{Resultados de la verificación digital del identificador}
+\label{tab:casos_id}
+\begin{tabular}{@{}r l r r@{}}
 \toprule
-Indicador & Piloto 1 & Piloto 2 \\
+Caso & Entrada del banco & Coincidencias & Ciclos \\
 \midrule
-Solicitudes con imagen & 100 & 100 \\
-Respuestas marcadas válidas & 79 & 84 \\
-RMSE frente a referencia nominal & $0{,}85014^\circ$ & $0{,}84993^\circ$ \\
-Rango de desacuerdo angular & $0{,}225$ a $1{,}348^\circ$ & $0{,}223$ a $1{,}341^\circ$ \\
-Procesamiento medio & $4{,}061818$ ms & $4{,}214967$ ms \\
-Desviación muestral de procesamiento & $0{,}208776$ ms & $0{,}227778$ ms \\
-Máximo observado de procesamiento & $4{,}385472$ ms & $4{,}688528$ ms \\
+0 & Escena conocida & 8 & 14\,446 \\
+1 & Escena conocida & 8 & 14\,446 \\
+2 & Escena conocida & 8 & 14\,446 \\
+3 & Escena conocida & 6 & 12\,522 \\
+4 & Escena conocida & 6 & 15\,619 \\
+5 & Escena conocida & 6 & 9\,488 \\
+6 & Escena conocida & 5 & 24\,715 \\
+7 & Escena conocida & 7 & 11\,968 \\
+8 & Nueve observaciones, una adicional & 8 & 14\,466 \\
+9 & Cuatro observaciones & 0 & 28 \\
+10 & Desborde indicado & 0 & 2 \\
 \bottomrule
-\end{tabularx}
+\end{tabular}\par
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Integracion_estelar/02_carga_registrada/xsim_identificacion.log}{\texttt{xsim\_identificacion.log}} y su banco de prueba. Resultado de la revisión digital archivada; mensaje final \texttt{PASS\_IDENTIFICACION\_CENTRAL}.\par}
 \end{table}
 
-Los dos pilotos caracterizan las condiciones de desarrollo previas al DOE. Sus registros se conservan por separado para mantener la trazabilidad de cada conjunto.
+El banco verifica los casos conocidos por sus ID y rechaza las entradas de cuatro observaciones y de desborde. En la campaña física final, P001 proporciona un ejemplo de la transición entre lista de centroides y asociaciones. Se registraron nueve candidatos y ocho ID distintos; el centroide de índice 0 careció de asociación. P052 presentó nueve candidatos y ninguna coincidencia, y terminó con rechazo. Estos dos resultados físicos muestran que la disponibilidad de regiones y la aceptación de la hipótesis geométrica son propiedades distintas.
 
-En la foto 1 del segundo piloto (Figura~\ref{fig:actitud}) la referencia nominal $(X,Y,Z)$ fue $(-10{,}24^\circ,6{,}81^\circ,251{,}67^\circ)$. La PL informó ocho coincidencias y el siguiente cuaternión:
-\begin{equation*}
-\widehat{\mathbf q}=(0{,}572296,\ 0{,}004730,\ 0{,}106140,\ -0{,}813110).
-\end{equation*} La discrepancia angular registrada fue $0{,}782884^\circ$. La imagen y el archivo de resultado de esta toma llevan el mismo identificador de captura.
+Los 216 registros agregados del DOE contienen los conteos de centroides y coincidencias. El análisis de su distribución se presenta en la Sección~\ref{sec:resultados_calidad}. Para comprobar individualmente los ID en el conjunto confirmatorio se requieren las listas originales de asociaciones y la referencia de correspondencias; los conteos por sí solos no permiten realizar dicho contraste.
 
-La Figura~\ref{fig:actitud} anota la imagen física de la foto 1 con los ocho identificadores del catálogo que informó la FPGA. Reúne la captura, la pose nominal y la salida decodificada asociadas al mismo registro.
+\subsubsection{Cuaternión y determinación de actitud}
+La verificación digital de TRIAD emplea listas de correspondencias conocidas y compara las cuatro componentes del cuaternión con el modelo cuantizado. El banco \texttt{tb\_actitud} comprueba además la validez, los bytes de la trama STQ2 y su suma de comprobación. En ocho escenas con solución se exige una diferencia máxima de 128 unidades enteras por componente respecto a la referencia del banco, con escala $2^{15}$. El caso sin correspondencias exige estado inválido y salida nula.
 
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[c]{.54\linewidth}
-\centering
-\includegraphics[width=\linewidth]{figuras/piloto_foto_01_asociaciones.pdf}
-\end{minipage}\hfill
-\begin{minipage}[c]{.44\linewidth}
-\small
-\textbf{Foto 1 del segundo piloto}\\[.3em]
-Pose nominal $(X,Y,Z)$\\
-$(-10{,}24^\circ,\,6{,}81^\circ,\,251{,}67^\circ)$\\[.3em]
-Cuaternión FPGA $(w,x,y,z)$\\
-$(0{,}572296,\,0{,}004730,$\\
-$\phantom{(}0{,}106140,\,-0{,}813110)$\\[.3em]
-Cuaternión nominal de referencia\\
-$(0{,}577791,\,0{,}004196,$\\
-$\phantom{(}0{,}106855,\,-0{,}809149)$\\[.3em]
-Respuesta válida, ocho asociaciones.\\
-Discrepancia angular $0{,}782884^\circ$.
-\end{minipage}
-\caption{Resultado decodificado de la determinación de actitud en la foto 1 del segundo piloto}
-\label{fig:actitud}
-\end{figure}
+\begin{table}[htbp]\centering\small
+\caption{Casos representativos de determinación de actitud en XSim}
+\label{tab:casos_triad}
+\begin{tabularx}{\linewidth}{@{}r r Y r@{}}
+\toprule
+Caso & ID & Componentes enteras $(w,x,y,z)$ & Ciclos TRIAD \\
+\midrule
+0 & 8 & $(32768,0,0,1)$ & 1369 \\
+1 & 8 & $(32667,0,0,2569)$ & 1369 \\
+3 & 6 & $(29678,3907,-13214,1740)$ & 1279 \\
+6 & 5 & $(32523,0,-3993,1)$ & 1243 \\
+8 & 0 & $(0,0,0,0)$; inválida & 2 \\
+\bottomrule
+\end{tabularx}\par
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Integracion_estelar/04_actitud/xsim_actitud.log}{\texttt{xsim\_actitud.log}}. Se registraron nueve casos y el mensaje final \texttt{PASS\_ACTITUD\_UART}.\par}
+\end{table}
 
-La Figura~\ref{fig:kpi} muestra el error en las respuestas evaluables, el estado de las 100 solicitudes y el tiempo de procesamiento por etapa. Cada solicitud corresponde a una pose del segundo piloto. El tiempo de adquisición y la comunicación se contabilizan por separado.
+Los cuaterniones del Cuadro~\ref{tab:casos_triad} corresponden a entradas digitales y se presentan en su escala entera. En otro ensayo de cadena completa, la entrada central generó un cuaternión $(1,0,0,-0{,}000061035)$, cuya discrepancia frente a la identidad fue aproximadamente $0{,}00699^\circ$. En ambos bancos las salidas se contrastan con referencias digitales conocidas. En los ensayos físicos se emplea la referencia nominal del generador.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figuras/piloto_g5_indicadores.pdf}
-\caption{Error angular, validez y procesamiento por solicitud del segundo piloto}
-\label{fig:kpi}
-\end{figure}
+Para la solicitud P001 se dispone de la respuesta completa de la FPGA, con cuaternión decodificado
+\begin{equation}
+\widehat{\mathbf q}=(0{,}330719,-0{,}025604,0{,}118744,-0{,}935852).
+\label{eq:q_p001}
+\end{equation}
+Su estado fue válido. El registro contiene también los ángulos interpretados por la herramienta de registro bajo la convención de la escena. El Cuadro~\ref{tab:p001_actitud} proporciona la comparación de esta respuesta con la pose nominal de la misma solicitud. La discrepancia angular tridimensional se calculó mediante la Ec.~\eqref{eq:error}, con resultado $0{,}420455^\circ$; las diferencias por eje se presentan como información complementaria.
+
+\begin{table}[htbp]\centering\small
+\caption{Determinación de actitud física en P001}
+\label{tab:p001_actitud}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Eje & Referencia ($^\circ$) & Estimación ($^\circ$) & Diferencia abs. ($^\circ$) \\
+\midrule
+Pitch & $-12{,}180$ & $-11{,}849$ & $0{,}331$ \\
+Yaw & $7{,}510$ & $7{,}425$ & $0{,}085$ \\
+Roll & $-140{,}040$ & $-140{,}303$ & $0{,}263$ \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Documentacion/Ensayos_G5/Piloto_aleatorio_100/P001/resultado.json}{registro P001}. El roll nominal de $219{,}96^\circ$ es equivalente a $-140{,}04^\circ$. Las cifras se redondearon a tres decimales.\par}
+\end{table}
+
+En P052 el registro contiene bandera inválida y ausencia de cuaternión. No se asigna una discrepancia de actitud a una solicitud que carece de estimación. Ambos casos están vinculados a sus respectivas imágenes originales y a los contadores de procesamiento.
+
+\section{Resultados de calidad de la determinación de actitud}
+\label{sec:resultados_calidad}
+Los resultados de calidad se calculan sobre la campaña confirmatoria. El estado de validez comunicado por el hardware, la existencia de una estimación evaluable y la discrepancia respecto a la referencia nominal se registran individualmente. Los resultados de preparación experimental se conservan en el Anexo~\ref{anx:registros}. 
+
 
 \subsection{Exactitud y disponibilidad en el DOE final}
-Las 216 solicitudes registraron una imagen, una salida marcada válida y una discrepancia angular evaluable, sin incidencias en el archivo agregado. La cadena informó entre 7 y 12 centroides y entre 6 y 8 coincidencias por cuadro (medias de 9,24 y 7,73, respectivamente). El resumen de la campaña registra $p_f=100\,\%$; este indicador no equivale por sí solo a $p_v$ según LAP-02. Los registros agregados no contienen los ID individuales de las asociaciones ni los cuaterniones originales para auditar externamente todas las respuestas.
+Las 216 solicitudes registraron una imagen, una salida marcada válida y una discrepancia angular evaluable, sin incidencias en el archivo agregado. La cadena informó entre 7 y 12 centroides y entre 6 y 8 coincidencias por cuadro (medias de 9,24 y 7,73, respectivamente). El Cuadro~\ref{tab:conteos_doe} muestra cómo se distribuyen las detecciones y las asociaciones informadas. En 158 solicitudes se alcanzaron ocho coincidencias, en 57 se registraron siete y en una se registraron seis. El resumen de la campaña registra $p_f=100\,\%$; este indicador no equivale por sí solo a $p_v$ según LAP-02. Los registros agregados no contienen los ID individuales de las asociaciones ni los cuaterniones originales para auditar externamente todas las respuestas.
+
+\begin{table}[htbp]\centering\small
+\caption{Distribución de conteos de centroides y correspondencias del DOE}
+\label{tab:conteos_doe}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Centroides & Solicitudes & Coincidencias & Solicitudes \\
+\midrule
+7 & 6 & 6 & 1 \\
+8 & 54 & 7 & 57 \\
+9 & 85 & 8 & 158 \\
+10 & 36 & & \\
+11 & 23 & & \\
+12 & 12 & & \\
+\midrule
+Total & 216 & Total & 216 \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize Fuente: elaboración propia a partir de \texttt{corridas.jsonl} \citep{BolivarDoEFinal2026}. Las distribuciones son marginales, sin correspondencia por fila.\par}
+\end{table}
 
 El RMSE de las 216 discrepancias respecto a la referencia nominal fue $0{,}838652^\circ$, sin excluir ninguna solicitud, con media de $0{,}782251^\circ$, desviación muestral de $0{,}303061^\circ$ y rango de $0{,}273089^\circ$ a $1{,}308049^\circ$. La mayor discrepancia ocurrió en R130 (C29, ronda 4: pitch $15^\circ$, yaw y roll $0^\circ$). La proporción de determinaciones con discrepancia individual no mayor de un grado fue $144/216=66{,}67\,\%$; las 72 restantes excedieron un grado. Este análisis complementario caracteriza la dispersión de K1 y no constituye un cambio de criterio de K2. El RMSE global permanece referido a la referencia nominal del generador; su incertidumbre no se deduce de la repetición de las mismas escenas. La distribución observada se representa en la Fig.~\ref{fig:doe_distribucion_error}.
 
@@ -166,24 +338,7 @@ El RMSE de las 216 discrepancias respecto a la referencia nominal fue $0{,}83865
 
 \section{Resultados de desempeño temporal}
 \subsection{Latencia de adquisición, procesamiento y actualización}
-\begin{table}[htbp]\centering\small
-\caption{Intervalos instrumentados del segundo piloto físico, en ms}
-\label{tab:latencias}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Intervalo & Mínimo & Media & Máximo \\
-\midrule
-Adquisición & 133,280 & 182,595 & 1066,240 \\
-Detección y centroides & 3,128584 & 3,147244 & 3,164968 \\
-Identificación & 0,503496 & 1,058472 & 1,524448 \\
-TRIAD & 0,000016 & 0,009251 & 0,010952 \\
-Procesamiento K3 & 3,643992 & 4,214967 & 4,688528 \\
-Suma instrumentada & 136,987 & 186,810 & 1070,384 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-En el Cuadro~\ref{tab:latencias}, la suma instrumentada comienza en adquisición y llega a fin de TRIAD. Excluye la espera previa al primer VSYNC, la configuración SCCB y UART. La adquisición puede incluir el rechazo y la repetición de un cuadro dentro del intervalo. En los 100 registros del segundo piloto, 84 intervalos de adquisición se aproximan a 133,28 ms, ocho a 266,56 ms, dos a 399,84 ms, dos a 533,12 ms, tres a 666,40 ms y uno a 1066,24 ms. Se trata de múltiplos observados del intervalo habitual; la separación entre recepción del cuadro y esperas de recuperación requiere marcas por cuadro. El máximo de K3 es inferior al presupuesto de 10 ms en el lote de desarrollo; la aceptación requiere el ensayo confirmatorio y la cobertura del dominio. El valor mínimo de TRIAD corresponde al conjunto que incluye retornos inválidos.
+El presupuesto de 10 ms se aplica al intervalo entre la disponibilidad del cuadro íntegro en memoria y la publicación del estado terminal. Los registros de STQ3 proporcionan los contadores de captura, detección y centroides, identificación y TRIAD. Para el reloj de 125 MHz cada ciclo equivale a 8 ns. Los datos de las campañas permiten distinguir los ciclos dedicados a la adquisición de los empleados por las operaciones computacionales.
 
 En la campaña final se obtuvieron las 216 mediciones de procesamiento y adquisición, resumidas en el Cuadro~\ref{tab:latencias_doe}. La suma de los contadores de centroides, identificación y TRIAD coincide con el tiempo post-BRAM registrado en cada solicitud a 125 MHz. El máximo observado de $4{,}503$ ms equivale a 562\,875 ciclos y utiliza el $45{,}03\,\%$ del presupuesto de 10 ms. El software de ensayo aplicó un límite diagnóstico de 5 ms; el criterio académico establecido de RD-03a permanece en 10 ms y ambos límites se satisfacen para el intervalo instrumentado. No se confunde la suma instrumentada con la latencia integral desde la aceptación de la solicitud ni con el tiempo de comunicación al computador.
 
@@ -205,41 +360,101 @@ Suma instrumentada & 137,004 & 137,463 & 137,791 & 0,172 \\
 {\footnotesize Fuente: elaboración propia a partir de las 216 filas del DOE final \citep{BolivarDoEFinal2026}.\par}
 \end{table}
 
-La adquisición final permaneció próxima a un período de cuadro, a diferencia de los múltiplos registrados en el piloto. El informe de campaña indica captura al primer disparo en las 216 solicitudes. El rango observado de adquisición fue de apenas 0,021128 ms entre extremos, lo que evidencia estabilidad temporal en las condiciones experimentales. El investigador no realizó cambios intencionales en la lógica de adquisición al mejorar el identificador; no se atribuye la estabilidad a una causa no verificada ni se afirma una garantía determinista de peor caso. Los registros no prueban por sí solos la política de recuperación en condiciones de fallo inducido.
+La adquisición se mantuvo alrededor de 133,282 ms y el informe de campaña registra captura al primer disparo en las 216 solicitudes. El rango observado fue de 0,021128 ms entre extremos. El tiempo medio dedicado al procesamiento fue 4,181 ms, de los cuales aproximadamente el 75,3\,\% corresponde al bloque de detección y centroides, el 24,5\,\% a identificación y el 0,3\,\% a TRIAD (porcentajes redondeados). Por tanto, el recorrido del cuadro y la formación de observaciones concentran el tiempo computacional medido.
 
-\section{Resultados de utilización de recursos y temporización}
+La Figura~\ref{fig:latencia_doe} presenta las 216 mediciones de procesamiento en orden de solicitud respecto al presupuesto de 10 ms. Todos los puntos permanecen por debajo de ese límite; el máximo registrado es 4,503 ms. Esta medición caracteriza el intervalo post-BRAM de las entradas ensayadas. La espera previa a VSYNC, la comunicación externa y el comportamiento ante pérdida de sincronización requieren sus propias observaciones.
 
-Para la campaña final se recuperaron los informes de la corrida asociada al archivo BIT cuya huella SHA-256 consta en el Anexo~\ref{anx:registros}. El informe de colocación registra 11281 de 17600 LUT, 14494 de 35200 registros, 29,5 de 60 bloques BRAM y 50 de 80 DSP. El resumen posruteo presenta WNS de $+0{,}022$ ns y WHS de $+0{,}035$ ns, sin extremos fallidos de setup o hold entre los caminos evaluados. El informe de ruteo registra 23267 redes ruteables completamente conectadas y ninguna con error de ruteo. El DRC contiene 126 advertencias. El resumen temporal señala tres entradas y cinco salidas sin retardo especificado, además de once entradas con retardos parciales. Estas limitaciones requieren examinar las interfaces y la cobertura antes de declarar cerrada la verificación temporal. Los informes originales y su procedencia se conservan en \texttt{evidencias/codex/cierre}.
-
-
-\subsection{Síntesis, utilización e implementación}
-\begin{table}[htbp]\centering
-\caption{Utilización posruteo de la revisión integral de referencia}
-\label{tab:recursos}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Recurso & Ocupación & Capacidad & Uso \\
-\midrule
-LUT & 11\,014 & 17\,600 & 62,58\,\% \\
-Registros & 13\,971 & 35\,200 & 39,69\,\% \\
-BRAM de 36 kbit & 29 & 60 & 48,33\,\% \\
-DSP & 51 & 80 & 63,75\,\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-El informe posruteo de \texttt{05\_actitud\_posruteo} documenta la ocupación del Cuadro~\ref{tab:recursos}, 22\,714 redes ruteables conectadas y WNS/WHS de $+0{,}055/+0{,}017$ ns a 125 MHz. El candidato del segundo piloto, compilado en otra corrida, registró $+0{,}011/+0{,}031$ ns. Esa holgura corresponde a los caminos restringidos y es reducida para setup. El resumen registra tres puertos de entrada y cinco de salida sin retardo especificado. Los valores de ocupación del cuadro corresponden a la revisión integral de referencia.
-
-La Figura~\ref{fig:vivado} reproduce el resumen mostrado en la asesoría. En la captura se leen holguras de $+0{,}010$~ns en establecimiento y $+0{,}009$~ns en retención, con cero destinos fallidos en el resumen. La diapositiva carece del identificador de la corrida. Los valores de las revisiones de referencia y del segundo piloto se atribuyen a sus informes respectivos.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figuras/asesoria_temporizacion.jpg}
-\caption{Resumen de temporización de Vivado mostrado en la asesoría del 26 de noviembre de 2026}
-\label{fig:vivado}
+\begin{figure}[htbp]\centering
+\input{figuras/doe_latencia_procesamiento}
+\caption{Tiempo de procesamiento posterior a la adquisición en las 216 solicitudes}
+\label{fig:latencia_doe}
+{\footnotesize Fuente: elaboración propia a partir de \texttt{corridas.jsonl} \citep{BolivarDoEFinal2026}. Orden de ejecución del DOE; línea horizontal en el criterio de 10 ms.\par}
 \end{figure}
 
+\begin{table}[htbp]\centering\small
+\caption{Contadores de dos solicitudes físicas con distinto estado terminal}
+\label{tab:ciclos_p001_p052}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Etapa & P001 (válida) & P052 (rechazo) \\
+\midrule
+Captura & 16\,660\,657 & 16\,660\,001 \\
+Detección y centroides & 392\,106 & 393\,179 \\
+Identificación & 134\,210 & 159\,322 \\
+TRIAD & 1\,369 & 2 \\
+\midrule
+Procesamiento (ciclos) & 527\,685 & 552\,503 \\
+Procesamiento (ms) & 4,221480 & 4,420024 \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize Fuente: registros individuales de P001 y P052 \citep{BolivarAleatorio2026}; tiempos obtenidos a 125 MHz.\par}
+\end{table}
 
+El Cuadro~\ref{tab:ciclos_p001_p052} permite seguir el cálculo temporal hasta una salida válida o una salida de rechazo. En P052, TRIAD termina en dos ciclos debido a la ausencia de coincidencias; el bloque de identificación consume tiempo de búsqueda antes del rechazo. La prueba de adquisición incompleta y ausencia de sincronización se verifica mediante los casos de RD-03 previstos en el LAP-03.
+
+\section{Resultados de utilización de recursos y temporización}
+La evaluación de la capacidad física utiliza los informes de construcción asociados al mismo archivo BIT registrado en las dos campañas. La huella SHA-256 se verificó en el archivo local de la construcción y coincide con el valor de los metadatos. Los informes originales se conservan en \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/tree/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre}{evidencias/codex/cierre}; el Anexo~\ref{anx:implementacion} describe su procedencia.
+
+\subsection{Síntesis, utilización e implementación}
+El Cuadro~\ref{tab:recursos} presenta la utilización registrada en el informe de colocación de esa construcción. El porcentaje resulta de dividir la cantidad ocupada entre la capacidad del XC7Z010, para cada clase de recurso.
+
+\begin{table}[htbp]\centering\small
+\caption{Utilización colocada de la construcción del bitstream ensayado}
+\label{tab:recursos}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Recurso & Ocupación & Capacidad & Disponible & Uso \\
+\midrule
+LUT & 11\,281 & 17\,600 & 6\,319 & 64,10\,\% \\
+Registros & 14\,494 & 35\,200 & 20\,706 & 41,18\,\% \\
+BRAM de 36 kbit & 29,5 & 60 & 30,5 & 49,17\,\% \\
+DSP & 50 & 80 & 30 & 62,50\,\% \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/blob/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre/design_1_wrapper_utilization_placed.rpt}{informe original de utilización colocada de Vivado}.\par}
+\end{table}
+
+La utilización permanece dentro de la capacidad del dispositivo en las cuatro clases de recursos. Las LUT representan la fracción de ocupación más alta (64,10\,\%, ligeramente por encima de los DSP), y los registros aproximadamente el 41,18\,\%. El informe de ruteo registra 23\,267 redes ruteables, todas conectadas, con cero errores. El informe DRC identifica 126 advertencias: 125 relativas a registros de pipeline de DSP y una red sin cargas ruteables; no incluye errores ni advertencias críticas. La realización cabe en el dispositivo, logró ruteo completo y produjo el BIT utilizado durante los ensayos físicos; la revisión de excepciones e interfaces completa el criterio formal de implementación.
+
+\subsection{Temporización posruteo}
+Se examinó el informe de análisis temporal posterior al ruteo y a la optimización física. Para el reloj de cálculo de 125 MHz, el período nominal es 8 ns. WNS indica la menor holgura de establecimiento (setup) y WHS la menor holgura de retención (hold) de los caminos analizados. Una holgura positiva representa cumplimiento de la restricción correspondiente. El Cuadro~\ref{tab:timing_final} sintetiza el informe recuperado.
+
+\begin{table}[htbp]\centering\small
+\caption{Resultado de temporización y cobertura de la construcción ensayada}
+\label{tab:timing_final}
+\begin{tabularx}{\linewidth}{@{}L{.47\linewidth}Y@{}}
+\toprule
+Indicador & Resultado del informe \\
+\midrule
+Peor holgura de establecimiento (WNS) & $+0{,}022$ ns \\
+Peor holgura de retención (WHS) & $+0{,}035$ ns \\
+Extremos fallidos de establecimiento y retención & 0 y 0 \\
+Extremos internos sin restricciones & 0 \\
+Entradas sin retardo especificado & 3 \\
+Salidas sin retardo especificado & 5 \\
+Entradas con retardo parcial & 11 \\
+Redes ruteables conectadas & 23\,267 de 23\,267 \\
+Advertencias DRC & 126 \\
+\bottomrule
+\end{tabularx}\par
+{\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/blob/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre/timing.rpt}{Timing Summary}, \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/blob/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre/rutas.rpt}{Route Status} y DRC de la construcción identificada.\par}
+\end{table}
+
+El informe declara satisfechas las restricciones temporales especificadas. La holgura de establecimiento de 22 ps es positiva y estrecha; el resultado se refiere a los caminos y condiciones incluidos en el modelo temporal de Vivado. Para resolver RI-03 deben documentarse las excepciones y la cobertura de las entradas y salidas, junto con la inspección CDC de la misma configuración. El análisis temporal de las restricciones del circuito complementa la medición experimental de latencia de K3.
+
+\begin{figure}[htbp]\centering
+\IfFileExists{figuras/vivado_timing_final.png}{%
+\includegraphics[width=.96\linewidth,height=.37\textheight,keepaspectratio]{figuras/vivado_timing_final.png}\par
+{\footnotesize Fuente: Vivado, informe posruteo de la construcción ensayada.\par}
+}{%
+\fbox{\begin{minipage}[c][3.0cm][c]{.86\linewidth}
+\centering\small\textbf{Captura pendiente de incorporación}\par\smallskip
+Timing Summary del informe final con WNS, WHS y extremos fallidos.\par
+{\footnotesize Archivo: \texttt{\detokenize{vivado_timing_final.png}}}
+\end{minipage}}
+}
+\caption{Resumen de temporización de la arquitectura evaluada}\label{fig:vivado}
+\end{figure}
 
 \section{Resultados del diseño experimental}
 La campaña física del 6 de diciembre satisface la cobertura del factorial: 36 condiciones, seis repeticiones por condición, 216 identificadores únicos y semilla 261126. Cada ronda incluye las mismas 36 poses en orden aleatorizado. El Cuadro~\ref{tab:doe_rmse_pose} expone los RMSE por condición calculados a partir de las seis capturas de cada pose.
@@ -311,19 +526,20 @@ El rechazo P052 se produjo para pitch $-13{,}30^\circ$, yaw $-1{,}28^\circ$ y ro
 Los 100 registros de tiempo incluyen el caso rechazado. La adquisición permaneció entre 133,280 y 133,306 ms, con desviación estándar muestral de 0,006 ms (redondeada). El procesamiento post-BRAM tuvo rango de 3,594 a 4,559 ms y desviación estándar de 0,231 ms. El resultado complementa la estabilidad observada en el factorial, sin establecer una cota garantizada.
 
 \section{Matriz de cumplimiento de requerimientos}
-El Cuadro~\ref{tab:kpi} presenta los resultados del DOE final respecto a la línea base. Se distinguen conformidad numérica observada y suficiencia de la evidencia según cada LAP. Los registros se vinculan en los Anexos~\ref{anx:doe} y \ref{anx:registros}.
+El Cuadro~\ref{tab:kpi} presenta los resultados del DOE final respecto a la línea base. El Cuadro~\ref{tab:cumplimiento} incorpora además las pruebas por función y los informes de la construcción ensayada. Se precisa el dominio de conformidad observado cuando solo es posible comprobar una parte de un criterio. En esos casos la aceptación integral del requerimiento conserva el estado de evidencia insuficiente conforme a la Sección~\ref{sec:dictamen}. Los registros se vinculan en los Anexos~\ref{anx:doe} y \ref{anx:registros}.
 \input{matriz_resultados}
-\Needspace{14cm}
 \input{matriz_cumplimiento}
 \section{Discusión de resultados}
-Los resultados corresponden a un patrón de 48 direcciones sintéticas y a las poses observadas en laboratorio. La discrepancia angular se calculó respecto a la referencia nominal del generador y la adquisición fue el componente de mayor duración en la suma instrumentada. El Cuadro~\ref{tab:trl} presenta la evidencia del montaje de laboratorio pertinente para la evaluación de TRL~4.
+La estimación de actitud mediante identificación estelar requiere la existencia de asociaciones geométricas consistentes y la construcción de una rotación a partir de ellas. En las condiciones de evaluación, la cadena en PL produjo 216 imágenes y 216 estados marcados válidos en el factorial. La campaña complementaria registró 100 imágenes y 99 estados marcados válidos, además de un rechazo terminal. La salida del identificador y del estimador puede examinarse a partir de los registros individuales de P001 y P052; el funcionamiento de cada bloque se complementa con los bancos de prueba digital.
 
+El RMSE observado respecto a la referencia nominal fue de $0{,}839^\circ$, con un margen numérico de $0{,}161^\circ$ respecto al criterio de un grado. El ensayo aleatorio proporcionó $0{,}840^\circ$ sobre 99 estimaciones. La concordancia entre las dos campañas respalda la consistencia del desempeño observado dentro del banco. La repetibilidad intrapose y la concentración de discrepancias superiores a un grado en determinadas condiciones son consistentes con una contribución dependiente de la orientación. Las posibles contribuciones incluyen geometría óptica, registro de la escena y estimación de los rayos, además de las aproximaciones numéricas; el diseño realizado no permite atribuir el error a una de ellas de manera aislada. La caracterización de incertidumbre en el LAP-01 permite establecer en qué medida la comparación nominal sustenta el criterio.
 
+En cuanto a la disponibilidad, el identificador produjo entre seis y ocho coincidencias en las 216 solicitudes del DOE y el estado terminal interno fue válido en todas. La muestra aleatoria documentó un rechazo con nueve centroides, lo que ilustra la distinción entre detección y consistencia de las correspondencias. Los estados señalizados son evidencia favorable de RD-02. El contraste de las asociaciones y la integridad de las tramas determinan el conteo de aceptaciones conforme al LAP-02.
 
-La verificación de K2 considera además integridad, asociación, condiciones internas justificadas y contraste de correspondencias cuando esté disponible; las identificaciones incorrectas comprobadas se registran como falsas aceptaciones. La discrepancia respecto al generador nominal tampoco mide por sí sola exactitud física. El máximo de procesamiento observado es descriptivo y la suma instrumentada no incluye la espera anterior a VSYNC. Las holguras y la ocupación pertenecen a corridas distintas; la cobertura de restricciones de la versión ensayada se debe revisar en su propio informe.
+El tiempo de procesamiento máximo observado de 4,503 ms representa aproximadamente el 45\,\% del presupuesto de 10 ms y el ensayo complementario registró 4,559 ms. La detección y los centroides concentran la mayor parte del tiempo computacional. El intervalo de adquisición representa aproximadamente el 97\,\% de la suma instrumentada y depende de la formación y transferencia del cuadro, incluyendo el control de captura. El tiempo de comunicación y la espera anterior al inicio instrumentado de adquisición se caracterizan por sus fronteras. Este resultado delimita el desempeño de la arquitectura en las condiciones de operación declaradas.
+
+La construcción de la arquitectura dentro del XC7Z010 requirió menos del 65\,\% de cada clase de recurso examinada en colocación. El ruteo fue completo y las holguras de los caminos restringidos son positivas. La comprobación de las restricciones de las interfaces asíncronas y temporales complementa esa evidencia de realización. Estos hallazgos se evalúan conjuntamente mediante las obligaciones de integración, funcionamiento, recursos y desempeño.
 
 \section{Evaluación de factibilidad técnica}
-La cadena integrada operó en las 216 solicitudes del DOE final y en las 100 solicitudes complementarias, incluida la terminación con rechazo de P052. Los resultados documentan desempeño favorable para los límites numéricos de exactitud nominal, disponibilidad señalizada y procesamiento. La evaluación integral mediante la regla de la Sección~\ref{sec:dictamen} requiere, además, acreditar la incertidumbre de referencia, la aceptación externa de las correspondencias, el comportamiento ante fallo y los informes de implementación de la misma versión. La matriz distingue estas evidencias de las obtenidas en ensayos de desarrollo.
+La matriz del Cuadro~\ref{tab:cumplimiento} relaciona las mediciones y pruebas con los criterios definidos en la metodología. El funcionamiento integrado, la capacidad de alojamiento y ruteo del circuito y los valores nominales de las tres medidas de éxito aportan evidencia favorable de factibilidad técnica dentro del dominio experimental. La decisión integral según la Sección~\ref{sec:dictamen} requiere completar los contrastes aplicables de los LAP, la trazabilidad de la versión RTL ensayada y la verificación de las restricciones de interfaces y cruces de reloj. El Cuadro~\ref{tab:trl} reúne la evidencia pertinente a la referencia de TRL~4 adoptada para el montaje de laboratorio.
 \input{matriz_trl}
-
-En el DOE final se registraron 216 respuestas marcadas válidas, un RMSE nominal de $0{,}839^\circ$ y un máximo observado post-BRAM de $4{,}503$~ms. La muestra aleatoria complementaria mantiene el RMSE y el tiempo de procesamiento próximos a los del DOE, con una única solicitud rechazada. El dictamen integral queda sujeto a la evidencia de aceptación de cada requerimiento obligatorio.

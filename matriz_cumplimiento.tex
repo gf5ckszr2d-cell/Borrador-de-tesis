@@ -8,20 +8,20 @@
 \caption{Estado de verificación de los requerimientos}\label{tab:cumplimiento}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.105\linewidth}*{3}{>{\raggedright\arraybackslash}X}@{}}
 \toprule
-ID & Evidencia disponible & Alcance o limitación & Estado de aceptación \\
+ID & Evidencia disponible & Alcance o limitación & Dictamen y alcance \\
 \midrule
-RI-01 & Jerarquía y funcionamiento integrado & 216 solicitudes; trazabilidad RTL al bitstream final por completar & Evidencia de desarrollo; aceptación no cerrada. \\
-RF-01 & XSim y capturas G5 & Integridad en casos observados & Evidencia de desarrollo. \\
-RF-02 & Cadena digital y física & No se aporta matriz completa de casos límite & Evidencia insuficiente para aceptación. \\
-RF-03 & Centroides XSim y G5 & Cotejo limitado a entradas ensayadas & Evidencia de desarrollo. \\
-RF-05 & 11 casos y escena central & Correspondencias físicas no todas comprobadas & Evidencia insuficiente para aceptación. \\
-RF-06 & 9 casos, DOE y rechazo P052 & Contraste completo frente al modelo y rechazo & Evidencia insuficiente para aceptación. \\
-RD-01 & RMSE nominal $0{,}839^\circ$ & 216 resultados; incertidumbre de referencia por caracterizar & Conformidad nominal; aceptación no cerrada. \\
-RD-02 & 216 de 216 con bandera válida & Contraste de ID e integridad según LAP-02 & Evidencia favorable; aceptación no cerrada. \\
-RD-03 & 216 imágenes; ningún fallo registrado & Política de intentos, timeout y terminación ante fallo por verificar & Evidencia insuficiente. \\
-RD-03a & Máximo DOE 4,503 ms; aleatorio 4,559 ms & 216 y 100 medidas; rechazo de identificación registrado; frontera por comprobar & Conformidad observada; aceptación no cerrada. \\
-RI-02 & Utilización de referencia & Misma configuración por comprobar & Evidencia insuficiente. \\
-RI-03 & Holguras posruteo de revisiones & Cobertura XDC/CDC de misma versión por comprobar & Evidencia insuficiente. \\
+RI-01 & Cadena física; 316 solicitudes; BIT identificado & Trazabilidad de fuentes y asignación final a PL & Evidencia insuficiente para aceptación. \\
+RF-01 & 216/216 y 100/100 imágenes; XSim QVGA & Integridad observada; cuadro incompleto y desborde en configuración final & Evidencia insuficiente para aceptación. \\
+RF-02 & Registro de agrupamiento y detecciones físicas & Contraste de máscara y coordenadas en revisión final & Evidencia insuficiente para aceptación. \\
+RF-03 & XSim; nueve centroides en P001 y P052 & Posición de referencia y casos límite en versión final & Evidencia insuficiente para aceptación. \\
+RF-05 & 11 casos XSim; 6--8 ID por DOE; P052 rechazado & Contraste de ID con referencia en ensayos físicos & Evidencia insuficiente para aceptación. \\
+RF-06 & 9 casos XSim; 315 salidas marcadas válidas; P052 & Contraste de modelo cuantizado y geometría degenerada en versión final & Evidencia insuficiente para aceptación. \\
+RD-01 & RMSE nominal $0{,}839^\circ$; 216 estimaciones & Incertidumbre de referencia por caracterizar (LAP-01) & Conforme numéricamente; evidencia insuficiente. \\
+RD-02 & 216 de 216 con bandera válida & Contraste de ID e integridad por solicitud (LAP-02) & Conforme en bandera interna; evidencia insuficiente. \\
+RD-03 & 316 imágenes; rechazo de identificación P052 & Intentos, timeout y fallo de adquisición (LAP-03) & Evidencia insuficiente en fallo de adquisición. \\
+RD-03a & Máximos 4,503 ms (DOE) y 4,559 ms (100) & Frontera de contadores y reloj (LAP-03) & Conforme en intervalo medido; frontera por verificar. \\
+RI-02 & 64,10\,\% LUT; 41,18\,\% FF; 49,17\,\% BRAM; 62,50\,\% DSP; ruteo completo & 126 advertencias DRC; comprobar E/S y reloj & Conforme en capacidad y ruteo; revisión de interfaces. \\
+RI-03 & WNS +0,022 ns; WHS +0,035 ns; cero extremos fallidos & Entradas/salidas sin retardo o parciales; revisión CDC & Conforme en caminos evaluados; evidencia insuficiente. \\
 \bottomrule
 \end{tabularx}
 \end{table}
