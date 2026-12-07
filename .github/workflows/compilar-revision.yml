@@ -1,8 +1,8 @@
-name: Compilar borrador de revisión
+name: Compilar borrador de tesis
 on:
   push:
     branches:
-      - revision-metodologia-requerimientos
+      - main
     paths-ignore:
       - main.pdf
   workflow_dispatch:
@@ -78,12 +78,12 @@ jobs:
             build/main.log
             build/main.blg
             build/main.txt
-      - name: Actualizar PDF de la rama de revisión
+      - name: Actualizar PDF de main
         if: success()
         run: |
-          git fetch origin revision-metodologia-requerimientos
-          if [ "$(git rev-parse origin/revision-metodologia-requerimientos)" != "$GITHUB_SHA" ]; then
-            echo "La revisión cambió durante la compilación; no publicar un PDF antiguo."
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "La rama main cambió durante la compilación; no publicar un PDF antiguo."
             exit 0
           fi
           cp build/main.pdf main.pdf
@@ -92,4 +92,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Actualizar PDF compilado del borrador de tesis"
-          git push origin HEAD:revision-metodologia-requerimientos
+          git push origin HEAD:main
