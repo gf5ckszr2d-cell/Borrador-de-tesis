@@ -26,7 +26,7 @@ Registro y cruces & Emisores de tramas, \texttt{uart\_tx}, \texttt{sincronizador
 \end{tabularx}
 \end{table}
 
-La revisión de implementación debe conservar la jerarquía elaborada, versión de fuentes y asignación PL/PS del bitstream confirmatorio. La tabla se complementará por inspección de ese proyecto, no mediante inferencia a partir de nombres de fichero.
+Este cuadro identifica las unidades RTL enlazadas y las funciones que desempeñan en la arquitectura descrita. La atribución de resultados se limita a las evidencias y a la configuración identificada en los registros.
 
 \section{Consulta del código fuente de cada etapa}
 El Cuadro~\ref{tab:rtl_archivos} permite consultar los archivos de la revisión técnica 28888116 desde sus nombres enlazados. Los enlaces apuntan a código versionado y, cuando procede, a una declaración o secuencia de estados relevante. Las etapas del capítulo 3 son fronteras funcionales; una entidad puede participar en más de una, y el nombre del archivo no tiene que coincidir con el de la etapa. El RTL documentado no establece una cantidad fija de reintentos ni un timeout de adquisición.
@@ -101,8 +101,8 @@ Este anexo resume los formatos y fronteras de datos de la arquitectura descrita 
 \toprule
 Dato o interfaz & Representación & Función en la cadena \\
 \midrule
-Imagen DVP & QVGA $320\\times240$, YUV 4:2:2, bus de 8 bits & PCLK, HREF y VSYNC; configuración SCCB \\
-Cuadro de luminancia & $320\\times240$, Y8; dirección de 17 bits & 76\,800 muestras almacenadas en BRAM \\
+Imagen DVP & QVGA $320\times240$, YUV 4:2:2, bus de 8 bits & PCLK, HREF y VSYNC; configuración SCCB \\
+Cuadro de luminancia & $320\times240$, Y8; dirección de 17 bits & 76\,800 muestras almacenadas en BRAM \\
 Lista de fuentes & Hasta 64 centroides; coordenadas con 8 bits fraccionales & Conteo, intensidad, área y estado de desborde \\
 Identificación & Hasta 8 observaciones y catálogo sintético de 48 direcciones & Correspondencias por ID y rechazo de hipótesis no aceptadas \\
 Cuaternión & Cuatro componentes con escala $2^{15}$ & Actitud estimada y estado de validez \\
@@ -122,7 +122,7 @@ Las Figuras~\ref{fig:res_sccb}, \ref{fig:res_init_global}, \ref{fig:res_init_xcl
 \chapter{Informes de implementación FPGA}\label{anx:implementacion}
 La carpeta \texttt{evidencias/codex/cierre} conserva el resumen de temporización posruteo, ruteo, DRC y utilización colocada de la construcción local de anclaje interior del 6 de diciembre de 2026. La huella del BIT de esa carpeta coincide con la registrada para la campaña final. La utilización corresponde al estado colocado, mientras que la temporización corresponde al estado posterior a optimización física posruteo. El resumen indica tres puertos de entrada y cinco de salida sin retardo, y once entradas con retardo parcial. No se ha recuperado un informe CDC de esa misma corrida. La trazabilidad y las limitaciones se detallan en el manifiesto de la carpeta.
 
-El repositorio conserva informes de utilización, ruteo, CDC y temporización en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar/05_actitud_posruteo}{05\_actitud\_posruteo (commit 28888116)}. Estos informes sustentan el estado de desarrollo, con las cifras y condiciones expuestas en el capítulo de resultados. Para aceptación se utiliza el conjunto de un único bitstream identificado: resumen de utilización, DRC, timing con caminos restringidos y cobertura de entradas y salidas, estado de ruteo y revisión CDC. El informe debe identificar fecha, dispositivo, versión de Vivado, reloj, XDC, SHA del RTL y huella del archivo BIT. Los resultados de revisiones distintas se conservan separados.
+El repositorio conserva informes de utilización, ruteo, CDC y temporización en \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/tree/28888116abf03152111b331518ac2aabab67d391/Tesis_definitiva/Integracion_estelar/05_actitud_posruteo}{05\_actitud\_posruteo (commit 28888116)}. Las cifras se interpretan según el informe de cada construcción; no se transfieren valores entre bitstreams. El resumen local identificado para el BIT de las campañas aporta utilización, DRC, ruteo y temporización de los caminos cubiertos. La falta de cobertura integral de E/S y del informe CDC de esa corrida se refleja en la matriz de cumplimiento.
 
 \section{Informes de las revisiones de desarrollo}
 \begin{table}[htbp]\centering
@@ -157,7 +157,7 @@ La Figura~\ref{fig:vivado_historico} reproduce el resumen mostrado en la asesor�
 \chapter{Referencia nominal y configuración experimental}\label{anx:calibracion}\label{anx:referencia_nominal}
 La referencia angular usada en las campañas es la orientación nominal del generador G5. La pose, la escena y la respuesta de la FPGA se vinculan por el identificador de cada solicitud en los registros del Anexo~\ref{anx:registros}. La comparación caracteriza la discrepancia entre la salida de la cadena y la orientación nominal generada; no constituye una referencia física independiente.
 
-El perfil concentrado registrado para el DOE usa 48 fuentes sintéticas, semilla 530, distancia nominal de 190 mm, focales de 548,4 y 555,5 px, radio horizontal modelado de 1000 mm y desplazamientos de presentación horizontal de $-6{,}6$ mm y vertical de $+8{,}6$ mm. La superficie útil modelada es de $596{,}736\\times335{,}664$ mm. Estos valores identifican la parametrización del generador vinculada al DOE y no se interpretan como mediciones metrológicas independientes del banco.
+El perfil concentrado registrado para el DOE usa 48 fuentes sintéticas, semilla 530, distancia nominal de 190 mm, focales de 548,4 y 555,5 px, radio horizontal modelado de 1000 mm y desplazamientos de presentación horizontal de $-6{,}6$ mm y vertical de $+8{,}6$ mm. La superficie útil modelada es de $596{,}736\times335{,}664$ mm. Estos valores identifican la parametrización del generador vinculada al DOE y no se interpretan como mediciones metrológicas independientes del banco.
 
 La rotación nominal de la escena se expresa con la convención desarrollada en el Capítulo~\ref{cap:metodologia}. Los informes de resultados mantienen esta referencia nominal y los criterios de aceptación aprobados sin recalcularlos a partir de las salidas observadas.
 
@@ -259,7 +259,7 @@ Máximo observado de procesamiento & $4{,}385472$ ms & $4{,}688528$ ms \\
 \end{tabularx}
 \end{table}
 
-Los dos pilotos caracterizan las condiciones de desarrollo previas al DOE. Sus registros se conservan por separado para mantener la trazabilidad de cada conjunto.
+Los dos lotes piloto se presentan por separado para mantener la trazabilidad de sus registros.
 
 En la foto 1 del segundo piloto (Figura~\ref{fig:actitud}) la referencia nominal $(X,Y,Z)$ fue $(-10{,}24^\circ,6{,}81^\circ,251{,}67^\circ)$. La PL informó ocho coincidencias y el siguiente cuaternión:
 \begin{equation*}
