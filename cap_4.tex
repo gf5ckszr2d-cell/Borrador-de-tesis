@@ -145,8 +145,21 @@ En la prueba integrada con STQ2, las cuatro tramas sumaron 77\,003 bytes y sus s
 
 \subsection{Resultados de integración del sistema}
 \label{sec:resintegracion}
-La solicitud activa el controlador de adquisición y habilita la ruta que conecta el PS de Zynq con la captura en PL. Los datos DVP del sensor llegan directamente al circuito de captura; el procesamiento posterior comienza cuando la imagen está disponible en BRAM. La integración se resume con la jerarquía RTL descrita en el Anexo~\ref{anx:rtl}.
+La solicitud activa el controlador de adquisición y habilita la ruta que conecta el PS de Zynq con la captura en PL. Los datos DVP del sensor llegan directamente al circuito de captura; el procesamiento posterior comienza cuando la imagen está disponible en BRAM. La integración se resume con la jerarquía RTL descrita en el Anexo~\ref{anx:rtl}. La Figura~\ref{fig:vivado_zynq_disparo} muestra la integración PS-PL y la Figura~\ref{fig:vivado_entrada_qvga} presenta la interfaz digital de adquisición.
 
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{figuras/vivado_zynq_disparo.png}
+\caption{Diseño de bloques e integración PS-PL de la arquitectura Star Tracker.}
+\label{fig:vivado_zynq_disparo}
+{\footnotesize Fuente: elaboración propia mediante Vivado.\par}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=.58\textheight,keepaspectratio]{figuras/vivado_entrada_qvga.png}
+\caption{Interfaz digital de adquisición de la cámara OV7670.}
+\label{fig:vivado_entrada_qvga}
+{\footnotesize Fuente: elaboración propia mediante Vivado.\par}
+\end{figure}
 \subsubsection{Preprocesamiento de imagen}
 La segmentación recorre la luminancia almacenada para formar candidatos conservando las coordenadas correspondientes. En el ensayo digital de agrupamiento se ejercitaron entradas que incluyen un cuadro vacío, regiones en el borde, uniones diagonales y reinicio entre cuadros. El registro \href{https://github.com/gf5ckszr2d-cell/tesis-star-tracker/blob/acce64042f7b47f9852628a81373965b85fdcfe9/Tesis_definitiva/Documentacion_visual/bitacora_centroides/04_byte_registrado/grupos.log}{grupos.log} contiene el mensaje de terminación correcta para diagonales, uniones, bordes, QVGA completa, vacío, límite y reinicio de cuadro. Se trata de una evidencia de la revisión digital archivada. La evidencia física disponible muestra la salida de detección en P001. No se atribuye a esa captura una verificación intermedia de máscara ni un contraste píxel a píxel del umbral.
 
@@ -375,7 +388,7 @@ DSP & 50 & 80 & 30 & 62,50\,\% \\
 La utilización permanece dentro de la capacidad del dispositivo en las cuatro clases de recursos. Las LUT representan la fracción de ocupación más alta (64,10\,\%, ligeramente por encima de los DSP), y los registros aproximadamente el 41,18\,\%. El informe de ruteo registra 23\,267 redes ruteables, todas conectadas, con cero errores. El informe DRC identifica 126 advertencias: 125 relativas a registros de pipeline de DSP y una red sin cargas ruteables; no incluye errores ni advertencias críticas. La realización cabe en el dispositivo, logró ruteo completo y produjo el BIT utilizado durante los ensayos físicos. La cobertura parcial de interfaces y la ausencia de informe CDC limitan el dictamen formal de implementación, como se consigna en la matriz.
 
 \subsection{Temporización posruteo}
-Se examinó el informe de análisis temporal posterior al ruteo y a la optimización física. Para el reloj de cálculo de 125 MHz, el período nominal es 8 ns. WNS indica la menor holgura de establecimiento (setup) y WHS la menor holgura de retención (hold) de los caminos analizados. Una holgura positiva representa cumplimiento de la restricción correspondiente. El Cuadro~\ref{tab:timing_final} sintetiza el informe recuperado.
+Se examinó el informe de análisis temporal posterior al ruteo y a la optimización física. Para el reloj de cálculo de 125 MHz, el período nominal es 8 ns. WNS indica la menor holgura de establecimiento (setup) y WHS la menor holgura de retención (hold) de los caminos analizados. Una holgura positiva representa cumplimiento de la restricción correspondiente. El Cuadro~\ref{tab:timing_final} sintetiza el informe recuperado y la Figura~\ref{fig:vivado_timing_final} muestra su resumen en Vivado.
 
 \begin{table}[htbp]\centering\small
 \caption{Resultado de temporización y cobertura de la construcción ensayada}
@@ -398,6 +411,12 @@ Advertencias DRC & 126 \\
 {\footnotesize Fuente: \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/blob/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre/timing.rpt}{Timing Summary}, \href{https://github.com/gf5ckszr2d-cell/Borrador-de-tesis/blob/200656605d55df903e429ffccc7f9800a9f8d7f0/evidencias/codex/cierre/rutas.rpt}{Route Status} y DRC de la construcción identificada.\par}
 \end{table}
 
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=.3\textheight,keepaspectratio]{figuras/vivado_timing_final.png}
+\caption{Resumen de temporización posruteo de la arquitectura final.}
+\label{fig:vivado_timing_final}
+{\footnotesize Fuente: elaboración propia mediante Vivado.\par}
+\end{figure}
 El informe declara satisfechas las restricciones temporales especificadas. La holgura de establecimiento de 22 ps es positiva y estrecha; el resultado se refiere a los caminos incluidos en el modelo temporal de Vivado. Las entradas y salidas sin restricción completa y la ausencia de evidencia CDC limitan el dictamen de RI-03. El análisis de restricciones del circuito complementa, sin sustituir, la medición experimental de latencia K3.
 
 
